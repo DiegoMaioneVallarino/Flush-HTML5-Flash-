@@ -1,3 +1,3 @@
 [workspace]
 resolver = "2"
-members = ["engine/crates/flush-render", "apps/playground/egui", "apps/playground/slint", "apps/playground/tauri-react/src-tauri"]
+members = ["engine/crates/flush-types", "engine/crates/flush-math", "engine/crates/flush-render", "apps/playground/egui", "apps/playground/slint", "apps/playground/tauri-react/src-tauri"]

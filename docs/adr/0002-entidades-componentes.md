@@ -24,3 +24,6 @@ Migrar schema preservando IDs y blobs opacos; revalidar fixtures.
 
 ## Aprobación
 Pendiente de responsable y revisión; no hay firmas registradas.
+
+## Avance v0.0.13
+Implementación parcial v0.0.13: IDs opacos tipados y handles transitorios en `flush-types/src/ids.rs`. No hay asignador, registro de componentes ni documento. Los tests Rust aún no se han ejecutado.

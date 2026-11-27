@@ -1,6 +1,6 @@
-# FLUSH · v0.0.12 — Render Foundation (A01 parcial)
+# FLUSH · v0.0.13 — Types & Math Engine (V01 parcial)
 
-**Versión actual:** plan de render y referencia headless preparados; A01 pendiente de mediciones y aprobación. La interfaz permanece como mockup offline.
+**Versión actual:** `flush-types` y `flush-math` implementados en código; compilación y pruebas Rust pendientes en este entorno. A01 pendiente de mediciones y aprobación. La interfaz permanece como mockup offline.
 
 ## Arranque y revisión
 
@@ -10,7 +10,7 @@
 
 Documentos de entrada: [producto](docs/specs/producto.md), [modelo inicial](docs/specs/documento-inicial.md), [catálogo](docs/specs/comandos.json), [flujo V01](docs/flows/v01-rectangulo.md), [equipo](docs/specs/equipo.md), [distribución](docs/specs/distribucion.md), [fixtures](fixtures/README.md), [inventario](docs/PROJECT_STRUCTURE.md). Las 11 ADR de A00 están en `docs/adr/`.
 
-Los 255 comandos son contratos propuestos, no handlers. Los tipos de dominio diferidos y asignaciones individuales deben revisarse antes de implementación; el backend sigue abierto a A01, y no hay evidencia de rendimiento real. El schema Rust y la generación de contratos UI se implementarán después. Próxima iteración: v0.0.13, Types & Math Engine (contratos independientes del backend); A01 aún requiere pruebas y aprobación.
+Los 255 comandos son contratos propuestos, no handlers. Los tipos de dominio diferidos y asignaciones individuales deben revisarse antes de implementación; el backend sigue abierto a A01, y no hay evidencia de rendimiento real. El schema Rust y la generación de contratos UI se implementarán después. Próxima iteración: v0.0.14, Document Engine; condicionada a validar los contratos y pruebas del núcleo. A01 aún requiere pruebas y aprobación.
 
 ## Historial: v0.0.2 — UI Foundation
 
@@ -87,3 +87,12 @@ El editor offline permanece como mockup. Se incorpora `engine/crates/flush-rende
 - `cargo test -p flush-render`: pruebas Rust pendientes de ejecución. `cargo run -p flush-render --example headless -- fixtures/lab/escena-base.json target/escena-base.png 1000 0 static`: exporta PNG; requiere una ruta de salida nueva. `node scripts/render-reference.mjs --compare target/escena-base.png`: compara píxeles contra la referencia. `python scripts/verificar.py --native` integra tres comparaciones Rust y pruebas nativas. Cargo puede resolver dependencias de todo el workspace.
 - ADR 0010, 0012, 0014, 0016, 0019, 0024 y 0025 redactadas como propuestas; ADR 0001 actualizada sin elección definitiva. `resultados.csv` sin datos inventados. Shader WGSL productivo condicionado a selección del backend. A01 sigue abierto; no es una certificación de rendimiento.
 - Los auxiliares `examples/headless.rs`, `scripts/render-reference.mjs` y `scripts/test-render.mjs` son entradas de laboratorio/pruebas, no nuevos dominios de producto. No se modificó lógica de interfaz; se actualizó indicador de versión. No requiere npm install para ejecutar editor o pruebas Node.
+
+
+## v0.0.13 — Types & Math Engine (V01 parcial)
+Ocho rutas previstas por el inventario. `flush-types`: IDs de 128 bits separados por tipo, hexadecimal canónico de 32 caracteres (nil rechazado), direcciones de entidad/instancia/propiedad, identificadores nominales validados, handle generacional transitorio, 15 esquemas V01 con tipos, defaults, unidades, rangos, flags, invalidaciones, fuentes y modos. `flush-math`: vectores f64, matriz afín de seis coeficientes `[a,b,c,d,tx,ty]`, orden `T(pos) T(pivot) R Ky Kx S T(-pivot)`, inversa normalizada, preservación del pivote y reparent de matrices sin descomposición, bounds AABB, conversión vista/escena, zoom anclado y DPR. Eje Y abajo; grados solo en UI futura. Singularidad/casi singularidad de inversa por determinante normalizado <= 1e-12; tolerancia inicial de prueba 1e-9 relativa; propuestas sujetas a revisión. Se permite escala cero como dato de matriz directa pero no invertirla. `depth` se conserva como dato finito, no proyección 3D. Bounds geométricos no incluyen stroke, curvas, máscaras ni efectos. No se implementa asignación de IDs, persistencia/serde, registro de extensiones, resolución de referencias, evaluator, fuentes avanzadas, ni bridge generado. Los operadores de propiedades describen capacidades futuras, no son ejecutores; Paint admite None/Solid inicialmente. El formato definitivo y validación de relaciones corresponden a v0.0.14 y ADR-0007/0019. No se modifica la interfaz salvo etiqueta de versión.
+
+- `npm run test:contracts` incluye dos comprobaciones estáticas adicionales de rutas/IDs de propiedades. `python scripts/verificar.py` ejecuta todas las pruebas Node disponibles.
+- `npm run test:core` o `python scripts/verificar.py --core` ejecuta las regresiones Node y compila/prueba ambos crates mediante `rustc` sin resolver dependencias externas del workspace. Requiere Python y Rust 1.90.0 instalado según rust-toolchain.toml. `cargo test -p flush-types -p flush-math` es otra opción, pero Cargo puede resolver dependencias del workspace. El modo `--native` ejecuta también las pruebas del núcleo.
+- Se incluyen 20 casos unitarios Rust (6 tipos, 14 matemáticas), incluido un barrido determinista de 512 transformaciones. No ejecutados en el entorno de entrega por falta de rustc. No confundir con las pruebas Node. No se genera Cargo.lock artificialmente. A01 y ADR pendientes permanecen abiertos; el código no se conecta al editor de muestra.
+- Próxima versión: v0.0.14 — Document Engine. No iniciar integración productiva sin validar este núcleo.

@@ -3,8 +3,25 @@
 import argparse,csv,json,shutil,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+def verify_core():
+ # These crates have no third-party dependencies. Direct rustc avoids resolving
+ # all of the experimental desktop workspace's external packages.
+ rustc=shutil.which('rustc')
+ if not rustc:sys.exit('BLOCKED: rustc unavailable; core Rust tests not executed')
+ with tempfile.TemporaryDirectory() as tmp:
+  work=Path(tmp);suffix='.exe' if sys.platform=='win32' else ''
+  types='engine/crates/flush-types/src/lib.rs';math='engine/crates/flush-math/src/lib.rs'
+  lib=work/'libflush_types.rlib';types_test=work/('types_test'+suffix);math_test=work/('math_test'+suffix)
+  def compile(*args):subprocess.run([rustc,'--edition=2021',*map(str,args)],cwd=ROOT,check=True)
+  compile('--crate-name','flush_types','--test',types,'-o',types_test)
+  subprocess.run([str(types_test)],cwd=ROOT,check=True)
+  compile('--crate-name','flush_types','--crate-type','rlib',types,'-o',lib)
+  compile('--crate-name','flush_math','--test',math,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',math_test)
+  subprocess.run([str(math_test)],cwd=ROOT,check=True)
+ print('PASS: core Rust tests (types + math), no external package resolution.')
+
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--native',action='store_true',help='compile native labs; requires installed dependencies/toolchain');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--native',action='store_true',help='compile native labs; requires installed dependencies/toolchain');parser.add_argument('--core',action='store_true',help='compile and test dependency-free types and math with rustc');args=parser.parse_args()
  scene=json.loads((ROOT/'fixtures/lab/escena-base.json').read_text(encoding='utf-8'))
  assert scene['width']==960 and scene['height']==540 and scene['counts']==[100,1000,10000]
  assert scene['warmupFrames']==120 and scene['sampleFrames']==300
@@ -16,6 +33,8 @@ def main():
    if row['status']=='measured':assert row['evidence'] and row['samples'] and row['p50']
  for script in ('test-docks.mjs','test-contracts.mjs','test-lab.mjs','test-render.mjs'):
   subprocess.run(['node','--test',f'scripts/{script}'],cwd=ROOT,check=True)
+ if args.core or args.native:verify_core()
+ else:print('SKIPPED: core Rust compilation; use --core.')
  if args.native:
   if not shutil.which('cargo'):sys.exit('BLOCKED: cargo unavailable')
   subprocess.run(['cargo','test','-p','flush-render','-p','flush-lab-egui','-p','flush-lab-slint'],cwd=ROOT,check=True)

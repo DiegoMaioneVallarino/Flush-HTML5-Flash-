@@ -24,3 +24,6 @@ Migrar matrices/unidades de manera explícita; conservar imagen de referencia.
 
 ## Aprobación
 Pendiente de responsable y revisión; no hay firmas registradas.
+
+## Avance v0.0.13
+Implementación parcial v0.0.13: `flush-math` utiliza [a,b,c,d,tx,ty], K=Ky·Kx, inversión con determinante normalizado <=1e-12 rechazado, bounds f64, vista y DPR. Pruebas de pivote, 10 grupos y reparent escritas pero no ejecutadas. La tolerancia es una propuesta revisable. No equivale a cierre V01/V02.

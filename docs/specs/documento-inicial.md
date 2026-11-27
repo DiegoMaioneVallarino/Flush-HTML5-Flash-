@@ -1,6 +1,6 @@
 # FLUSH · Modelo inicial y contratos del documento
 
-**Estado: propuesta A00.** No hay implementación Rust todavía. Los tipos siguientes son contratos lógicos; representación binaria/serialización final e integración se fijan en ADR-0007/0019. La UI existente no es fuente de verdad. Referencias: §§02–06, 09 y 27 de la especificación.
+**Estado: propuesta A00.** Los módulos independientes `flush-types` y `flush-math` se han redactado en v0.0.13; su compilación está pendiente de evidencia. Todavía no hay documento Rust implementado. Los tipos siguientes son contratos lógicos; representación binaria/serialización final e integración se fijan en ADR-0007/0019. La UI existente no es fuente de verdad. Referencias: §§02–06, 09 y 27 de la especificación.
 
 ## 1. Autoridad y capas
 | Capa | Responsabilidad | Restricción |

@@ -24,3 +24,6 @@ Versionar orden y operadores; migrar/hornear explícitamente si semántica cambi
 
 ## Aprobación
 Pendiente de responsable y revisión; no hay firmas registradas.
+
+## Avance v0.0.13
+Implementación parcial v0.0.13: 15 esquemas nativos y validación local en `flush-types/src/properties.rs`; no hay evaluación, registro extensible ni contratos UI generados. Pruebas escritas y pendientes de compilación.

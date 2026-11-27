@@ -24,3 +24,6 @@ Migración de rutas y referencias; no romper overrides existentes.
 
 ## Aprobación
 Pendiente de responsable y revisión; no hay firmas registradas.
+
+## Avance v0.0.13
+Implementación parcial v0.0.13: EntityAddress y PropertyAddress distinguen rutas de instancia; no resuelven referencias ni implementan símbolos/overrides. Tests escritos, pendientes de compilación.
