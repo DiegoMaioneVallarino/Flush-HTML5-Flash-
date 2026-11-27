@@ -1,7 +1,7 @@
 // UI session preferences only. No document, engine state or undo history here.
 export type DockSide = 'left' | 'right' | 'bottom';
 export type TabDock = 'right' | 'bottom';
-export const dockTabIds = {right:['properties','library','scenes','outliner'], bottom:['timeline','sheet','history','diagnostics']} as const;
+export const dockTabIds = {right:['properties','library','scenes','outliner','alignment','navigator'], bottom:['timeline','sheet','curves','history','diagnostics']} as const;
 export type DockLayout = {
   sizes: Record<DockSide, number | null>;
   collapsed: Record<DockSide, boolean>;
@@ -127,3 +127,93 @@ export function dropTree(h:MockHierarchy,id:string,target:string,position:TreeDr
  if(!canDropTree(h,id,target,position))return h;const src=treeNode(h,id)!,dst=treeNode(h,target)!;const parent=position==='inside'?dst.id:dst.parent;const nodes=h.nodes.filter(x=>x.id!==id);let index=nodes.findIndex(x=>x.id===target);if(position==='after')index++;if(position==='inside'){const siblings=nodes.filter(x=>x.parent===parent);index=siblings.length?nodes.findIndex(x=>x.id===siblings[siblings.length-1].id)+1:index+1}nodes.splice(index,0,{...src,parent});return {...h,nodes,expanded:position==='inside'&&!h.expanded.includes(target)?[...h.expanded,target]:h.expanded};
 }
 export function moveTree(h:MockHierarchy,id:string,delta:-1|1):MockHierarchy{const n=treeNode(h,id);if(!n)return h;const siblings=h.nodes.filter(x=>x.parent===n.parent);const other=siblings[siblings.findIndex(x=>x.id===id)+delta];return other?dropTree(h,id,other.id,delta<0?'before':'after'):h}
+
+// V0.0.7: UI-only camera and guide fixtures. Scene units, not authored geometry.
+export type Point={x:number;y:number};
+export type ViewSize={width:number;height:number};
+export type Guide={id:number;axis:'x'|'y';position:number};
+export type ViewMock={zoom:number;offset:Point;angle:number;grid:boolean;rulers:boolean;showGuides:boolean;snap:boolean;snapGrid:boolean;snapGuides:boolean;spacing:number;tolerance:number;guideAxis:'x'|'y';anchor:'Cursor'|'Centro';step:number;guides:Guide[];nextGuide:number};
+export const defaultView=():ViewMock=>({zoom:100,offset:{x:0,y:0},angle:0,grid:false,rulers:false,showGuides:true,snap:true,snapGrid:true,snapGuides:true,spacing:100,tolerance:8,guideAxis:'y',anchor:'Cursor',step:10,guides:[],nextGuide:1});
+export const viewScale=(view:ViewMock,box:ViewSize,scene:ViewSize)=>Math.max(.00001,Math.min(Math.max(1,box.width-48)/scene.width,Math.max(1,box.height-48)/scene.height)*view.zoom/100);
+const rotatePoint=(p:Point,angle:number):Point=>{const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return {x:p.x*c-p.y*s,y:p.x*s+p.y*c}};
+export function sceneToScreen(p:Point,v:ViewMock,b:ViewSize,s:ViewSize):Point{const k=viewScale(v,b,s),r=rotatePoint({x:p.x-s.width/2-v.offset.x,y:p.y-s.height/2-v.offset.y},v.angle);return {x:b.width/2+r.x*k,y:b.height/2+r.y*k}}
+export function screenToScene(p:Point,v:ViewMock,b:ViewSize,s:ViewSize):Point{const k=viewScale(v,b,s),r=rotatePoint({x:(p.x-b.width/2)/k,y:(p.y-b.height/2)/k},-v.angle);return {x:r.x+s.width/2+v.offset.x,y:r.y+s.height/2+v.offset.y}}
+export function panView(v:ViewMock,delta:Point,b:ViewSize,s:ViewSize):ViewMock{const k=viewScale(v,b,s),r=rotatePoint({x:delta.x/k,y:delta.y/k},-v.angle);return {...v,offset:{x:v.offset.x-r.x,y:v.offset.y-r.y}}}
+export function zoomView(v:ViewMock,zoom:number,b:ViewSize,s:ViewSize,anchor?:Point):ViewMock{if(!Number.isFinite(zoom))return v;const next={...v,zoom:Math.round(clamp(zoom,10,400))};if(!anchor)return next;const a=screenToScene(anchor,v,b,s),z=screenToScene(anchor,next,b,s);return {...next,offset:{x:v.offset.x+a.x-z.x,y:v.offset.y+a.y-z.y}}}
+export const fitView=(v:ViewMock):ViewMock=>({...v,zoom:100,offset:{x:0,y:0},angle:0});
+export const viewCorners=(v:ViewMock,b:ViewSize,s:ViewSize)=>[{x:0,y:0},{x:b.width,y:0},{x:b.width,y:b.height},{x:0,y:b.height}].map(p=>screenToScene(p,v,b,s));
+export function snapGuide(v:ViewMock,axis:'x'|'y',pos:number,b:ViewSize,s:ViewSize,ignore?:number):number{if(!v.snap)return Math.round(pos*10)/10;const candidates:number[]=[];if(v.snapGrid&&v.grid)candidates.push(Math.round(pos/v.spacing)*v.spacing);if(v.snapGuides&&v.showGuides)candidates.push(...v.guides.filter(g=>g.axis===axis&&g.id!==ignore).map(g=>g.position));const nearest=candidates.sort((a,b)=>Math.abs(a-pos)-Math.abs(b-pos))[0];return nearest!==undefined&&Math.abs(nearest-pos)*viewScale(v,b,s)<=v.tolerance?nearest:Math.round(pos*10)/10}
+export function putGuide(v:ViewMock,axis:'x'|'y',position:number,id?:number):ViewMock{if(!Number.isFinite(position))return v;if(id!==undefined)return {...v,guides:v.guides.map(g=>g.id===id?{...g,position}:g)};return {...v,showGuides:true,guides:[...v.guides,{id:v.nextGuide,axis,position}],nextGuide:v.nextGuide+1}}
+export type AlignRect={id:string;x:number;y:number;w:number;h:number};
+export type AlignReference='selection'|'scene'|'key';
+export const alignmentSample=():AlignRect[]=>[{id:'A',x:26,y:26,w:35,h:28},{id:'B',x:100,y:65,w:48,h:37},{id:'C',x:181,y:39,w:29,h:48}];
+export function alignPreview(items:AlignRect[],axis:'x'|'y',edge:'start'|'center'|'end',ref:AlignReference,key:string):AlignRect[]{if(!items.length)return items;const dim=axis==='x'?'w':'h';const start=ref==='scene'?0:ref==='key'?(items.find(i=>i.id===key)??items[0])[axis]:Math.min(...items.map(i=>i[axis]));const end=ref==='scene'?(axis==='x'?240:130):ref==='key'?start+(items.find(i=>i.id===key)??items[0])[dim]:Math.max(...items.map(i=>i[axis]+i[dim]));return items.map(i=>({...i,[axis]:edge==='start'?start:edge==='end'?end-i[dim]:(start+end-i[dim])/2}))}
+export function distributePreview(items:AlignRect[],axis:'x'|'y',gap:number|null,ref:AlignReference='selection',reverse=false):AlignRect[]{if(items.length<2)return items;const dim=axis==='x'?'w':'h',sorted=[...items].sort((a,b)=>a[axis]-b[axis]);const start=ref==='scene'?0:Math.min(...items.map(i=>i[axis]));const end=ref==='scene'?(axis==='x'?240:130):Math.max(...items.map(i=>i[axis]+i[dim]));if(reverse)sorted.reverse();const g=gap??(end-start-items.reduce((sum,i)=>sum+i[dim],0))/(items.length-1);let p=start;const coords=new Map<string,number>();for(const i of sorted){coords.set(i.id,p);p+=i[dim]+g}return items.map(i=>({...i,[axis]:coords.get(i.id)!}))}
+
+// P10/P12: ephemeral sample data only. Not an animation evaluator or document model.
+export type MockInterpolation='linear'|'step'|'bezier';
+export type MockKey={frame:number;value:number;mode:MockInterpolation;inSlope:number;outSlope:number};
+export type MockTrack={id:string;name:string;unit:string;color:string;keys:MockKey[]};
+export type MockTime={frame:number;range:[number,number];selectionRange:[number,number]|null;anchor:number;zoom:number;loop:boolean;autoKey:boolean;onion:boolean;expanded:string[];track:string;selected:number[];tracks:MockTrack[]};
+export const timeFrame=(n:number,duration:number)=>Math.max(1,Math.min(Math.max(1,duration),Math.round(Number.isFinite(n)?n:1)));
+const mockKey=(frame:number,value:number):MockKey=>({frame,value,mode:'linear',inSlope:0,outSlope:0});
+export function initialTime(duration=120):MockTime{
+ const keys=(pairs:number[][])=>pairs.filter(p=>p[0]<=duration).map(p=>mockKey(p[0],p[1]));
+ return {frame:timeFrame(12,duration),range:[1,timeFrame(24,duration)],selectionRange:null,anchor:1,zoom:100,loop:false,autoKey:false,onion:false,expanded:['hand'],track:'hand.x',selected:[],tracks:[
+ {id:'hand.x',name:'Posición X',unit:'px',color:'#ffe35a',keys:keys([[1,0],[6,35],[12,100],[18,45],[24,0]])},
+ {id:'hand.r',name:'Rotación',unit:'°',color:'#8ecbfa',keys:keys([[1,0],[12,25],[24,0]])},
+ {id:'hand.o',name:'Opacidad',unit:'%',color:'#c6a4ed',keys:keys([[1,100],[24,100]])},
+ {id:'character.x',name:'Posición X',unit:'px',color:'#ffe35a',keys:keys([[1,0],[12,20],[24,0]])},
+ {id:'background.o',name:'Opacidad',unit:'%',color:'#c6a4ed',keys:keys([[1,100],[24,100]])}]};
+}
+export function normalizeTime(t:MockTime,duration:number):MockTime{
+ const f=(n:number)=>timeFrame(n,duration);const tracks=t.tracks.map(tr=>({...tr,keys:tr.keys.filter(k=>k.frame<=duration)}));
+ return {...t,frame:f(t.frame),anchor:f(t.anchor),range:[f(t.range[0]),f(t.range[1])],selectionRange:t.selectionRange?[f(t.selectionRange[0]),f(t.selectionRange[1])]:null,tracks,selected:t.selected.filter(n=>tracks.find(tr=>tr.id===t.track)?.keys.some(k=>k.frame===n))};
+}
+export function selectTime(t:MockTime,id:string,frame:number,duration:number,mode:'single'|'toggle'|'range'='single'):MockTime{
+ frame=timeFrame(frame,duration);const tr=t.tracks.find(x=>x.id===id);if(!tr)return t;
+ const same=t.track===id,has=tr.keys.some(k=>k.frame===frame),anchor=same?t.anchor:frame;
+ const range:[number,number]=[Math.min(anchor,frame),Math.max(anchor,frame)];
+ const selected=mode==='range'?tr.keys.filter(k=>k.frame>=range[0]&&k.frame<=range[1]).map(k=>k.frame):mode==='toggle'&&same?(has?(t.selected.includes(frame)?t.selected.filter(n=>n!==frame):[...t.selected,frame]):t.selected):has?[frame]:[];
+ return {...t,track:id,frame,anchor:mode==='range'?anchor:frame,selected,selectionRange:mode==='range'?range:null};
+}
+export function editMockKey(t:MockTime,id:string,frame:number,patch:Partial<MockKey>,duration:number):MockTime{
+ const tr=t.tracks.find(x=>x.id===id),old=tr?.keys.find(k=>k.frame===frame);if(!tr||!old)return t;
+ const nextFrame=timeFrame(patch.frame??frame,duration);if(nextFrame!==frame&&tr.keys.some(k=>k.frame===nextFrame))return t;
+ const value=patch.value??old.value;if(!Number.isFinite(value))return t;
+ const next={...old,...patch,frame:nextFrame,value:tr.unit==='%'?Math.max(0,Math.min(100,value)):Math.max(-100000,Math.min(100000,value))};
+ return {...t,frame:nextFrame,anchor:t.anchor===frame?nextFrame:t.anchor,selected:t.track===id?t.selected.map(n=>n===frame?nextFrame:n):t.selected,tracks:t.tracks.map(x=>x.id===id?{...x,keys:x.keys.map(k=>k.frame===frame?next:k).sort((a,b)=>a.frame-b.frame)}:x)};
+}
+export function insertMockKey(t:MockTime,id:string,frame:number,duration:number):MockTime{
+ const tr=t.tracks.find(x=>x.id===id);if(!tr)return t;frame=timeFrame(frame,duration);if(tr.keys.some(k=>k.frame===frame))return selectTime(t,id,frame,duration);
+ const value=[...tr.keys].reverse().find(k=>k.frame<frame)?.value??tr.keys[0]?.value??0;
+ return selectTime({...t,tracks:t.tracks.map(x=>x.id===id?{...x,keys:[...x.keys,mockKey(frame,value)].sort((a,b)=>a.frame-b.frame)}:x)},id,frame,duration);
+}
+export function deleteMockKeys(t:MockTime):MockTime{return {...t,selected:[],tracks:t.tracks.map(x=>x.id===t.track?{...x,keys:x.keys.filter(k=>!t.selected.includes(k.frame))}:x)}}
+export function setMockMode(t:MockTime,mode:MockInterpolation):MockTime{return {...t,tracks:t.tracks.map(x=>x.id===t.track?{...x,keys:x.keys.map(k=>t.selected.includes(k.frame)?{...k,mode}:k)}:x)}}
+export function stepMockTime(t:MockTime,delta=1):MockTime{const [a,b]=t.range;const frame=t.frame<a||t.frame>b?a:Math.min(b,t.frame+delta);return {...t,frame:t.loop&&t.frame>=b?a:frame}}
+
+// Workspace preferences are UI-only. The legacy dock key is migrated once.
+export const workspaceIds=['drawing','animation','rigging','compositing','scene','scripting'] as const;
+export type WorkspaceId=typeof workspaceIds[number];
+export type UIPreferences={scale:90|100|110;density:'compact'|'comfortable';shortcuts:boolean;focusOutline:boolean};
+export type WorkspacePreferences={active:WorkspaceId;layouts:Record<WorkspaceId,DockLayout>;ui:UIPreferences};
+export const workspacePresets:Record<WorkspaceId,{right:string[];bottom:string[];groups:string[];pending:string[]}>= {
+ drawing:{right:['properties','alignment','navigator','library'],bottom:['timeline','history'],groups:['drawing','appearance','selection','view','rig'],pending:['P04 · Capas de dibujo','P07 · Colores y paletas','P08 · Pinceles']},
+ animation:{right:['properties','library','scenes','outliner','alignment','navigator'],bottom:['timeline','sheet','curves','history','diagnostics'],groups:['selection','drawing','appearance','rig','view'],pending:['P13 · Sustituciones']},
+ rigging:{right:['outliner','properties','library'],bottom:['timeline','curves','history'],groups:['rig','selection','view','drawing','appearance'],pending:['P15 · Esqueleto','P16 · Deformadores','P17 · Restricciones','P18 · Controladores']},
+ compositing:{right:['properties','outliner','library'],bottom:['timeline','diagnostics','history'],groups:['appearance','selection','view','drawing','rig'],pending:['P14 · Grafo de nodos','P19 · Efectos y materiales','P20 · Partículas']},
+ scene:{right:['scenes','outliner','navigator','properties'],bottom:['timeline','history','diagnostics'],groups:['view','selection','drawing','appearance','rig'],pending:['P21 · Cámaras','P22 · Audio']},
+ scripting:{right:['properties','library','outliner'],bottom:['diagnostics','history'],groups:['selection','view','drawing','appearance','rig'],pending:['P23 · Expresiones y scripts','P14 · Grafo de nodos']}
+};
+export function workspaceLayout(id:WorkspaceId):DockLayout {const p=workspacePresets[id],d=defaultLayout();return {...d,tabs:{right:[...p.right],bottom:[...p.bottom]},active:{right:p.right[0],bottom:p.bottom[0]}}}
+export const defaultUIPreferences=():UIPreferences=>({scale:100,density:'comfortable',shortcuts:true,focusOutline:true});
+export function defaultWorkspacePreferences():WorkspacePreferences {return {active:'animation',layouts:Object.fromEntries(workspaceIds.map(id=>[id,workspaceLayout(id)])) as Record<WorkspaceId,DockLayout>,ui:defaultUIPreferences()}}
+export function normalizeWorkspacePreferences(value:unknown):WorkspacePreferences {const d=defaultWorkspacePreferences();if(!value||typeof value!=='object')return d;const v=value as Partial<WorkspacePreferences>;if(workspaceIds.includes(v.active as WorkspaceId))d.active=v.active!;for(const id of workspaceIds)if(v.layouts?.[id])d.layouts[id]=normalizeLayout(v.layouts[id]);const u=v.ui;if(u){if(u.scale===90||u.scale===100||u.scale===110)d.ui.scale=u.scale;if(u.density==='compact'||u.density==='comfortable')d.ui.density=u.density;if(typeof u.shortcuts==='boolean')d.ui.shortcuts=u.shortcuts;if(typeof u.focusOutline==='boolean')d.ui.focusOutline=u.focusOutline}return d}
+const WORKSPACE_KEY='flush.ui.workspaces.v1';
+export function loadWorkspacePreferences():WorkspacePreferences {try{const raw=localStorage.getItem(WORKSPACE_KEY);if(raw)return normalizeWorkspacePreferences(JSON.parse(raw));const d=defaultWorkspacePreferences();const legacy=localStorage.getItem(STORAGE_KEY);if(legacy)d.layouts.animation=normalizeLayout(JSON.parse(legacy));return d}catch{return defaultWorkspacePreferences()}}
+export function saveWorkspacePreferences(p:WorkspacePreferences):boolean {try{localStorage.setItem(WORKSPACE_KEY,JSON.stringify(p));return true}catch{return false}}
+export type FocusDomain='viewport'|'tools'|'inspector'|'timeline'|'curves'|'outliner'|'assets'|'panel'|'chrome'|'dialog';
+export const focusLabels:Record<FocusDomain,string>={viewport:'Lienzo',tools:'Herramientas',inspector:'Inspector',timeline:'Tiempo',curves:'Curvas',outliner:'Jerarquía',assets:'Biblioteca',panel:'Panel',chrome:'Interfaz',dialog:'Diálogo'};
+export const toolShortcuts:Record<string,string>={v:'T01',a:'T02',q:'T03',r:'T04',l:'T08',p:'T09',n:'T10',b:'T11',e:'T12',o:'T15',t:'T17',h:'T32',z:'T33'};
+export function shortcutAction(key:string,primary:boolean,shift:boolean,alt:boolean,domain:FocusDomain,editable:boolean):string|null {if(editable||domain==='dialog'||alt)return null;const k=key.toLowerCase();if(primary){if(shift)return k==='z'?'redo':k==='f'?'focus':null;return ({n:'new',s:'save',z:'undo',y:'redo'} as Record<string,string>)[k]??null}if(shift)return null;if(domain!=='viewport'&&domain!=='tools')return null;if(k==='0')return 'fit-view';return toolShortcuts[k]?'tool:'+toolShortcuts[k]:null}
