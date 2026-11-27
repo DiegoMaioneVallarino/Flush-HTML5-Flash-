@@ -2,3 +2,7 @@ node_modules/
 dist/
 *.bak.json
 *.bak.html
+
+target/
+dist-main/
+benchmarks/lab/raw/

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "width": 960,
+  "height": 540,
+  "background": "#191919",
+  "palette": [
+    "#ffe35a",
+    "#df9c36",
+    "#6d9eb9",
+    "#e7e2d5",
+    "#525b68"
+  ],
+  "counts": [
+    100,
+    1000,
+    10000
+  ],
+  "defaultCount": 1000,
+  "period": 240,
+  "fps": 60,
+  "warmupFrames": 120,
+  "sampleFrames": 300
+}

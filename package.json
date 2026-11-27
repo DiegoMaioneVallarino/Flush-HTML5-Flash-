@@ -1,13 +1,14 @@
 {
   "name": "flush",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "enable:vite": "node scripts/enable-vite.mjs",
     "test:ui": "node --test scripts/test-docks.mjs",
-    "test:contracts": "node --test scripts/test-contracts.mjs"
+    "test:contracts": "node --test scripts/test-contracts.mjs",
+    "test:lab": "node --test scripts/test-lab.mjs"
   },
   "engines": {
     "node": ">=20.19.0"
