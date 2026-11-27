@@ -1,6 +1,6 @@
-# FLUSH · v0.0.10 — Architecture Contracts (A00)
+# FLUSH · v0.0.12 — Render Foundation (A01 parcial)
 
-**Versión actual:** A00 redactado, pendiente de aprobación. La interfaz v0.0.9 permanece como mockup offline.
+**Versión actual:** plan de render y referencia headless preparados; A01 pendiente de mediciones y aprobación. La interfaz permanece como mockup offline.
 
 ## Arranque y revisión
 
@@ -10,7 +10,7 @@
 
 Documentos de entrada: [producto](docs/specs/producto.md), [modelo inicial](docs/specs/documento-inicial.md), [catálogo](docs/specs/comandos.json), [flujo V01](docs/flows/v01-rectangulo.md), [equipo](docs/specs/equipo.md), [distribución](docs/specs/distribucion.md), [fixtures](fixtures/README.md), [inventario](docs/PROJECT_STRUCTURE.md). Las 11 ADR de A00 están en `docs/adr/`.
 
-Los 255 comandos son contratos propuestos, no handlers. Los tipos de dominio diferidos y asignaciones individuales deben revisarse antes de implementación; el backend sigue abierto a A01, y no hay evidencia de rendimiento real. El schema Rust y la generación de contratos UI se implementarán después. Próxima iteración: v0.0.11, Technology Lab (A01).
+Los 255 comandos son contratos propuestos, no handlers. Los tipos de dominio diferidos y asignaciones individuales deben revisarse antes de implementación; el backend sigue abierto a A01, y no hay evidencia de rendimiento real. El schema Rust y la generación de contratos UI se implementarán después. Próxima iteración: v0.0.13, Types & Math Engine (contratos independientes del backend); A01 aún requiere pruebas y aprobación.
 
 ## Historial: v0.0.2 — UI Foundation
 
@@ -79,3 +79,11 @@ Validación: `npm run test:ui` (26 pruebas). Prueba de seis layouts independient
 El editor offline permanece intacto: `npm run dev` no requiere instalar nada. `npm run test:lab` verifica fixture, generador, percentiles y contrato Canvas2D; `python scripts/verificar.py` ejecuta regresiones disponibles. Los cuatro prototipos viven en `apps/playground/` y requieren sus propias dependencias, por separado. Ver `benchmarks/lab/protocolo.md` y las instrucciones de cada candidato. Las versiones de dependencias son propuestas; Cargo.lock y lockfiles npm se generan cuando se resuelve la instalación. No hay mediciones de rendimiento reales ni elección de backend. El renderer headless, PNG de referencia revisado y cierre de ADR-0001 pertenecen a v0.0.12. Los auxiliares common, build.rs, main.tsx, index.html, vite.config.ts y configuración de host son archivos necesarios para los laboratorios, no nuevas capas de producción.
 
 Validación de esta entrega: 26 pruebas UI, 9 contratos y 5 laboratorio superadas; transpilación sintáctica de 8 archivos TS/TSX de laboratorio y HTTP del editor. No se compiló Rust, Tauri, Electron ni el bundle Vite completo; no hay Cargo.lock generado ni lockfiles npm de los candidatos. No se mide la GTX 1050 desde este entorno. El motor y la interfaz offline siguen independientes.
+
+## v0.0.12 — Render Foundation (A01, parcial)
+El editor offline permanece como mockup. Se incorpora `engine/crates/flush-render` al workspace Rust: `plan.rs` valida y representa una lista ordenada de rectángulos opacos alineados a píxel; `headless.rs` implementa clipping, rasterización CPU RGBA8 y PNG sRGB sin GUI, y `examples/headless.rs` es el ejecutable de laboratorio. Este es un subconjunto de referencia, no el renderer interactivo final. La implementación Rust requiere toolchain y dependencias serde/serde_json/png; todavía no se compiló en el entorno de entrega. No se ha generado Cargo.lock.
+
+- `npm run test:render`: verifica la imagen baseline y el generador/comparador independiente Node. `npm run render:reference`: compara baseline contra el fixture sin reescribirlo.
+- `cargo test -p flush-render`: pruebas Rust pendientes de ejecución. `cargo run -p flush-render --example headless -- fixtures/lab/escena-base.json target/escena-base.png 1000 0 static`: exporta PNG; requiere una ruta de salida nueva. `node scripts/render-reference.mjs --compare target/escena-base.png`: compara píxeles contra la referencia. `python scripts/verificar.py --native` integra tres comparaciones Rust y pruebas nativas. Cargo puede resolver dependencias de todo el workspace.
+- ADR 0010, 0012, 0014, 0016, 0019, 0024 y 0025 redactadas como propuestas; ADR 0001 actualizada sin elección definitiva. `resultados.csv` sin datos inventados. Shader WGSL productivo condicionado a selección del backend. A01 sigue abierto; no es una certificación de rendimiento.
+- Los auxiliares `examples/headless.rs`, `scripts/render-reference.mjs` y `scripts/test-render.mjs` son entradas de laboratorio/pruebas, no nuevos dominios de producto. No se modificó lógica de interfaz; se actualizó indicador de versión. No requiere npm install para ejecutar editor o pruebas Node.

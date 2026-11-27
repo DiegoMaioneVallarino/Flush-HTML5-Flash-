@@ -26,3 +26,6 @@ Los percentiles de CPU/intervalo no sustituyen la prueba de latencia ni el presu
 
 ## Criterio de salida A01
 Repeticiones documentadas, compatibilidad y fallback probados en las plataformas objetivo, escena de referencia revisada, integración de entrada validada, riesgos de memoria y licencias registrados. ADR-0001 solo pasa a aceptada tras revisión humana de evidencia. Si una ruta no compila o no tiene GPU, registrar blocked/unsupported con el error, no asignarle tiempo cero. La v0.0.11 entrega el laboratorio; A01 no está cerrado.
+
+## v0.0.12 · Referencia gráfica
+Baseline `tests/referencia/escena-base.png`: 1000 rectángulos estáticos, frame 0. Generado por Node sin dependencias; no es salida GPU ni Rust. `npm run test:render` verifica igualdad de RGBA8 decodificado. Para comparar un render Rust: `cargo run -p flush-render --example headless -- fixtures/lab/escena-base.json target/escena-base.png 1000 0 static` y `node scripts/render-reference.mjs --compare target/escena-base.png`. Usar salida nueva; no sobrescribir el baseline. El criterio para este subconjunto es cero píxeles diferentes. `python scripts/verificar.py --native` ejecuta tres comparaciones y pruebas Rust si están instaladas las herramientas. Los benchmarks interactivos y revisión humana siguen pendientes; este control no otorga puntos de rendimiento ni selecciona backend.

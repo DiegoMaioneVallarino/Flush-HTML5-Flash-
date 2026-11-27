@@ -1,6 +1,6 @@
 {
   "name": "flush",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,9 @@
     "enable:vite": "node scripts/enable-vite.mjs",
     "test:ui": "node --test scripts/test-docks.mjs",
     "test:contracts": "node --test scripts/test-contracts.mjs",
-    "test:lab": "node --test scripts/test-lab.mjs"
+    "test:lab": "node --test scripts/test-lab.mjs",
+    "test:render": "node --test scripts/test-render.mjs",
+    "render:reference": "node scripts/render-reference.mjs"
   },
   "engines": {
     "node": ">=20.19.0"
