@@ -18,10 +18,18 @@ def verify_core():
   compile('--crate-name','flush_types','--crate-type','rlib',types,'-o',lib)
   compile('--crate-name','flush_math','--test',math,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',math_test)
   subprocess.run([str(math_test)],cwd=ROOT,check=True)
- print('PASS: core Rust tests (types + math), no external package resolution.')
+  mathlib=work/'libflush_math.rlib';assetslib=work/'libflush_assets.rlib'
+  assets='engine/crates/flush-assets/src/lib.rs';document='engine/crates/flush-document/src/lib.rs'
+  compile('--crate-name','flush_math','--crate-type','rlib',math,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',mathlib)
+  compile('--crate-name','flush_assets','--test',assets,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',work/('assets_test'+suffix))
+  subprocess.run([str(work/('assets_test'+suffix))],cwd=ROOT,check=True)
+  compile('--crate-name','flush_assets','--crate-type','rlib',assets,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',assetslib)
+  compile('--crate-name','flush_document','--test',document,'--extern',f'flush_types={lib}','--extern',f'flush_math={mathlib}','--extern',f'flush_assets={assetslib}','-L',f'dependency={work}','-o',work/('document_test'+suffix))
+  subprocess.run([str(work/('document_test'+suffix))],cwd=ROOT,check=True)
+ print('PASS: core Rust tests (types, math, assets, document), no external package resolution. JSON feature excluded.')
 
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--native',action='store_true',help='compile native labs; requires installed dependencies/toolchain');parser.add_argument('--core',action='store_true',help='compile and test dependency-free types and math with rustc');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--native',action='store_true',help='compile native labs; requires installed dependencies/toolchain');parser.add_argument('--core',action='store_true',help='compile and test types, math, assets and document without JSON dependencies with rustc');args=parser.parse_args()
  scene=json.loads((ROOT/'fixtures/lab/escena-base.json').read_text(encoding='utf-8'))
  assert scene['width']==960 and scene['height']==540 and scene['counts']==[100,1000,10000]
  assert scene['warmupFrames']==120 and scene['sampleFrames']==300
@@ -37,7 +45,7 @@ def main():
  else:print('SKIPPED: core Rust compilation; use --core.')
  if args.native:
   if not shutil.which('cargo'):sys.exit('BLOCKED: cargo unavailable')
-  subprocess.run(['cargo','test','-p','flush-render','-p','flush-lab-egui','-p','flush-lab-slint'],cwd=ROOT,check=True)
+  subprocess.run(['cargo','test','-p','flush-render','-p','flush-document','-p','flush-lab-egui','-p','flush-lab-slint'],cwd=ROOT,check=True)
   with tempfile.TemporaryDirectory() as tmp:
    for count,frame,mode in ((1000,0,'static'),(100,10,'animated'),(10000,239,'animated')):
     output=str(Path(tmp)/f'{count}-{frame}.png')

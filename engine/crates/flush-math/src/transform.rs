@@ -60,6 +60,7 @@ pub fn vector_scale(a: Vec2, factor:f64) -> Result<Vec2, MathError> { finite_vec
 pub fn dot(a:Vec2,b:Vec2)->Result<f64,MathError> { let v=a.x*b.x+a.y*b.y; if v.is_finite() {Ok(v)} else {Err(MathError::NonFinite)} }
 pub fn length(v:Vec2)->Result<f64,MathError> { let n=v.x.hypot(v.y);if v.is_finite() && n.is_finite() {Ok(n)} else {Err(MathError::NonFinite)} }
 fn finite_vec(v:Vec2) -> Result<Vec2,MathError> { if v.is_finite() { Ok(v) } else { Err(MathError::NonFinite) } }
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Transform { pub position:Vec2, pub depth:f64, pub pivot:Vec2, pub rotation:f64, pub scale:Vec2, pub skew:Vec2 }
 impl Default for Transform { fn default()->Self { Self { position:Vec2::ZERO,depth:0.0,pivot:Vec2::ZERO,rotation:0.0,scale:Vec2::ONE,skew:Vec2::ZERO } } }

@@ -1,6 +1,6 @@
 # FLUSH · Modelo inicial y contratos del documento
 
-**Estado: propuesta A00.** Los módulos independientes `flush-types` y `flush-math` se han redactado en v0.0.13; su compilación está pendiente de evidencia. Todavía no hay documento Rust implementado. Los tipos siguientes son contratos lógicos; representación binaria/serialización final e integración se fijan en ADR-0007/0019. La UI existente no es fuente de verdad. Referencias: §§02–06, 09 y 27 de la especificación.
+**Estado: propuesta A00.** Los módulos independientes `flush-types` y `flush-math` se han redactado en v0.0.13; su compilación está pendiente de evidencia. En v0.0.14 se redactan flush-document y flush-assets; compilación pendiente. El modelo de escenas, capas, entidades y metadatos de recursos ya tiene código; los dibujos, símbolos, tracks y comandos siguen pendientes. Los tipos siguientes son contratos lógicos; representación binaria/serialización final e integración se fijan en ADR-0007/0019. La UI existente no es fuente de verdad. Referencias: §§02–06, 09 y 27 de la especificación.
 
 ## 1. Autoridad y capas
 | Capa | Responsabilidad | Restricción |
@@ -199,3 +199,7 @@ La primera implementación de `project.rs`/`entity.rs` tendrá prueba round-trip
 
 ## 10. Puertas de revisión
 ADR-0002/0003/0004/0005/0006/0008/0009/0011/0017/0018 cubren invariantes. A01 define backend, memoria y transporte. V01 valida primera serialización y flujo; V02 reparent; V03 tiempo racional. Los tipos diferidos no son implementaciones aprobadas. Cualquier cambio incompatible requiere actualizar registros, migraciones y tests.
+
+## Implementación incremental v0.0.14
+
+`Project` encapsula el snapshot lógico y expone consultas de solo lectura; las mutaciones iniciales validan antes de editar. El asignador monotónico de 128 bits es local al proyecto (ProjectId se suministra externamente; la identidad fuera del proyecto incluye su ID). El contador se conserva al restaurar snapshots y no deberá retroceder con undo. `Layer` tiene orden explícito, `Entity` tiene pertenencia y padre espacial separados. La validación iterativa comprueba alcance único, relaciones recíprocas y ciclos sin recursión. `AssetRegistry` registra hash declarado, origen y metadatos; verificar bytes y empaquetar corresponde a IO. Las extensiones opacas tienen límites y namespaces. `PositiveRational` representa FPS y duración positiva, no el tiempo firmado de animación. El feature `snapshot-json` serializa un snapshot de desarrollo con IDs hexadecimales y contadores decimales como cadenas. No es `.flush`, no es persistencia atómica, no incluye recursos binarios ni migraciones. La representación afín exacta y operaciones de reparent se integran en V02; no se implementan aún.

@@ -1,6 +1,7 @@
 //! V01 typed values and property schema. No evaluator or document mutation here.
 use crate::{AssetId, EntityAddress};
 
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Vec2 { pub x: f64, pub y: f64 }
 impl Vec2 {
@@ -9,22 +10,28 @@ impl Vec2 {
     pub const fn new(x: f64, y: f64) -> Self { Self { x, y } }
     pub fn is_finite(self) -> bool { self.x.is_finite() && self.y.is_finite() }
 }
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Color { pub r: f64, pub g: f64, pub b: f64, pub a: f64 }
 impl Color {
     pub const BLACK: Self = Self { r: 0.0, g: 0.0, b: 0.0, a: 1.0 };
     pub fn is_valid(self) -> bool { [self.r,self.g,self.b,self.a].iter().all(|v| (0.0..=1.0).contains(v)) }
 }
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Paint { None, Solid(Color) }
 impl Paint { pub fn is_valid(self) -> bool { match self { Self::None => true, Self::Solid(c) => c.is_valid() } } }
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LineCap { Butt, Round, Square }
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LineJoin { Miter, Round, Bevel }
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StrokeSpec { pub paint: Paint, pub width: f64, pub cap: LineCap, pub join: LineJoin }
 impl StrokeSpec { pub fn is_valid(self) -> bool { self.paint.is_valid() && self.width.is_finite() && self.width >= 0.0 } }
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BlendMode { Normal, Multiply, Screen, Add }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
