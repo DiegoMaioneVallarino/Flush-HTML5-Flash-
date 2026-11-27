@@ -1,34 +1,33 @@
-# FlashStudio Lab 0.1
+# FLUSH · v0.0.2 — UI Foundation
 
-Editor experimental inspirado en Macromedia Flash 8. JavaScript, HTML, CSS y WebGL sin paquetes ni servicios externos. Escenario lógico de 960 × 540.
+Prototipo visual. Ejecutar `npm run dev` sin instalar paquetes. Abrir http://127.0.0.1:5173; recargar tras cambios. Node 20.19+.
 
-## Ejecutar
+Se conserva React 16.0 y TypeScript local, no Vite. ADR-0001 sigue abierta. No hay documento, dibujo, animación, GPU, comandos ni Rust. Valores del inspector, filas y selección son muestras visuales. Las pestañas de workspace muestran estilos; reproducir, crear y borrar capas están deshabilitados. El lienzo vacío es intencional. Sin scroll global; en alturas menores de 920px se pliegan categorías para preservar botones. Destinado a escritorio, zoom de navegador 100%, desde 1024×700.
 
-Servir `dist/` con cualquier servidor estático, por ejemplo `python -m http.server 8080 --directory dist`, y abrir localhost:8080.
+Rutas del inventario: `apps/editor/src/app/App.tsx`, `layout/Workspace.tsx`, `interaction/Viewport.tsx`, `registries/tools.ts`, `panels/P01-properties.tsx`, `P05-library.tsx`, `P10-timeline.tsx`, `styles/editor.css`, `packages/editor-ui/src/NumberField.tsx`. Los demás controles y ToolBar son subdivisiones propuestas de presentación. No agregan dominios de producto. `docs/PROJECT_STRUCTURE.md` conserva el inventario; `docs/ENGINEERING_SPEC_REVISED.docx` la especificación revisada.
 
-## Funcionalidades
+No tratar el estado mock como modelo del documento. El bridge futuro suministrará proyecciones y comandos. `npm run enable:vite` no es necesario ni se ha validado con dependencias descargadas.
 
-- Seleccionar, mover y redimensionar objetos. Editar posición, tamaño, rotación y opacidad.
-- Rectángulos, elipses, dibujo libre, texto e imágenes importadas.
-- Capas con visibilidad, bloqueo, orden y duplicación.
-- Timeline de hasta 240 fotogramas; claves de transformación y curvas lineal, suave o constante.
-- Símbolos con definiciones compartidas y timelines locales repetidos. Se pueden anidar símbolos; no se permite insertar un símbolo dentro de sí mismo.
-- Acciones predefinidas al clic de instancias de la escena: salto, giro, pulso, pausa o reinicio.
-- Guardado local, archivo de proyecto JSON `.flash`, importar proyecto, deshacer y rehacer.
-- Exportación HTML autocontenida con imágenes y runtime incluidos. Vista previa utiliza exactamente el mismo documento exportado, dentro de un iframe aislado.
+## v0.0.3 — V01 mockup de interfaz
 
-## Arquitectura
+Se amplía la presentación, no el motor. Menús File/Edit/Object/Draw/Animation/Rig/Graph/View/Window/Help, pestañas de documentos de muestra, barra contextual P02 con valores por herramienta, P24 historial simulado y barra de estado. P01 incluye transformación, apariencia, selección múltiple y fuentes de propiedad. Las acciones de archivo y de historial solo simulan la interacción; no guardan documentos ni ejecutan comandos reales. Las opciones se mantienen en memoria durante la sesión de navegador. El registro de paneles conserva IDs del inventario. MenuBar, DocumentTabs y StatusBar son subdivisiones de layout, no nuevos motores. La interfaz conserva las dependencias offline de 0.0.2. No ejecutar npm install.
 
-- `dist/runtime.js`: interpolación, matrices afines, dibujo de assets, caché de texturas, scene graph, renderer y reproductor.
-- `dist/app.js`: modelo, editor, historial, persistencia, importación y exportación.
-- `dist/style.css`: interfaz adaptable; optimizada para escritorio.
+## v0.0.4 — Dock Management (mockup)
 
-WebGL se solicita al abrir un renderer. Si no está disponible, se usa Canvas 2D y la interfaz indica el motor real. Los assets se rasterizan a texturas cacheadas; no es un motor vectorial con teselación. Se dibuja al cambiar la escena, al reproducir o durante una interacción. La pestaña oculta suspende la actualización de la animación. Las matrices del scene graph permiten instancias con transformaciones y timelines locales independientes.
+Arrastra los tres separadores o enfócalos con Tab y usa las flechas (Mayús: paso mayor; Inicio/Fin: límites). Doble clic restablece el tamaño del separador; Escape cancela el arrastre. Los paneles laterales e inferior se pliegan con sus botones y se restauran desde sus rieles. Las pestañas de cada dock se seleccionan, cierran y reordenan por arrastre o Alt+flechas. Window permite reabrirlas y restablecer la distribución. El botón de enfoque maximiza el lienzo temporalmente sin cambiar preferencias. Los tamaños, pestañas abiertas/orden/selección y plegado se guardan en localStorage (`flush.ui.docks.v1`) por origen del navegador; los datos de documentos no se guardan. Los tamaños se limitan al viewport sin sobrescribir la preferencia cuando cambia la ventana. No hay docking entre regiones ni ventanas flotantes todavía; workspaces siguen siendo muestras y no se guardan por separado hasta v0.0.9. No se ha implementado ningún motor ni añadido dependencias.
 
-## Límites actuales
+Verificación reproducible: `npm run test:ui` ejecuta cinco pruebas de preferencias, tamaños, pestañas y almacenamiento con Node local. Se comprobó además la UI en Chromium con un bundle local aislado (el navegador de pruebas bloquea la navegación HTTP; se usó un sustituto de localStorage para simular la recarga). Resoluciones: 1920×1080, 1648×928, 1440×900, 1366×768 y 1024×700. Arrastre de tres separadores, cancelación, teclado, plegado/restauración, enfoque, reordenación y reapertura de pestañas sin errores JS observados. El servidor offline se comprobó por HTTP por separado; no se hizo typecheck integral ni se probó en Windows.
 
-No compatibilidad FLA/SWF/ActionScript, scripting libre, audio, Bézier editable, máscaras, selección múltiple ni exportación de vídeo. El evento de clic se resuelve en las instancias de primer nivel. Un símbolo nuevo conserva la animación externa en la instancia; su contenido empieza sin animación. El guardado automático pertenece al navegador y puede alcanzar su cuota con imágenes grandes; conviene descargar el proyecto. Reducir la duración recorta las claves posteriores (se puede deshacer).
+## v0.0.5 — Scenes & Diagnostics (mockup)
 
-## Verificación
+Rutas exactas de V01 en `docs/PROJECT_STRUCTURE.md`: `apps/editor/src/panels/P06-scenes.tsx`, `P26-diagnostics.tsx` y `apps/editor/src/dialogs/ProjectDialog.tsx`. Los paneles se registran y abren mediante Window (también Help > Diagnóstico). P06 está en el dock derecho; P26 en el inferior. Las distribuciones v0.0.4 se mantienen: si los paneles nuevos no aparecen en una distribución guardada, ábrelos desde Window. P06 permite crear, configurar, renombrar, duplicar, ordenar, seleccionar y borrar escenas de ejemplo (no se permite borrar la última). La escena activa se refleja en el breadcrumb; sus datos se separan por pestaña y se pierden al recargar. El diálogo de File > Nuevo / Configuración del proyecto y el botón + de documentos permite introducir nombre, dimensiones, FPS y duración, con presets y validación. En configuración del proyecto, las dimensiones, FPS y duración se aplican a la escena activa. No hay escritura de `.flush` ni conexión con el canvas o la timeline de muestra. El estado de docks sigue siendo la única persistencia local de esta entrega.
 
-Sintaxis con `node --check`; comprobaciones del runtime con `node tests/runtime.test.cjs`. Pruebas visuales de edición, símbolos anidados y vista previa en navegador remoto; ese entorno no ofrece WebGL y usa el respaldo Canvas 2D. La ruta GPU requiere validación adicional en un navegador con WebGL.
+P26 presenta FPS, percentiles CPU/GPU, latencia, RAM, caché y logs explícitamente simulados; VRAM real no disponible; dimensiones de docks medidas desde el layout. Gráfica y filtro de logs interactivos. No se ha implementado ningún motor de diagnóstico. El estilo y controles existentes se conservan, sin scroll general; si hace falta, el contenido interno de cada dock se desplaza.
+
+Pruebas: `npm run test:ui` (8 pruebas). Interacciones comprobadas en Chromium con bundle local aislado y localStorage simulado (la navegación HTTP del navegador de prueba está bloqueada), en cinco tamaños de pantalla. Se comprobaron por separado el servidor HTTP y la transpilación de módulos. No se hizo typecheck integral ni se probó en Windows. No instalar dependencias.
+
+## v0.0.6 — Outliner & Hierarchy UI (mockup)
+
+P03 (`apps/editor/src/panels/P03-outliner.tsx`), registrado en el dock derecho y Window → Jerarquía. Árbol de capas, grupos y objetos de ejemplo por documento/escena; filtro por nombre, expandir/plegar, selección Ctrl/Cmd y Mayús, renombrar (F2), visibilidad, bloqueo y solo de capa, orden y reparent con arrastre individual (centro del contenedor = entrar; borde = antes/después). Doble clic en un contenedor para navegar; Escape desde el árbol, flecha superior y breadcrumb para salir. No se permiten ciclos, capas dentro de objetos, objetos en raíz ni mover elementos bloqueados. Las preferencias de docks de versiones anteriores siguen siendo válidas; abrir P03 desde Window si no aparece en el layout guardado.
+
+La jerarquía es una fixture de presentación y solo se conserva durante la sesión. No cambia la geometría, las transformaciones globales, el inspector de propiedades de muestra ni la timeline. El canvas sigue vacío; el breadcrumb y el conteo reflejan la navegación de P03. Las operaciones de contenido marcan el documento de muestra como modificado; no generan transacciones de historial real. V02 del inventario implementará `hierarchy.rs` y `hie.rs` con los contratos definitivos del motor. Sin dependencias adicionales.
