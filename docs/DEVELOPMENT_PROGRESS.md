@@ -1,0 +1,251 @@
+DOCUMENTO MAESTRO  /  REVISIÓN 02
+
+# Loosh Animator — Documento maestro de avance
+
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.15
+
+Corte: 27 de noviembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
+
+### Estado en este corte
+
+| Indicador | Resultado | Interpretación |
+| --- | --- | --- |
+| Entregas del plan de 20 | 12/20 (60 %) | v0.0.4–v0.0.15; no es avance total del producto. |
+| Rutas del inventario presentes | 104/337 (30.9 %) | Presencia de archivo, no implementación completa. |
+| Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
+| Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
+| Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
+
+### Objetivo del producto
+
+Editor de animación 2D gratuito y de alto rendimiento, inspirado en Adobe Animate y Toon Boom Harmony. Busca integrar dibujo vectorial y tradicional, animación temporal, símbolos, rigging, composición, producción y runtime. La interfaz actual es un prototipo de interacción; el núcleo Rust empieza a constituir la fuente de verdad del documento.
+
+Figura 1. Interfaz v0.0.9, base visual conservada durante las primeras iteraciones del motor. Captura de la entrega histórica, no del motor integrado.
+
+
+---
+
+## 01  /  Historial de interfaz
+
+Primera etapa: diseñar y probar la interacción antes de conectar el modelo de documento. Los mockups se conservan como referencia de UX, no como lógica productiva.
+
+### v0.0.1 · Editor Lab offline
+
+Servidor Node local, TypeScript embebido, React 16 y ReactDOM locales. Demostración temporal de rectángulos/elipses, selección, arrastre, inspector, eliminación, zoom/pan y timeline ilustrativa.
+
+Alcance / pendiente: Ese prototipo de dibujo no equivale al renderer ni a geometría Rust; la v0.0.2 lo reemplazó por un lienzo vacío. Sin HMR, persistencia ni GPU.
+
+### v0.0.2 · UI Foundation
+
+Identidad visual oscura con amarillo, superficies luminosas, paneles y barras, herramientas registradas, P01 propiedades, P05 biblioteca, P10 timeline inicial; layout limitado al viewport.
+
+Alcance / pendiente: Datos de muestra. No hay documento real; React offline provisional.
+
+### v0.0.3 · V01 UI
+
+Diez menús, pestañas de documentos de muestra, P02 opciones por herramienta, P24 historial simulado, barra de estado. P01 amplía transformación, apariencia y fuentes de propiedad.
+
+Alcance / pendiente: Archivo/guardar/undo/redo son acciones de demostración.
+
+### v0.0.4 · Dock Management
+
+Tres separadores redimensionables, teclado y arrastre, plegado/restauración, cierre, reapertura, reordenación de pestañas y modo enfoque. Distribución guardada en localStorage.
+
+Alcance / pendiente: Sin docks flotantes ni intercambio de pestañas entre regiones. 5 pruebas UI en esta entrega.
+
+### v0.0.5 · Scenes & Diagnostics
+
+P06: crear, duplicar, renombrar, ordenar, seleccionar y eliminar escenas; dimensiones, FPS, duración. ProjectDialog con presets y validación. P26: gráficas, percentiles y logs de demostración.
+
+Alcance / pendiente: Escenas por documento en memoria; métricas de CPU/GPU, RAM y latencia simuladas, VRAM no disponible. 8 pruebas UI.
+
+
+---
+
+## 02  /  Interacción avanzada
+
+### v0.0.6 · Outliner & Hierarchy
+
+P03: capas/grupos/objetos, selección múltiple, búsqueda, renombrado, menú contextual, visibilidad, bloqueo heredado, solo, reordenar y cambiar padre; breadcrumb y navegación anidada. Rechazo de ciclos y movimientos inválidos.
+
+Alcance / pendiente: Árbol de muestra por escena; no modifica transformaciones globales ni historial real. 13 pruebas UI.
+
+### v0.0.7 · Navigator & Alignment
+
+P25: zoom 10–400 %, paneo, rotación, miniatura, encuadre, reglas, cuadrícula y guías. Vista compartida con viewport y P02. P09: alineación/distribución, referencias de selección, escena y objeto clave; snapping de guías.
+
+Alcance / pendiente: 100 % es encuadre inicial, no escala física. Alineación sobre tres objetos de muestra; snapping de objetos pendiente. 18 pruebas UI.
+
+### v0.0.8 · Timeline & Graph Editor
+
+P10: tracks desplegables, playhead, claves, rangos, reproducción, loop, zoom temporal y bloques de hasta 120 frames. P12: edición de valores/tiempo, curvas lineal/step/Bézier y tangentes. Estado de muestra compartido por escena.
+
+Alcance / pendiente: No anima el canvas ni guarda claves. Auto-key y onion skin son indicadores; P11 sigue placeholder. 22 pruebas UI.
+
+### v0.0.9 · Workspace & Interaction Foundation
+
+Seis espacios: Dibujo, Animación, Rig, Composición, Escena y Scripting; layouts independientes persistentes, escala/densidad, foco contextual, atajos y menú contextual del viewport. Migración de preferencias antiguas a Animación.
+
+Alcance / pendiente: Sin reasignación individual de teclas ni dispatch real. 26 pruebas UI. Cierre del alcance visual de esta fase.
+
+### Paneles presentes en la entrega actual
+
+P01 Propiedades · P02 Opciones · P03 Jerarquía · P05 Biblioteca · P06 Escenas · P09 Alineación · P10 Timeline · P12 Curvas · P24 Historial · P25 Navegador · P26 Diagnóstico. P05 es una presentación inicial; los 11 archivos no representan 11 paneles productivos terminados. P11 no tiene archivo propio aún.
+
+
+---
+
+## 03  /  Arquitectura y laboratorio
+
+### v0.0.10 · Architecture Contracts (A00)
+
+19 rutas A00 presentes. Catálogo de 255 IDs en 20 familias; entradas, clases D/S/V/P/J/A, permisos, historial, handler previsto y aceptación. Modelo de documento, identidad, propiedades, coordenadas, tiempo, selección y flujos. Once ADR propuestas.
+
+Alcance / pendiente: Ningún handler Rust de comandos. 57 payloads con tipos avanzados diferidos; otros 198 propuestos. Aprobación técnica, legal/licencia y backend pendientes.
+
+### v0.0.11 · Technology Lab (A01)
+
+Cuatro candidatos aislados: egui/wgpu, Slint/FemtoVG, Tauri/React y Electron/React. Fixture determinista 960 × 540, 100/1,000/10,000 rectángulos, estático/animado, 120 warmup + 300 muestras, tres repeticiones previstas. Instrumentación de intervalos y preparación/envío CPU, p50/p95/p99; Canvas2D/WebGPU experimental.
+
+Alcance / pendiente: Sin compilación ni ejecución acreditada de hosts de escritorio, WebGPU o benchmarks reales. resultados.csv solo tiene encabezado. No confundir intervalo de callbacks con latencia física o tiempo GPU.
+
+### v0.0.12 · Render Foundation (A01 parcial)
+
+flush-render: plan de rectángulos opacos ordenados, validación, clipping, CPU RGBA8 y PNG headless sRGB. Límites provisionales de 16,777,216 píxeles, 64 MiB de buffer, 100,000 rectángulos y 134,217,728 píxeles de pintura acumulada. Referencia independiente Node y comparación de píxeles. Siete ADR adicionales y ADR-0001 actualizada.
+
+Alcance / pendiente: 5 pruebas Node de referencia superadas; falta compilar renderer Rust y comparar sus PNG. Sin curvas, alfa, antialiasing ni GPU productiva.
+
+### Decisiones y evidencias
+
+Hay 19 archivos ADR en el paquete: 11 de A00 y 8 vinculados a A01 (incluida ADR-0001). Su redacción no certifica aprobación. El renderer CPU es una referencia de corrección, no una elección de backend. El shader productivo y Cargo.lock están ausentes.
+
+
+---
+
+## 04  /  Núcleo Rust
+
+### v0.0.13 · Types & Math Engine
+
+flush-types: 19 identificadores tipados de 128 bits, EntityAddress/PropertyAddress, rutas de instancia y 15 esquemas iniciales de propiedades (transform, rectangle, appearance y bounds). Fuentes de propiedades representadas, no evaluadas. flush-math: vectores y matrices f64, traslación, rotación, escala, sesgado, inversión, composición, AABB, coordenadas, DPR, zoom anclado, reparent matemático y preservación de pivote.
+
+Alcance / pendiente: Validación nativa Windows: 6 pruebas de tipos y 14 de matemáticas. Incluye matrices singulares, 512 transformaciones deterministas y anidación. Sin evaluación de tracks ni integración con UI.
+
+### v0.0.14 · Document Engine
+
+flush-document: Project, Composition, Layer, Entity y componentes Transform/Appearance; IDs monotónicos por proyecto, FPS y duración racionales, orden explícito, jerarquías, validación de referencias y ciclos, bloqueo heredado, extensiones opacas y snapshots. flush-assets: registro de recursos, identidad y distinción entre recurso faltante y no disponible.
+
+Alcance / pendiente: Validación nativa Windows: 11 pruebas documento y 3 recursos. Serialización JSON experimental con feature snapshot-json aún pendiente de test; no es el formato .flush. Sin dispatcher, historial real, geometría, bridge, animación ni guardado productivo.
+
+### v0.0.15 · Command Engine
+
+Diez rutas V01 nuevas: `flush-commands/Cargo.toml`, `src/{lib,dispatch,transaction,history,doc,edt,trf,app}.rs` y `tests/undo.rs`. Dispatcher Rust síncrono con propietario único, envelope tipado (`request_id`, proyecto, revisión esperada y comando), control de contexto y permisos del host. Operaciones documentales DOC-008, TRF-001, APP-001/002/005/006; DOC-009 validación no mutante; EDT-001/002/010 navegación reversible. Batch interno, copia de trabajo temporal para atomicidad, parches tipados antes/después de propiedades y ajustes, historial de 128 entradas y máximo 1024 parches por transacción. Undo/redo conservan identidad y orden, revisión monotónica, rechazo de revisiones obsoletas, descarte de redo al editar tras undo. Preview desconectada, cancelar al descartarla; 20 muestras deben confirmar una sola entrada. Traslación en escena/padre/local y exclusión de doble traslado de descendientes seleccionados. Señales de invalidación, no caches reales. Actualización de `configure_scene`, verificador, catálogo, ADR-0004, versión npm y rótulos Loosh.
+
+Alcance / pendiente: 51 comprobaciones Node ejecutadas con éxito; 12 pruebas Rust nuevas escritas (sin compilador en entorno de entrega). La evidencia Windows de v0.0.14 permanece histórica. No hay parches estructurales de crear/eliminar, historial persistente, protocolo IPC, deduplicación de solicitudes, resolución de instancias ni conexión con UI; los APP se limitan al dominio Object y Paint/Stroke/Blend disponibles en el núcleo. La copia temporal del proyecto no se considera solución de rendimiento validada; se medirá y optimizará. El catálogo conserva estado de aceptación planned; añade metadatos runtime al subconjunto. V01 y A01 siguen abiertos.
+
+### Mapa de responsabilidades
+
+| Crate / ruta bajo engine/crates | Responsabilidad | Estado |
+| --- | --- | --- |
+| flush-types / ids.rs, properties.rs | Identidad y esquemas de datos | Rust 6/6 |
+| flush-math / transform.rs, bounds.rs | Álgebra afín y límites | Rust 14/14 |
+| flush-assets / registry.rs | Referencias y disponibilidad | Rust 3/3 |
+| flush-document / project.rs, entity.rs | Modelo documental autoritativo | Rust 11/11; JSON pendiente |
+| flush-commands / dispatch.rs, transaction.rs, history.rs | Comandos, transacciones y navegación reversible | Código; pruebas Rust pendientes |
+| flush-render / plan.rs, headless.rs | Render CPU de referencia | Código; Rust pendiente |
+
+Flujo objetivo (todavía no conectado): interacción React → bridge → comandos/transacciones → documento Rust → plan de render → renderer → proyecciones UI. No trasladar la fixture de React al modelo de producción.
+
+
+---
+
+## 05  /  Validación e inventario
+
+Evidencia: salida CMD proporcionada por el desarrollador el 27/11/2026, ejecutando python scripts/verificar.py --core en Loosh Animator. Rustup instaló 1.90.0 (toolchain fijada), sobre Windows x86_64 MSVC. Python 3.12.2. No es una nueva ejecución del asistente.
+
+| Suite | Superadas | Qué demuestra |
+| --- | --- | --- |
+| UI | 26/26 | Regresiones de interacción/estado de muestra |
+| Contratos | 13/13 | Integridad del inventario y catálogo; chequeos estáticos |
+| Lab | 5/5 | Fixture, percentiles y adapter Canvas2D |
+| Render Node | 5/5 | Referencia, codec y comparación |
+| Tipos + matemáticas | 20/20 | Compilación y tests Rust sin dependencias externas |
+| Assets + documento | 14/14 | Compilación y tests Rust; JSON excluido |
+| TOTAL | 83/83 | 0 fallos; 49 Node + 34 Rust |
+
+### Validación de entrega v0.0.15
+
+Verificador sin flags ejecutado en el entorno de entrega con Node v22.16.0: UI 26/26, contratos 15/15, laboratorio 5/5, referencia gráfica Node 5/5; total 51/51. Incluye 2 comprobaciones nuevas de rutas y correspondencia de comandos. La suite `tests/undo.rs` contiene 12 pruebas nativas nuevas; el compilador no está disponible en el entorno de entrega. Ejecutar `python scripts/verificar.py --core` en Windows para confirmar la regresión nativa y el nuevo crate. No se afirma que las 46 pruebas Rust esperadas hayan pasado. No se recibieron resultados de `--native` ni benchmarks.
+
+### Cobertura del inventario (auditoría de archivos)
+
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). El incremento de esta versión es de 10 rutas; 233 rutas originales no están presentes. Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+
+| Hito | Rutas previstas | Presentes | Estado del hito |
+| --- | --- | --- | --- |
+| A00 | 19 | 19 | Propuestas; aprobación pendiente |
+| A01 | 38 | 36 | Sin Cargo.lock ni shader productivo |
+| V01 | 83 | 43 | Documento y comandos parciales; UI mock |
+| V02 | 15 | 3 | Solo UI |
+| V03 | 18 | 2 | Solo UI |
+| V06 | 7 | 1 | Biblioteca mock |
+| V04–V05, V07–V18 | 157 | 0 | Futuros |
+| Total | 337 | 104 | 30.9 % presencia, no avance funcional |
+
+Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
+
+
+---
+
+## 06  /  Roadmap y puertas de aceptación
+
+Plan de 20 entregas acordado desde v0.0.4: 12 entregadas y 8 previstas. Las microversiones no equivalen a los hitos verticales de producto.
+
+| Próxima versión | Alcance previsto | Hito |
+| --- | --- | --- |
+| 0.0.16 | Engine Bridge: sesión, consultas, proyecciones y conexión UI. | V01 |
+| 0.0.17 | First Geometry: rectángulo editable y primeras operaciones reales. | V01 |
+| 0.0.18 | Selection & Movement: selección, movimiento y navegación. | V01 |
+| 0.0.19 | Persistence: guardar/reabrir, integridad y aceptación V01. | V01 |
+| 0.0.20 | Nested Editing: capas, grupos, entrar/salir, reparent. | V02 |
+| 0.0.21 | Transformation Engine: pivote, escala, rotación, snap y alineación. | V02 |
+| 0.0.22 | Timeline Engine: tiempo, tracks y evaluación inicial. | V03 |
+| 0.0.23 | First Animation: dos claves, play/seek, secuencia PNG. | V03 |
+
+### Puertas que todavía no están cerradas
+
+A00: revisión y aprobación de alcance, contratos y ADR críticos. A01: ejecutar hosts, medir en hardware real, verificar PNG Rust, seleccionar backend y fallback. V01: crear rectángulo, seleccionar/mover, undo/redo, guardar y reabrir desde el editor; actualmente no se cumple el flujo completo. V02/V03: solo adelantos visuales y base matemática; no declarar completados.
+
+### Horizonte posterior a v0.0.23
+
+V04 Dibujo · V05 Tradicional · V06 Símbolos · V07 Raster · V08 Cut-out · V09 Rig avanzado · V10 Composición · V11 Procedural · V12 Producción audiovisual · V13 Interactivo · V14 Runtime · V15 Extensiones · V16 Interoperabilidad · V17 Beta · V18 1.0. Sin fechas prometidas; cada hito conserva la aceptación de la especificación.
+
+
+---
+
+## 07  /  Operación y actualización
+
+### Reproducir las comprobaciones
+
+Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha cambiado a loosh-animator. Los nombres internos flush-* todavía se conservan en el ZIP auditado; no se presupone un renombrado de crates ni formato de archivo.
+
+```cmd
+cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
+```
+
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.15. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+
+```cmd
+cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
+```
+
+Pendiente: ejecuta además Cargo test de renderer/documento/egui/Slint y tres comparaciones PNG Rust; puede requerir red. No ejecuta los cuatro benchmarks de escritorio; consultar README de cada candidato. Para interfaz: npm run dev (offline).
+
+### Protocolo de mantenimiento del documento
+
+En cada implementación nueva (y en cada solicitud de actualización), conservar historial y corte anterior; cotejar el ZIP o fuente nueva con el inventario; añadir versiones y rutas modificadas, nuevos módulos y funciones, pruebas realmente ejecutadas (con entorno y evidencia), pendientes y cambios de decisión; actualizar el roadmap, cobertura y estado de aceptación. No promover mocks, propuestas ni pruebas escritas a “validadas” sin evidencia. Guardar revisión incremental con fecha y versión. Usar la edición Markdown para control de cambios y Word para lectura.
+
+Formato para futuras entradas: versión / fecha / hito / archivo o módulo / cambio / estado (mockup, código, validado parcial o validado) / prueba y resultado / límites / siguiente paso. Registrar commits como git commit -m "..." con versión y descripción específica. La actualización forma parte de cada nueva entrega. El documento maestro vigente es `docs/DEVELOPMENT_PROGRESS.md`; conservar los archivos Markdown y Word de la revisión 01 como cortes históricos, no como fuentes vigentes.
+
+### Fuentes y trazabilidad
+
+1. FLUSH_estructura_del_proyecto.md (337 rutas); FLUSH_Especificacion_Tecnica_v2.md (hitos y aceptación). 2. ZIP de v0.0.14 y README, package.json, Cargo.toml, scripts/verificar.py, resultados.csv y nombres de archivos; README histórico v0.0.1/v0.0.2 y entregas descritas en la conversación. 3. Captura flush_v009_preview.png de la entrega visual. 4. Salida CMD de --core aportada por el usuario, 27/11/2026. 5. ZIP loosh-animator.zip aportado por el usuario, fuentes de v0.0.15 y salida del verificador Node en entorno de entrega. No se repitió la compilación Rust en este entorno.

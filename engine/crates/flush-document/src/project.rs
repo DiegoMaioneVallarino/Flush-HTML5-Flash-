@@ -93,6 +93,12 @@ impl Project {
         let c=Composition {id,name,kind:CompositionKind::Scene,settings,layer_order:vec![layer],layers:BTreeMap::from([(layer,Layer::new(layer,"Layer 01".into(),LayerKind::Drawing))]),entities:BTreeMap::new()};
         self.data.compositions.insert(id,c);self.data.scene_order.push(id);Ok(id)
     }
+    /// Validate before modifying authored composition settings.
+    pub fn configure_scene(&mut self,id:CompositionId,settings:SceneSettings)->Result<(),DocumentError> {
+        settings.validate()?;
+        self.data.compositions.get_mut(&id).ok_or(DocumentError::MissingComposition)?.settings=settings;
+        Ok(())
+    }
     pub fn create_layer(&mut self,composition:CompositionId,name:String,kind:LayerKind)->Result<LayerId,DocumentError> {
         check_name(&name)?;if self.composition(composition)?.layers.len()>=MAX_LAYERS{return Err(DocumentError::BudgetExceeded);}
         if !matches!(kind,LayerKind::Group|LayerKind::Drawing){return Err(DocumentError::Unsupported);}

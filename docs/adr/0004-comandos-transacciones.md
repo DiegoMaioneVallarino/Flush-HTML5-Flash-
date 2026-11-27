@@ -24,3 +24,7 @@ Versionar patches y journal; migración o lectura de respaldo sin pérdida.
 
 ## Aprobación
 Pendiente de responsable y revisión; no hay firmas registradas.
+
+## Avance v0.0.15 (no equivale a aprobación)
+
+Se introduce el dispatcher síncrono tipado, parches reversibles de propiedades y ajustes, preview por copia transitoria, rollback de lote y cursor de historial. Se limita a 128 entradas y 1024 parches por transacción. La revisión aumenta por commit y navegación efectiva; un no-op no trunca redo. Las invalidaciones son señales para consumidores futuros; las entidades afectadas directamente se listan y el consumidor deberá invalidar descendientes cuando corresponda. `request_id` es correlación, no deduplicación. Los IDs de historial son revisiones u64 internas, no IDs documentales. La sesión debe evitar reutilizar envelopes entre reaperturas. No existe journal, patch estructural, actor asíncrono ni IPC. `tests/undo.rs` incorpora 12 pruebas pendientes de ejecución nativa, incluida la puerta de 20 previews y una entrada; la aprobación sigue abierta.

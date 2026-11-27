@@ -1,4 +1,21 @@
-# FLUSH · v0.0.13 — Types & Math Engine (V01 parcial)
+# Loosh Animator · v0.0.15 — Command Engine (V01 parcial)
+
+**Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra; núcleo de comandos Rust escrito y pendiente de validación nativa. A01 permanece abierto.
+
+- `npm run dev`: interfaz sin instalación npm.
+- `python scripts/verificar.py --core`: regresiones Node y compilación directa del núcleo Rust (incluidos comandos), sin dependencias externas.
+- `python scripts/verificar.py --native`: también Cargo, JSON y comparación PNG Rust; requiere dependencias.
+
+### v0.0.15
+Dispatcher sin mutación pública del proyecto, revisión esperada, permisos y contexto proporcionados por host; seis operaciones documentales tipadas, validación DOC-009 y tres operaciones de historial EDT. Parches de propiedades/ajustes, transacción atómica mediante copia de trabajo temporal, historial lineal de 128 entradas con hasta 1024 parches por transacción, preview aislada y revisión monotónica incluso en undo/redo. IDs originales en catálogo, sin declarar aceptación final. La sesión y wire protocol son de v0.0.16. No se implementan aún parches estructurales, journal, geometría ni puente.
+
+**Evidencia:** 51 comprobaciones Node superadas en entorno de entrega; 34 pruebas Rust anteriores superadas por el usuario en Windows en v0.0.14. 12 nuevas pruebas Rust escritas, pendientes de ejecución.
+
+---
+
+## Historial anterior (conservar como referencia)
+
+### FLUSH · v0.0.13 — Types & Math Engine (V01 parcial)
 
 **Versión actual:** `flush-types` y `flush-math` implementados en código; compilación y pruebas Rust pendientes en este entorno. A01 pendiente de mediciones y aprobación. La interfaz permanece como mockup offline.
 

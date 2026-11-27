@@ -1,6 +1,6 @@
 {
   "name": "flush",
-  "version": "0.0.14",
+  "version": "0.0.15",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "test:render": "node --test scripts/test-render.mjs",
     "render:reference": "node scripts/render-reference.mjs",
     "test:core": "python scripts/verificar.py --core",
-    "test:document": "python scripts/verificar.py --core"
+    "test:document": "python scripts/verificar.py --core",
+    "test:commands": "python scripts/verificar.py --core"
   },
   "engines": {
     "node": ">=20.19.0"

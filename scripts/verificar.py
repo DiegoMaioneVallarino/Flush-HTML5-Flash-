@@ -26,10 +26,16 @@ def verify_core():
   compile('--crate-name','flush_assets','--crate-type','rlib',assets,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',assetslib)
   compile('--crate-name','flush_document','--test',document,'--extern',f'flush_types={lib}','--extern',f'flush_math={mathlib}','--extern',f'flush_assets={assetslib}','-L',f'dependency={work}','-o',work/('document_test'+suffix))
   subprocess.run([str(work/('document_test'+suffix))],cwd=ROOT,check=True)
- print('PASS: core Rust tests (types, math, assets, document), no external package resolution. JSON feature excluded.')
+  doclib=work/'libflush_document.rlib';cmdlib=work/'libflush_commands.rlib';commands='engine/crates/flush-commands/src/lib.rs'
+  deps=['--extern',f'flush_types={lib}','--extern',f'flush_math={mathlib}','--extern',f'flush_assets={assetslib}','-L',f'dependency={work}']
+  compile('--crate-name','flush_document','--crate-type','rlib',document,*deps,'-o',doclib)
+  compile('--crate-name','flush_commands','--crate-type','rlib',commands,*deps,'--extern',f'flush_document={doclib}','-o',cmdlib)
+  compile('--crate-name','commands_undo_test','--test','engine/crates/flush-commands/tests/undo.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',work/('commands_test'+suffix))
+  subprocess.run([str(work/('commands_test'+suffix))],cwd=ROOT,check=True)
+ print('PASS: core Rust tests (types, math, assets, document, commands), no external package resolution. JSON feature excluded.')
 
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--native',action='store_true',help='compile native labs; requires installed dependencies/toolchain');parser.add_argument('--core',action='store_true',help='compile and test types, math, assets and document without JSON dependencies with rustc');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--native',action='store_true',help='compile native labs; requires installed dependencies/toolchain');parser.add_argument('--core',action='store_true',help='compile and test types, math, assets, document and commands without JSON dependencies with rustc');args=parser.parse_args()
  scene=json.loads((ROOT/'fixtures/lab/escena-base.json').read_text(encoding='utf-8'))
  assert scene['width']==960 and scene['height']==540 and scene['counts']==[100,1000,10000]
  assert scene['warmupFrames']==120 and scene['sampleFrames']==300
@@ -45,12 +51,12 @@ def main():
  else:print('SKIPPED: core Rust compilation; use --core.')
  if args.native:
   if not shutil.which('cargo'):sys.exit('BLOCKED: cargo unavailable')
-  subprocess.run(['cargo','test','-p','flush-render','-p','flush-document','-p','flush-lab-egui','-p','flush-lab-slint'],cwd=ROOT,check=True)
+  subprocess.run(['cargo','test','-p','flush-render','-p','flush-document','-p','flush-commands','-p','flush-lab-egui','-p','flush-lab-slint'],cwd=ROOT,check=True)
   with tempfile.TemporaryDirectory() as tmp:
    for count,frame,mode in ((1000,0,'static'),(100,10,'animated'),(10000,239,'animated')):
     output=str(Path(tmp)/f'{count}-{frame}.png')
     subprocess.run(['cargo','run','-p','flush-render','--example','headless','--','fixtures/lab/escena-base.json',output,str(count),str(frame),mode],cwd=ROOT,check=True)
     subprocess.run(['node','scripts/render-reference.mjs','--compare',output,str(count),str(frame),mode],cwd=ROOT,check=True)
- else:print('SKIPPED: native compilation and desktop-host runs; use --native for Rust tests.')
+ else:print('SKIPPED: Cargo/JSON/renderer tests and desktop-host runs; use --native for Cargo tests.')
  print('PASS: available fixture and regression checks; no hardware benchmark certification.')
 if __name__=='__main__':main()

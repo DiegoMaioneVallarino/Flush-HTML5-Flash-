@@ -799,7 +799,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "DOC-009",
@@ -846,7 +851,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "DOC-010",
@@ -1051,7 +1061,12 @@
         "status": "planned"
       },
       "notes": "Operación especial de historial: aplica inverso, no crea nueva entrada.",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "EDT-002",
@@ -1091,7 +1106,12 @@
         "status": "planned"
       },
       "notes": "Operación especial de historial: reaplica forward, no crea nueva entrada.",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "EDT-003",
@@ -1487,7 +1507,12 @@
         "status": "planned"
       },
       "notes": "Operación especial de historial: recorre parches, no crea nueva entrada.",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "SEL-001",
@@ -2291,7 +2316,12 @@
         "status": "planned"
       },
       "notes": "N objetos editables; padres seleccionados no se aplican dos veces a descendientes; delta en espacio indicado.",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "TRF-002",
@@ -5919,7 +5949,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "APP-002",
@@ -5979,7 +6014,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "APP-003",
@@ -6170,7 +6210,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "APP-006",
@@ -6237,7 +6282,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.15",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust API; no UI/IPC integration; object context only for APP, no instance paths; history IDs are internal u64."
+      }
     },
     {
       "id": "APP-007",
