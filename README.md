@@ -1,4 +1,18 @@
-# FLUSH · v0.0.2 — UI Foundation
+# FLUSH · v0.0.10 — Architecture Contracts (A00)
+
+**Versión actual:** A00 redactado, pendiente de aprobación. La interfaz v0.0.9 permanece como mockup offline.
+
+## Arranque y revisión
+
+- `npm run test:contracts`: comprobación estática de inventario, catálogo y ADR.
+- `npm run test:ui`: regresión de interfaz.
+- `npm run dev`: editor offline, sin npm install.
+
+Documentos de entrada: [producto](docs/specs/producto.md), [modelo inicial](docs/specs/documento-inicial.md), [catálogo](docs/specs/comandos.json), [flujo V01](docs/flows/v01-rectangulo.md), [equipo](docs/specs/equipo.md), [distribución](docs/specs/distribucion.md), [fixtures](fixtures/README.md), [inventario](docs/PROJECT_STRUCTURE.md). Las 11 ADR de A00 están en `docs/adr/`.
+
+Los 255 comandos son contratos propuestos, no handlers. Los tipos de dominio diferidos y asignaciones individuales deben revisarse antes de implementación; el backend sigue abierto a A01, y no hay evidencia de rendimiento real. El schema Rust y la generación de contratos UI se implementarán después. Próxima iteración: v0.0.11, Technology Lab (A01).
+
+## Historial: v0.0.2 — UI Foundation
 
 Prototipo visual. Ejecutar `npm run dev` sin instalar paquetes. Abrir http://127.0.0.1:5173; recargar tras cambios. Node 20.19+.
 
