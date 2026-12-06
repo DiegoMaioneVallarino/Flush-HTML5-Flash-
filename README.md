@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.38 — Stroke Engine (V04)
+# Loosh Animator · v0.0.39 — Variable Width (V04)
+
+### v0.0.39
+
+T23 + APP-003 experimental: crea una línea con T13 (extremo plano), selecciónala con T01, activa T23, elige ancho local en P02 y haz clic cerca de su eje. Cada clic crea o actualiza una muestra (distancia local normalizada, ancho absoluto simétrico). Interpolación lineal; 2–64 muestras, 0.1–500 unidades, extremos obligatorios. Restablecer elimina el perfil. El documento conserva la línea y los IDs; el visor usa una silueta derivada y su caja. APP-003 reversible, formato 5 con lectura de esquemas 1–4 compatibles. No se admiten curvas, perfiles asimétricos, uniones, extremos redondos/cuadrados, edición directa, corte o borrado mientras haya perfil. El ancho uniforme de APP-002 no escala los perfiles; para volver al trazo uniforme, restablecer primero. Exportación PNG de paths pendiente. `npm run test:width`: siete pruebas Node. Rust y navegador pendientes; no utilizar archivos importantes antes de consolidación.
 
 ### v0.0.38
 

@@ -38,6 +38,8 @@ pub struct ComponentMap {
     pub vector_path:Option<flush_geometry::VectorPath>,
     #[cfg_attr(feature="snapshot-json",serde(default))]
     pub primitive:Option<flush_geometry::ParametricShape>,
+    #[cfg_attr(feature="snapshot-json",serde(default))]
+    pub width_profile:Vec<flush_geometry::WidthSample>,
     pub asset_refs:Vec<AssetId>,
     /// Opaque extension data; never executed or interpreted by document.
     pub extensions:BTreeMap<ComponentTypeId,ExtensionData>,
@@ -47,6 +49,7 @@ impl ComponentMap {
         self.transform.matrix().map_err(|_|DocumentError::InvalidProperty)?;
         if self.vector_path.as_ref().is_some_and(|v|v.validate().is_err()) || (self.vector_path.is_some() && self.rectangle.is_some()) {return Err(DocumentError::InvalidComponent);}
         if self.primitive.is_some_and(|s|!self.vector_path.as_ref().is_some_and(|p|s.matches_path(p))||(!s.closed()&&self.appearance.is_some_and(|a|a.fill!=Paint::None))) {return Err(DocumentError::InvalidComponent);}
+        if !self.width_profile.is_empty() && (self.primitive.is_some() || !self.vector_path.as_ref().is_some_and(|p|p.width_outline(&self.width_profile).is_ok()) || !self.appearance.is_some_and(|a|a.fill==Paint::None && matches!(a.stroke.paint,Paint::Solid(_)) && a.stroke.width>0. && a.stroke.cap==LineCap::Butt)) {return Err(DocumentError::InvalidComponent);}
         if self.rectangle.is_some_and(|r|!r.valid()) {return Err(DocumentError::InvalidComponent);}
         if self.appearance.is_some_and(|a|!a.valid()) {return Err(DocumentError::InvalidProperty);}
         if self.asset_refs.len()>4096 || self.asset_refs.iter().collect::<BTreeSet<_>>().len()!=self.asset_refs.len() {return Err(DocumentError::InvalidComponent);}

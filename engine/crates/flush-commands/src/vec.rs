@@ -40,7 +40,7 @@ pub(crate) fn edit_path(p:&mut Project,patches:&mut Vec<Patch>,edit:&crate::tran
  if patches.len()>=MAX_PATCHES{return Err(CommandError::BudgetExceeded)}
  let c=p.composition(composition)?;flush_document::hierarchy::editable(c,entity)?;
  let before=p.entity(composition,entity)?.clone();let mut after=before.clone();
- if after.components.primitive.is_some(){return Err(CommandError::InvalidPayload)}
+ if after.components.primitive.is_some()||!after.components.width_profile.is_empty(){return Err(CommandError::InvalidPayload)}
  let path=after.components.vector_path.as_mut().ok_or(CommandError::InvalidPayload)?;
  let bad=|_:flush_geometry::PathError|CommandError::InvalidPayload;
  match edit{
@@ -150,7 +150,7 @@ pub(crate) fn knife_cut(p:&mut Project,patches:&mut Vec<Patch>,composition:Compo
  flush_document::hierarchy::editable(c,entity)?;
  let before=p.entity(composition,entity)?.clone();let mut after=before.clone();
  let a=before.components.appearance.ok_or(CommandError::InvalidPayload)?;
- if !a.visible||a.opacity<=0.||a.fill!=Paint::None||a.stroke.width<=0.||!matches!(a.stroke.paint,Paint::Solid(color) if color.a>0.)||before.components.primitive.is_some(){return Err(CommandError::Unsupported)}
+ if !a.visible||a.opacity<=0.||a.fill!=Paint::None||a.stroke.width<=0.||!matches!(a.stroke.paint,Paint::Solid(color) if color.a>0.)||before.components.primitive.is_some()||!before.components.width_profile.is_empty(){return Err(CommandError::Unsupported)}
  let layer=c.layers.get(&before.layer_id).ok_or(DocumentError::MissingLayer)?;
  if !layer.ordered_root_entities.contains(&entity)||!layer.visible||layer.locked||layer.parent_layer.is_some()||layer.kind!=flush_document::LayerKind::Drawing||(c.layers.values().any(|v|v.solo)&&!layer.solo){return Err(CommandError::Unsupported)}
  let path=before.components.vector_path.as_ref().ok_or(CommandError::InvalidPayload)?;
@@ -194,7 +194,7 @@ pub(crate) fn erase_disk(p:&mut Project,patches:&mut Vec<Patch>,composition:Comp
  let c=p.composition(composition)?;if !c.tracks.is_empty(){return Err(CommandError::Unsupported)}
  flush_document::hierarchy::editable(c,entity)?;
  let before=p.entity(composition,entity)?.clone();let mut after=before.clone();let a=before.components.appearance.ok_or(CommandError::InvalidPayload)?;
- if !a.visible||a.opacity<=0.||a.fill!=Paint::None||a.stroke.width<=0.||!matches!(a.stroke.paint,Paint::Solid(color) if color.a>0.)||before.components.primitive.is_some()||before.kind!=EntityKind::Object||!before.ordered_children.is_empty()||!before.components.extensions.is_empty()||!before.components.asset_refs.is_empty(){return Err(CommandError::Unsupported)}
+ if !a.visible||a.opacity<=0.||a.fill!=Paint::None||a.stroke.width<=0.||!matches!(a.stroke.paint,Paint::Solid(color) if color.a>0.)||before.components.primitive.is_some()||!before.components.width_profile.is_empty()||before.kind!=EntityKind::Object||!before.ordered_children.is_empty()||!before.components.extensions.is_empty()||!before.components.asset_refs.is_empty(){return Err(CommandError::Unsupported)}
  let layer=c.layers.get(&before.layer_id).ok_or(DocumentError::MissingLayer)?.clone();
  if !layer.ordered_root_entities.contains(&entity)||!layer.visible||layer.locked||layer.parent_layer.is_some()||layer.kind!=flush_document::LayerKind::Drawing||(c.layers.values().any(|v|v.solo)&&!layer.solo){return Err(CommandError::Unsupported)}
  let path=before.components.vector_path.as_ref().ok_or(CommandError::InvalidPayload)?;

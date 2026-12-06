@@ -469,3 +469,24 @@ pub fn outside_disk_ranges(curve:CubicBezier,center:Vec2,radius:f64,visits:&mut 
     }
     Ok(kept)
 }
+
+/// Experimental symmetric width along a single straight open segment, measured
+/// by fractional local length. Authored centerline and IDs are unchanged.
+#[cfg_attr(feature="serde",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="serde",serde(deny_unknown_fields))]
+#[derive(Debug,Clone,Copy,PartialEq)]
+pub struct WidthSample { pub t:f64, pub width:f64 }
+impl VectorPath {
+    pub fn width_outline(&self, profile:&[WidthSample])->Result<Vec<Vec2>,PathError>{
+        if !(2..=64).contains(&profile.len()) || profile.first().map(|p|p.t)!=Some(0.) || profile.last().map(|p|p.t)!=Some(1.) || profile.iter().any(|p|!p.t.is_finite()||!p.width.is_finite()||!(0.1..=500.).contains(&p.width)) || profile.windows(2).any(|p|p[1].t-p[0].t<1e-6) {return Err(PathError::InvalidParameter)}
+        let c=self.contours.first().ok_or(PathError::InvalidChain)?;
+        if self.contours.len()!=1||c.closed||c.vertices.len()!=2||c.segments.len()!=1{return Err(PathError::InvalidChain)}
+        let a=c.vertices[0].position;let b=c.vertices[1].position;let dx=b.x-a.x;let dy=b.y-a.y;let len=dx.hypot(dy);
+        if len<1e-6{return Err(PathError::InvalidChain)}
+        let ux=dx/len;let uy=dy/len;
+        let mut last=0.;for q in [c.segments[0].control1,c.segments[0].control2]{let x=q.x-a.x;let y=q.y-a.y;let d=x*ux+y*uy;if (x*uy-y*ux).abs()>1e-7*len.max(1.)||d<last-1e-7*len||d>len+1e-7*len{return Err(PathError::InvalidChain)}last=d;}
+        let at=|p:&WidthSample,sign:f64|Vec2::new(a.x+dx*p.t-sign*uy*p.width/2.,a.y+dy*p.t+sign*ux*p.width/2.);
+        let out:Vec<_>=profile.iter().map(|p|at(p,1.)).chain(profile.iter().rev().map(|p|at(p,-1.))).collect();
+        if out.iter().any(|p|!valid_point(*p)){return Err(PathError::InvalidCoordinate)}Ok(out)
+    }
+}

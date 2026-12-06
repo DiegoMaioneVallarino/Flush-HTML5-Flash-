@@ -3,7 +3,7 @@ use flush_assets::{Asset,AssetError,AssetKind,AssetOrigin,AssetRegistry};
 use flush_types::{AssetId,CompositionId,EntityId,LayerId,ProjectId,PropertyValue};
 use crate::{ComponentMap,Entity,EntityKind,Layer,LayerKind};
 
-pub const SNAPSHOT_VERSION:u32=4;
+pub const SNAPSHOT_VERSION:u32=5;
 pub const MAX_COMPOSITIONS:usize=1024;
 pub const MAX_LAYERS:usize=16384;
 pub const MAX_ENTITIES:usize=100_000;
@@ -155,7 +155,7 @@ impl Project {
     pub fn from_snapshot_json(bytes:&[u8])->Result<Self,DocumentError> {
         if bytes.len()>MAX_SNAPSHOT_BYTES{return Err(DocumentError::BudgetExceeded);}
         let mut data:ProjectSnapshot=serde_json::from_slice(bytes).map_err(|_|DocumentError::InvalidSnapshot)?;
-        if matches!(data.schema_version,1|2|3) {if data.compositions.values().any(|c|(data.schema_version==1&&!c.tracks.is_empty())||c.entities.values().any(|e|e.components.primitive.is_some()||(data.schema_version<3&&e.components.vector_path.is_some()))){return Err(DocumentError::InvalidSnapshot)}data.schema_version=SNAPSHOT_VERSION;}
+        if matches!(data.schema_version,1|2|3|4) {if data.compositions.values().any(|c|(data.schema_version==1&&!c.tracks.is_empty())||c.entities.values().any(|e|!e.components.width_profile.is_empty()||(data.schema_version<4&&e.components.primitive.is_some())||(data.schema_version<3&&e.components.vector_path.is_some()))){return Err(DocumentError::InvalidSnapshot)}data.schema_version=SNAPSHOT_VERSION;}
         Self::from_snapshot(data)
     }
 }

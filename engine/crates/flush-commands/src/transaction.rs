@@ -40,12 +40,13 @@ pub enum Edit {
     Pivot {targets:Vec<EntityAddress>,pivot:Vec2,space:Space,preserve_appearance:bool},
     Translate { targets:Vec<EntityAddress>, delta:Vec2, space:Space },
     Fill { targets:Vec<EntityAddress>, fill:Paint },
+    WidthProfile {target:EntityAddress,profile:Vec<flush_geometry::WidthSample>},
     Stroke { targets:Vec<EntityAddress>, stroke:StrokeSpec },
     Opacity { targets:Vec<EntityAddress>, opacity:f64 },
     Blending { targets:Vec<EntityAddress>, mode:BlendMode },
 }
 impl Edit {
-    pub fn id(&self)->&'static str { match self { Self::CreateTrack{..}|Self::RemoveTrack{..}=>"TIM-013",Self::CreateKey{..}=>"ANI-001",Self::RemoveKey{..}=>"ANI-002",Self::MoveKey{..}=>"ANI-003",Self::KeyValue{..}=>"ANI-004",Self::KeyInterpolation{..}=>"ANI-007",Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::SplitPath{..}=>"VEC-004",Self::MoveVertex{..}=>"VEC-006",Self::MoveTangent{..}=>"VEC-007",Self::CreatePath{..}=>"VEC-001",Self::CreateRectangle{..}|Self::CreatePrimitive{..}=>"VEC-003",Self::KnifeCut{..}=>"VEC-009",Self::EraseDisk{..}=>"VEC-015",Self::FillRegion{..}=>"VEC-016",Self::ConvertPrimitive{..}=>"VEC-017", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Rotate{..}=>"TRF-002",Self::Scale{..}=>"TRF-003",Self::Skew{..}=>"TRF-004",Self::Pivot{..}=>"TRF-005",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
+    pub fn id(&self)->&'static str { match self { Self::CreateTrack{..}|Self::RemoveTrack{..}=>"TIM-013",Self::CreateKey{..}=>"ANI-001",Self::RemoveKey{..}=>"ANI-002",Self::MoveKey{..}=>"ANI-003",Self::KeyValue{..}=>"ANI-004",Self::KeyInterpolation{..}=>"ANI-007",Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::SplitPath{..}=>"VEC-004",Self::MoveVertex{..}=>"VEC-006",Self::MoveTangent{..}=>"VEC-007",Self::CreatePath{..}=>"VEC-001",Self::CreateRectangle{..}|Self::CreatePrimitive{..}=>"VEC-003",Self::KnifeCut{..}=>"VEC-009",Self::EraseDisk{..}=>"VEC-015",Self::FillRegion{..}=>"VEC-016",Self::ConvertPrimitive{..}=>"VEC-017", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Rotate{..}=>"TRF-002",Self::Scale{..}=>"TRF-003",Self::Skew{..}=>"TRF-004",Self::Pivot{..}=>"TRF-005",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::WidthProfile{..}=>"APP-003",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
 }
 #[derive(Debug,Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Invalidation { Composition, WorldBounds, Material, GeometryMaterial }
@@ -114,6 +115,7 @@ pub(crate) fn stage(project:&Project,edits:&[Edit])->Result<(Project,Vec<Patch>)
             Edit::Configure{composition,settings}=>crate::doc::configure(&mut candidate,&mut patches,*composition,*settings)?,
             Edit::Translate{targets,delta,space}=>crate::trf::translate(&mut candidate,&mut patches,targets,*delta,*space)?,
             Edit::Rotate{..}|Edit::Scale{..}|Edit::Skew{..}|Edit::Pivot{..}=>crate::trf::transform(&mut candidate,&mut patches,edit)?,
+            Edit::WidthProfile{target,profile}=>crate::app::width_profile(&mut candidate,&mut patches,target,profile)?,
             _=>crate::app::appearance(&mut candidate,&mut patches,edit)?,
         }
     }

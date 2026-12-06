@@ -2,7 +2,7 @@ use crate::{Error,Result};
 use flush_types::ProjectId;
 use serde::{Serialize,Deserialize};
 use sha2::{Sha256,Digest};
-pub const VERSION:u32=4;
+pub const VERSION:u32=5;
 pub const MAX_MANIFEST:usize=64*1024;
 #[derive(Debug,Serialize,Deserialize)]
 #[serde(rename_all="camelCase",deny_unknown_fields)]

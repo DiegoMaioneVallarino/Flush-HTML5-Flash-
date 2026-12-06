@@ -1,6 +1,6 @@
 {
   "name": "flush",
-  "version": "0.0.38",
+  "version": "0.0.39",
   "private": true,
   "type": "module",
   "scripts": {
@@ -34,7 +34,8 @@
     "test:knife": "node --test scripts/test-knife.mjs",
     "test:eraser": "node --test scripts/test-eraser.mjs",
     "test:line": "node --test scripts/test-line.mjs",
-    "test:stroke": "node --test scripts/test-stroke.mjs"
+    "test:stroke": "node --test scripts/test-stroke.mjs",
+    "test:width": "node --test scripts/test-width.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

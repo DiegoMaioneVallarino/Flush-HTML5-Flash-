@@ -15,3 +15,15 @@ pub(crate) fn appearance(p:&mut Project,patches:&mut Vec<Patch>,edit:&Edit)->Res
         property(p,patches,c,e,key,before,after.clone(),invalidation)?;
     }Ok(())
 }
+
+pub(crate) fn width_profile(p:&mut Project,patches:&mut Vec<Patch>,target:&flush_types::EntityAddress,profile:&[flush_geometry::WidthSample])->Result<(),CommandError>{
+    let (c,e)=targets(p,std::slice::from_ref(target))?[0];
+    flush_document::hierarchy::editable(p.composition(c)?,e)?;
+    let before=p.entity(c,e)?.clone();let mut after=before.clone();
+    if profile.len()>64{return Err(CommandError::BudgetExceeded)}
+    if before.components.vector_path.is_none()||before.components.primitive.is_some(){return Err(CommandError::Unsupported)}
+    after.components.width_profile=profile.to_vec();after.components.validate()?;
+    if before==after{return Ok(())}
+    let mut s=p.snapshot();s.compositions.get_mut(&c).ok_or(DocumentError::MissingComposition)?.entities.insert(e,after.clone());*p=Project::from_snapshot(s)?;
+    patches.push(Patch::Hierarchy{composition:c,entities:vec![(e,Some(before),Some(after))],layers:vec![]});Ok(())
+}
