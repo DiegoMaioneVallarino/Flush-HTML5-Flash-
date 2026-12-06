@@ -34,6 +34,7 @@ export type Command =
  | {id:'VEC-007';composition:Id;entity:Id;vertex:Id;outgoing:boolean;position:Vec2;smooth:boolean}
  | {id:'VEC-001';composition:Id;layer:Id;anchors:{position:Vec2;incoming:Vec2;outgoing:Vec2}[];closed:boolean;appearance:Appearance}
  | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];shape?:ShapeKind;appearance:Appearance}
+ | {id:'VEC-015';composition:Id;entity:Id;center:Vec2;radius:number}
  | {id:'VEC-009';composition:Id;entity:Id;start:Vec2;end:Vec2}
  | {id:'VEC-016';composition:Id;layer:Id;point:Vec2;fill:Paint;gap_tolerance:number}
  | {id:'VEC-017';composition:Id;entity:Id}

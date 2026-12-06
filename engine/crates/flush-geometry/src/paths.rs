@@ -442,3 +442,30 @@ mod bezier_tests {
         assert_eq!(p.curve(SegmentId::from_u128(99).unwrap()),Err(PathError::UnknownSegment));
     }
 }
+
+/// Conservative disk clipping in the coordinate system of this cubic.
+/// Keep unresolved boundary cells of diameter <= 0.01 units. Only discard
+/// subcurves whose entire control hull is strictly inside the disk.
+/// Returned intervals are merged, ordered and refer to the original cubic.
+pub fn outside_disk_ranges(curve:CubicBezier,center:Vec2,radius:f64,visits:&mut usize)->Result<Vec<(f64,f64)>,PathError>{
+    if !valid_point(center)||!radius.is_finite()||!(0.5..=250.).contains(&radius){return Err(PathError::InvalidTolerance)}
+    let margin=1e-7_f64.max(radius*1e-10);
+    let mut stack=vec![(curve,0.,1.,0u8)];let mut kept:Vec<(f64,f64)>=Vec::new();
+    while let Some((q,a,b,depth))=stack.pop(){
+        *visits=visits.checked_add(1).ok_or(PathError::ComplexityLimit)?;if *visits>32768{return Err(PathError::ComplexityLimit)}
+        let pts=q.points();let inside=pts.iter().all(|p|(p.x-center.x).hypot(p.y-center.y)<radius-margin);
+        if inside{continue}
+        let mut bb=CurveBounds::point(pts[0]);for p in pts.iter().skip(1){bb.include(*p);}
+        let dx=(bb.min.x-center.x).max(center.x-bb.max.x).max(0.);let dy=(bb.min.y-center.y).max(center.y-bb.max.y).max(0.);
+        let outside=dx.hypot(dy)>=radius+margin;
+        if outside||(bb.max.x-bb.min.x).hypot(bb.max.y-bb.min.y)<=0.01{
+            if let Some(last)=kept.last_mut(){if last.1==a{last.1=b;continue}}
+            kept.push((a,b));if kept.len()>64{return Err(PathError::ComplexityLimit)}
+        }else{
+            if depth>=32{return Err(PathError::PrecisionLimit)}
+            let (left,right)=q.split(0.5)?;let mid=(a+b)*0.5;
+            stack.push((right,mid,b,depth+1));stack.push((left,a,mid,depth+1));
+        }
+    }
+    Ok(kept)
+}

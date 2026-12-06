@@ -38,6 +38,7 @@ enum WireCommand {
     #[serde(rename="HIE-003")] Ungroup{targets:Vec<Target>},
     #[serde(rename="TRF-011")] Reparent{targets:Vec<Target>,parent:Option<Target>,#[serde(rename="preserveWorld")] preserve_world:bool},
     #[serde(rename="VEC-003")] Rectangle{composition:CompositionId,layer:flush_types::LayerId,origin:Vec2,width:f64,height:f64,radii:[f64;4],#[serde(default)] shape:Option<flush_geometry::ShapeKind>,appearance:flush_document::Appearance},
+    #[serde(rename="VEC-015")] EraseDisk{composition:CompositionId,entity:flush_types::EntityId,center:Vec2,radius:f64},
     #[serde(rename="VEC-009")] KnifeCut{composition:CompositionId,entity:flush_types::EntityId,start:Vec2,end:Vec2},
     #[serde(rename="VEC-016")] FillRegion{composition:CompositionId,layer:flush_types::LayerId,point:Vec2,fill:flush_types::Paint,gap_tolerance:f64},
     #[serde(rename="VEC-017")] ConvertPrimitive{composition:CompositionId,entity:EntityId},
@@ -77,6 +78,7 @@ impl WireCommand {
         Self::MoveTangent{composition,entity,vertex,outgoing,position,smooth}=>Command::Edit(Edit::MoveTangent{composition,entity,vertex,outgoing,position,smooth}),
         Self::Path{composition,layer,anchors,closed,appearance}=>Command::Edit(Edit::CreatePath{composition,layer,anchors:anchors.into_iter().map(|a|flush_commands::PenAnchor{position:a.position,incoming:a.incoming,outgoing:a.outgoing}).collect(),closed,appearance}),
         Self::Rectangle{composition,layer,origin,width,height,radii,shape,appearance}=>Command::Edit(if let Some(shape)=shape{if radii!=[0.;4]{return Err(CommandError::InvalidPayload.into())}Edit::CreatePrimitive{composition,layer,origin,primitive:flush_geometry::ParametricShape{width,height,shape},appearance}}else{Edit::CreateRectangle{composition,layer,origin,rectangle:flush_geometry::Rectangle{width,height,radii},appearance}}),
+        Self::EraseDisk{composition,entity,center,radius}=>Command::Edit(Edit::EraseDisk{composition,entity,center,radius}),
         Self::KnifeCut{composition,entity,start,end}=>Command::Edit(Edit::KnifeCut{composition,entity,start,end}),
         Self::FillRegion{composition,layer,point,fill,gap_tolerance}=>Command::Edit(Edit::FillRegion{composition,layer,point,fill,gap_tolerance}),
         Self::ConvertPrimitive{composition,entity}=>Command::Edit(Edit::ConvertPrimitive{composition,entity}),
@@ -169,6 +171,7 @@ export type Command =
  | {id:'VEC-007';composition:Id;entity:Id;vertex:Id;outgoing:boolean;position:Vec2;smooth:boolean}
  | {id:'VEC-001';composition:Id;layer:Id;anchors:{position:Vec2;incoming:Vec2;outgoing:Vec2}[];closed:boolean;appearance:Appearance}
  | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];shape?:ShapeKind;appearance:Appearance}
+ | {id:'VEC-015';composition:Id;entity:Id;center:Vec2;radius:number}
  | {id:'VEC-009';composition:Id;entity:Id;start:Vec2;end:Vec2}
  | {id:'VEC-016';composition:Id;layer:Id;point:Vec2;fill:Paint;gap_tolerance:number}
  | {id:'VEC-017';composition:Id;entity:Id}

@@ -5171,7 +5171,11 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "status": "code-pending-native-test",
+        "scope": "Experimental disk stamp on one open stroke-only root path; scene center and radius. Original targets contract remains proposed."
+      }
     },
     {
       "id": "VEC-016",

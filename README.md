@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.35 — Knife Tool (V04)
+# Loosh Animator · v0.0.36 — Vector Eraser (V04)
+
+### v0.0.36
+
+T12 + VEC-015 experimental: selecciona un path raíz abierto sin relleno de la capa activa; en Goma elige Vector, dureza 100% y tamaño (diámetro en unidades de escena, 1–500). Mantén el puntero para ver el círculo y suelta para confirmar una sola estampación, no un barrido. El motor clasifica subcurvas por la envolvente convexa de los controles y cajas de control en escena, retiene celdas ambiguas de diámetro <= 0.01 y conserva cúbicas locales por De Casteljau. Conserva los IDs de extremos sobrevivientes y del primer fragmento retenido por segmento. El borrado completo de una entidad elegible es reversible y restaura orden. No-op si no hay tramos inequívocamente interiores. Límite 128 segmentos fuente, 256 piezas, 32768 visitas, profundidad 32; rechazo atómico si se exceden. Recorta la línea central, no el grosor visible ni siluetas cerradas. Grupos, primitivos, composiciones animadas, raster, dureza variable y barrido continuo pendientes. Sin cambio de esquema. `npm run test:eraser`: seis pruebas Node; cuatro pruebas Rust escritas sin ejecutar. A01–V04 abiertos.
 
 ### v0.0.35
 

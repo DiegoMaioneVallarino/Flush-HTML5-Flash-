@@ -182,3 +182,58 @@ pub(crate) fn knife_cut(p:&mut Project,patches:&mut Vec<Patch>,composition:Compo
  let mut snapshot=p.snapshot();snapshot.compositions.get_mut(&composition).ok_or(DocumentError::MissingComposition)?.entities.insert(entity,after.clone());*p=Project::from_snapshot(snapshot)?;
  patches.push(Patch::Hierarchy{composition,entities:vec![(entity,Some(before),Some(after))],layers:vec![]});Ok(())
 }
+
+/// Single scene-space disk stamp on one authored open stroke. Keeps exact
+/// cubic subcurves; conservative boundary approximation, not outline clipping.
+pub(crate) fn erase_disk(p:&mut Project,patches:&mut Vec<Patch>,composition:CompositionId,entity:flush_types::EntityId,center:Vec2,radius:f64)->Result<(),CommandError>{
+ use flush_geometry::{CubicBezier,VectorPath,Contour,Vertex,CubicSegment,outside_disk_ranges,PathError};
+ use flush_types::{Paint,VertexId,SegmentId};
+ let bad=|e:PathError|if matches!(e,PathError::ComplexityLimit|PathError::PrecisionLimit){CommandError::BudgetExceeded}else{CommandError::InvalidPayload};
+ if patches.len()>=MAX_PATCHES{return Err(CommandError::BudgetExceeded)}
+ if !center.is_finite()||center.x.abs()>1e9||center.y.abs()>1e9||!radius.is_finite()||!(0.5..=250.).contains(&radius){return Err(CommandError::InvalidPayload)}
+ let c=p.composition(composition)?;if !c.tracks.is_empty(){return Err(CommandError::Unsupported)}
+ flush_document::hierarchy::editable(c,entity)?;
+ let before=p.entity(composition,entity)?.clone();let mut after=before.clone();let a=before.components.appearance.ok_or(CommandError::InvalidPayload)?;
+ if !a.visible||a.opacity<=0.||a.fill!=Paint::None||a.stroke.width<=0.||!matches!(a.stroke.paint,Paint::Solid(color) if color.a>0.)||before.components.primitive.is_some()||before.kind!=EntityKind::Object||!before.ordered_children.is_empty()||!before.components.extensions.is_empty()||!before.components.asset_refs.is_empty(){return Err(CommandError::Unsupported)}
+ let layer=c.layers.get(&before.layer_id).ok_or(DocumentError::MissingLayer)?.clone();
+ if !layer.ordered_root_entities.contains(&entity)||!layer.visible||layer.locked||layer.parent_layer.is_some()||layer.kind!=flush_document::LayerKind::Drawing||(c.layers.values().any(|v|v.solo)&&!layer.solo){return Err(CommandError::Unsupported)}
+ let path=before.components.vector_path.as_ref().ok_or(CommandError::InvalidPayload)?;
+ if path.contours().iter().any(|v|v.closed){return Err(CommandError::Unsupported)}
+ let total=path.contours().iter().map(|v|v.segments.len()).sum::<usize>();if total>128{return Err(CommandError::BudgetExceeded)}
+ let count:usize=c.entities.values().filter_map(|e|e.components.vector_path.as_ref()).flat_map(|p|p.contours()).map(|v|v.segments.len()).sum();
+ let world=flush_document::hierarchy::world(c,entity)?;
+ let mut visits=0;let mut changed=false;let mut plans=Vec::new();let mut piece_count=0usize;
+ for contour in path.contours(){let mut plan=Vec::new();for s in &contour.segments{
+   let local=path.curve(s.id).map_err(bad)?;let mut pts=local.points();for v in &mut pts{*v=world.transform_point(*v).map_err(|_|CommandError::InvalidPayload)?;}
+   let ranges=outside_disk_ranges(CubicBezier::new(pts).map_err(bad)?,center,radius,&mut visits).map_err(bad)?;
+   changed|=ranges.len()!=1||ranges.first()!=Some(&(0.,1.));piece_count+=ranges.len();plan.push((local,ranges));
+ }plans.push(plan);}
+ if !changed{return Ok(())}if piece_count>256||count-total+piece_count>8192{return Err(CommandError::BudgetExceeded)}
+ let mut contours=Vec::new();
+ for (source,plan) in path.contours().iter().zip(plans){
+  let mut current=Contour{closed:false,vertices:vec![],segments:vec![]};
+  let flush=|current:&mut Contour,out:&mut Vec<Contour>|{if !current.segments.is_empty(){out.push(std::mem::replace(current,Contour{closed:false,vertices:vec![],segments:vec![]}));}};
+  for (i,(curve,ranges)) in plan.into_iter().enumerate(){
+   if ranges.is_empty(){flush(&mut current,&mut contours);continue}
+   for (j,(lo,hi)) in ranges.iter().copied().enumerate(){
+    if lo>0.{flush(&mut current,&mut contours);}
+    let left=if hi<1.{curve.split(hi).map_err(bad)?.0}else{curve};let piece=if lo>0.{left.split(lo/hi).map_err(bad)?.1}else{left};let pts=piece.points();
+    if current.vertices.is_empty(){let v=if lo==0.{source.vertices[i]}else{Vertex{id:VertexId::from_u128(p.reserve_geometry_ids(1)?).map_err(|_|CommandError::InvalidPayload)?,position:pts[0]}};current.vertices.push(v);}
+    let from=current.vertices.last().ok_or(CommandError::InvalidPayload)?.id;
+    let end=if hi==1.{source.vertices[i+1]}else{Vertex{id:VertexId::from_u128(p.reserve_geometry_ids(1)?).map_err(|_|CommandError::InvalidPayload)?,position:pts[3]}};
+    let id=if j==0{source.segments[i].id}else{SegmentId::from_u128(p.reserve_geometry_ids(1)?).map_err(|_|CommandError::InvalidPayload)?};
+    current.vertices.push(end);current.segments.push(CubicSegment{id,from,to:end.id,control1:pts[1],control2:pts[2]});
+    if hi<1.{flush(&mut current,&mut contours);}
+   }
+  }flush(&mut current,&mut contours);
+ }
+ let mut snapshot=p.snapshot();let comp=snapshot.compositions.get_mut(&composition).ok_or(DocumentError::MissingComposition)?;
+ if contours.is_empty(){
+  let mut next_layer=layer.clone();next_layer.ordered_root_entities.retain(|id|*id!=entity);comp.entities.remove(&entity);comp.layers.insert(layer.id,next_layer.clone());*p=Project::from_snapshot(snapshot)?;
+  patches.push(Patch::Hierarchy{composition,entities:vec![(entity,Some(before),None)],layers:vec![(layer.id,Some(layer),Some(next_layer))]});
+ }else{
+  after.components.vector_path=Some(VectorPath::new(path.id(),path.winding(),contours).map_err(bad)?);comp.entities.insert(entity,after.clone());*p=Project::from_snapshot(snapshot)?;
+  patches.push(Patch::Hierarchy{composition,entities:vec![(entity,Some(before),Some(after))],layers:vec![]});
+ }
+ Ok(())
+}
