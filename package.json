@@ -1,6 +1,6 @@
 {
   "name": "flush",
-  "version": "0.0.26",
+  "version": "0.0.27",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,7 +25,8 @@
     "test:animation:native": "node scripts/test-animation-native.mjs",
     "test:first-animation": "node --test scripts/test-first-animation.mjs",
     "validate:native": "python scripts/validate-native.py",
-    "test:validation": "python scripts/test-validation.py"
+    "test:validation": "python scripts/test-validation.py",
+    "test:pen": "node --test scripts/test-pen.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

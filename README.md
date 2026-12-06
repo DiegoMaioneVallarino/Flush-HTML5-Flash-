@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.26 — Bézier Engine (V04)
+# Loosh Animator · v0.0.27 — Pen Tool (V04)
+
+### v0.0.27
+
+T09: clic para ancla, arrastre para tangentes, clic en primer vértice para cerrar, Enter para confirmar abierto, Backspace para retirar última ancla, Escape cancela. Usa P02 Suave/Esquina, relleno y trazo. En modo escritura Rust, VEC-001 crea un contorno raíz con IDs persistentes y undo/redo. Proyección SVG y selección T01; schema 3 conserva paths (lectura legacy 1/2). Exportación PNG de paths no soportada; se rechaza explícitamente. No se ha validado Rust ni la UI real. 101 Node + 4 Python aprobadas. Para probar: `python scripts/validate-native.py`; si pasa, usar host del informe o compilar `cargo build -p flush-engine --features wire --example bridge_host`, `node scripts/test-pen-native.mjs target/debug/examples/bridge_host.exe` y `npm run dev -- --engine target/debug/examples/bridge_host.exe --engine-write`. Abrir `http://127.0.0.1:5173/?engine=write`. Usar archivos de prueba.
 
 ### v0.0.26
 

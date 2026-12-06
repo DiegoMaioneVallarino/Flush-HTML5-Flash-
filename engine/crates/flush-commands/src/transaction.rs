@@ -23,6 +23,7 @@ pub enum Edit {
     Group {targets:Vec<EntityAddress>,name:String},
     Ungroup {targets:Vec<EntityAddress>},
     Reparent {targets:Vec<EntityAddress>,parent:Option<EntityAddress>},
+    CreatePath {composition:CompositionId,layer:LayerId,anchors:Vec<crate::PenAnchor>,closed:bool,appearance:Appearance},
     CreateRectangle {composition:CompositionId,layer:LayerId,origin:Vec2,rectangle:Rectangle,appearance:Appearance},
     Configure { composition:CompositionId, settings:SceneSettings },
     Rotate {targets:Vec<EntityAddress>,angle:f64,pivot:Vec2,space:Space},
@@ -36,7 +37,7 @@ pub enum Edit {
     Blending { targets:Vec<EntityAddress>, mode:BlendMode },
 }
 impl Edit {
-    pub fn id(&self)->&'static str { match self { Self::CreateTrack{..}|Self::RemoveTrack{..}=>"TIM-013",Self::CreateKey{..}=>"ANI-001",Self::RemoveKey{..}=>"ANI-002",Self::MoveKey{..}=>"ANI-003",Self::KeyValue{..}=>"ANI-004",Self::KeyInterpolation{..}=>"ANI-007",Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::CreateRectangle{..}=>"VEC-003", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Rotate{..}=>"TRF-002",Self::Scale{..}=>"TRF-003",Self::Skew{..}=>"TRF-004",Self::Pivot{..}=>"TRF-005",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
+    pub fn id(&self)->&'static str { match self { Self::CreateTrack{..}|Self::RemoveTrack{..}=>"TIM-013",Self::CreateKey{..}=>"ANI-001",Self::RemoveKey{..}=>"ANI-002",Self::MoveKey{..}=>"ANI-003",Self::KeyValue{..}=>"ANI-004",Self::KeyInterpolation{..}=>"ANI-007",Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::CreatePath{..}=>"VEC-001",Self::CreateRectangle{..}=>"VEC-003", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Rotate{..}=>"TRF-002",Self::Scale{..}=>"TRF-003",Self::Skew{..}=>"TRF-004",Self::Pivot{..}=>"TRF-005",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
 }
 #[derive(Debug,Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Invalidation { Composition, WorldBounds, Material, GeometryMaterial }
@@ -94,6 +95,7 @@ pub(crate) fn stage(project:&Project,edits:&[Edit])->Result<(Project,Vec<Patch>)
             Edit::Group{targets,name}=>crate::hie::apply(&mut candidate,&mut patches,targets,HierarchyEdit::Group(name))?,
             Edit::Ungroup{targets}=>crate::hie::apply(&mut candidate,&mut patches,targets,HierarchyEdit::Ungroup)?,
             Edit::Reparent{targets,parent}=>crate::hie::apply(&mut candidate,&mut patches,targets,HierarchyEdit::Reparent(parent.as_ref()))?,
+            Edit::CreatePath{composition,layer,anchors,closed,appearance}=>crate::vec::create_path(&mut candidate,&mut patches,*composition,*layer,anchors,*closed,*appearance)?,
             Edit::CreateRectangle{composition,layer,origin,rectangle,appearance}=>crate::vec::create(&mut candidate,&mut patches,*composition,*layer,*origin,*rectangle,*appearance)?,
             Edit::Configure{composition,settings}=>crate::doc::configure(&mut candidate,&mut patches,*composition,*settings)?,
             Edit::Translate{targets,delta,space}=>crate::trf::translate(&mut candidate,&mut patches,targets,*delta,*space)?,

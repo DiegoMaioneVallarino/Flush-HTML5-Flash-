@@ -137,7 +137,7 @@ def main():
         comparisons.extend([([render,ROOT/'fixtures/lab/escena-base.json',output,count,frame,mode],ROOT),(['node','scripts/render-reference.mjs','--compare',output,count,frame,mode],ROOT)])
     stage('06-reference-png',comparisons,enabled=native,requires=('05-build-hosts',))
     stage('07-bridge-hierarchy', [(['node','scripts/test-bridge-native.mjs',host],ROOT)], enabled=native, requires=('05-build-hosts',))
-    stage('08-persistence', [(['node','scripts/test-persistence-native.mjs',host],ROOT)], enabled=native, requires=('05-build-hosts',))
+    stage('08-persistence', [(['node','scripts/test-persistence-native.mjs',host],ROOT), (['node','scripts/test-pen-native.mjs',host],ROOT)], enabled=native, requires=('05-build-hosts',))
     fixture=folder/'dos-claves.flush'
     stage('09-animation-export', [(['node','scripts/test-animation-native.mjs',host,export,fixture],ROOT)], enabled=native, requires=('05-build-hosts',))
     required=[s for s in v.report['stages'] if native or s['name']=='01-node']

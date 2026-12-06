@@ -7,10 +7,13 @@ pub const MAX_SEGMENTS: usize = 16_384;
 pub const MAX_CONTOURS: usize = 1_024;
 pub const MAX_COORDINATE: f64 = 1e9;
 
+#[cfg_attr(feature="serde",derive(serde::Serialize,serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WindingRule { NonZero, EvenOdd }
+#[cfg_attr(feature="serde",derive(serde::Serialize,serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Vertex { pub id: VertexId, pub position: Vec2 }
+#[cfg_attr(feature="serde",derive(serde::Serialize,serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CubicSegment {
     pub id: SegmentId,
@@ -19,12 +22,14 @@ pub struct CubicSegment {
     pub control1: Vec2,
     pub control2: Vec2,
 }
+#[cfg_attr(feature="serde",derive(serde::Serialize,serde::Deserialize))]
 #[derive(Debug, Clone, PartialEq)]
 pub struct Contour {
     pub closed: bool,
     pub vertices: Vec<Vertex>,
     pub segments: Vec<CubicSegment>,
 }
+#[cfg_attr(feature="serde",derive(serde::Serialize,serde::Deserialize))]
 #[derive(Debug, Clone, PartialEq)]
 pub struct VectorPath {
     id: GeometryId,
@@ -232,6 +237,21 @@ impl CubicSegment {
 impl VectorPath {
     pub fn new(id: GeometryId, winding: WindingRule, contours: Vec<Contour>) -> Result<Self, PathError> {
         let path = Self { id, winding, contours }; path.validate()?; Ok(path)
+    }
+    pub fn svg_path(&self) -> Result<String, PathError> {
+        use std::fmt::Write;
+        self.validate()?;
+        let mut out=String::new();
+        for c in &self.contours {
+            let p=c.vertices[0].position;
+            write!(&mut out,"M {} {} ",p.x,p.y).unwrap();
+            for (i,s) in c.segments.iter().enumerate() {
+                let q=c.vertices[(i+1)%c.vertices.len()].position;
+                write!(&mut out,"C {} {} {} {} {} {} ",s.control1.x,s.control1.y,s.control2.x,s.control2.y,q.x,q.y).unwrap();
+            }
+            if c.closed {out.push_str("Z ");}
+        }
+        Ok(out.trim_end().into())
     }
     pub fn id(&self) -> GeometryId { self.id }
     pub fn winding(&self) -> WindingRule { self.winding }

@@ -4249,7 +4249,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.27",
+        "status": "code-pending-native-test",
+        "scope": "Single root-layer cubic contour; draft anchors from T09, server allocates geometry/vertex/segment IDs; not full geometry context."
+      }
     },
     {
       "id": "VEC-002",

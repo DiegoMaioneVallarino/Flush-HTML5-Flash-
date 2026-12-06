@@ -3,7 +3,7 @@ use flush_assets::{Asset,AssetError,AssetKind,AssetOrigin,AssetRegistry};
 use flush_types::{AssetId,CompositionId,EntityId,LayerId,ProjectId,PropertyValue};
 use crate::{ComponentMap,Entity,EntityKind,Layer,LayerKind};
 
-pub const SNAPSHOT_VERSION:u32=2;
+pub const SNAPSHOT_VERSION:u32=3;
 pub const MAX_COMPOSITIONS:usize=1024;
 pub const MAX_LAYERS:usize=16384;
 pub const MAX_ENTITIES:usize=100_000;
@@ -86,6 +86,7 @@ impl Project {
     pub fn snapshot(&self)->ProjectSnapshot {self.data.clone()}
     pub fn from_snapshot(data:ProjectSnapshot)->Result<Self,DocumentError> {validate_snapshot(&data)?;Ok(Self {data})}
     pub fn validate(&self)->Result<(),DocumentError> {validate_snapshot(&self.data)}
+    pub fn reserve_geometry_ids(&mut self,count:u128)->Result<u128,DocumentError>{if count==0||count>2049{return Err(DocumentError::BudgetExceeded)}self.reserve(count)}
     pub fn reserve_animation_id(&mut self)->Result<u128,DocumentError>{self.reserve(1)}
     fn reserve(&mut self,count:u128)->Result<u128,DocumentError> {
         let first=self.data.next_id;self.data.next_id=first.checked_add(count).ok_or(DocumentError::InvalidAllocator)?;Ok(first)
@@ -110,7 +111,7 @@ impl Project {
         let c=self.data.compositions.get_mut(&composition).expect("validated composition");c.layers.insert(id,Layer::new(id,name,kind));c.layer_order.push(id);Ok(id)
     }
     pub fn create_entity(&mut self,composition:CompositionId,layer:LayerId,name:String,kind:EntityKind,components:ComponentMap)->Result<EntityId,DocumentError> {
-        check_name(&name)?;components.validate()?;if kind!=EntityKind::Object&&components.rectangle.is_some(){return Err(DocumentError::InvalidComponent);}for id in &components.asset_refs {self.data.assets.resolve(*id)?;}
+        check_name(&name)?;components.validate()?;if kind!=EntityKind::Object&&(components.rectangle.is_some()||components.vector_path.is_some()){return Err(DocumentError::InvalidComponent);}for id in &components.asset_refs {self.data.assets.resolve(*id)?;}
         let c=self.composition(composition)?;if c.entities.len()>=MAX_ENTITIES{return Err(DocumentError::BudgetExceeded);}
         let l=c.layers.get(&layer).ok_or(DocumentError::MissingLayer)?;if l.kind!=LayerKind::Drawing{return Err(DocumentError::InvalidHierarchy);}if layer_locked(c,layer)?{return Err(DocumentError::Locked);}
         let id=EntityId::from_u128(self.reserve(1)?).map_err(|_|DocumentError::InvalidAllocator)?;
@@ -154,7 +155,7 @@ impl Project {
     pub fn from_snapshot_json(bytes:&[u8])->Result<Self,DocumentError> {
         if bytes.len()>MAX_SNAPSHOT_BYTES{return Err(DocumentError::BudgetExceeded);}
         let mut data:ProjectSnapshot=serde_json::from_slice(bytes).map_err(|_|DocumentError::InvalidSnapshot)?;
-        if data.schema_version==1 {if data.compositions.values().any(|c|!c.tracks.is_empty()){return Err(DocumentError::InvalidSnapshot)}data.schema_version=SNAPSHOT_VERSION;}
+        if matches!(data.schema_version,1|2) {if data.compositions.values().any(|c|(data.schema_version==1&&!c.tracks.is_empty())||c.entities.values().any(|e|e.components.vector_path.is_some())){return Err(DocumentError::InvalidSnapshot)}data.schema_version=SNAPSHOT_VERSION;}
         Self::from_snapshot(data)
     }
 }
@@ -175,7 +176,7 @@ fn validate_snapshot(p:&ProjectSnapshot)->Result<(),DocumentError> {
         if c.kind!=CompositionKind::Scene{return Err(DocumentError::Unsupported);}
         if c.layers.is_empty(){return Err(DocumentError::InvalidHierarchy);}if c.layers.len()>MAX_LAYERS||c.entities.len()>MAX_ENTITIES{return Err(DocumentError::BudgetExceeded);}
         for (lid,l) in &c.layers {if *lid!=l.id{return Err(DocumentError::InvalidHierarchy);}record_id(&mut ids,lid.as_u128(),p.next_id)?;check_name(&l.name)?;if l.kind!=LayerKind::Group&&!l.ordered_child_layers.is_empty(){return Err(DocumentError::InvalidHierarchy);}if l.kind!=LayerKind::Drawing&&!l.ordered_root_entities.is_empty(){return Err(DocumentError::InvalidHierarchy);}}
-        for (eid,e) in &c.entities {if *eid!=e.id{return Err(DocumentError::InvalidHierarchy);}record_id(&mut ids,eid.as_u128(),p.next_id)?;check_name(&e.name)?;e.components.validate()?;if e.kind!=EntityKind::Object&&e.components.rectangle.is_some(){return Err(DocumentError::InvalidComponent);}if e.kind!=EntityKind::Group&&!e.ordered_children.is_empty(){return Err(DocumentError::InvalidHierarchy);}for a in &e.components.asset_refs{p.assets.resolve(*a)?;}}
+        for (eid,e) in &c.entities {if *eid!=e.id{return Err(DocumentError::InvalidHierarchy);}record_id(&mut ids,eid.as_u128(),p.next_id)?;check_name(&e.name)?;e.components.validate()?;if e.kind!=EntityKind::Object&&(e.components.rectangle.is_some()||e.components.vector_path.is_some()){return Err(DocumentError::InvalidComponent);}if e.kind!=EntityKind::Group&&!e.ordered_children.is_empty(){return Err(DocumentError::InvalidHierarchy);}if let Some(path)=&e.components.vector_path{record_id(&mut ids,path.id().as_u128(),p.next_id)?;for contour in path.contours(){for v in &contour.vertices{record_id(&mut ids,v.id.as_u128(),p.next_id)?;}for s in &contour.segments{record_id(&mut ids,s.id.as_u128(),p.next_id)?;}}}for a in &e.components.asset_refs{p.assets.resolve(*a)?;}}
         if c.tracks.len()>flush_animation::MAX_TRACKS_PER_SCENE{return Err(DocumentError::BudgetExceeded)}
         let mut channels=BTreeSet::new();let mut total=0usize;
         for (tid,t) in &c.tracks {

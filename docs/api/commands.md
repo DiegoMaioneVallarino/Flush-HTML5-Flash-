@@ -68,3 +68,7 @@ Validación nativa: `node scripts/test-animation-native.mjs target/debug/example
 ## v0.0.23 — EXP-002 (trabajo externo, experimental)
 
 La UI usa `tracks` y `geometry_at` para seek/play y los comandos TIM/ANI previos para editar claves. La vista temporal es de solo lectura geométrica y no altera la revisión. Exportación local, no admitida por HTTP: `cargo run -p flush-engine --features wire --example export_png -- prueba.flush salida_png 0 24`. Se toma la primera composición guardada, no el estado sin guardar de la interfaz; la carpeta debe no existir. Admisión de rango en `flush-commands/src/exp.rs`, renderer de secuencia en `flush-export`. No añade historial. Ver aceptación V03 y límites de README. Compilación nativa pendiente.
+
+## VEC-001 — Pluma inicial (v0.0.27)
+
+DTO experimental: `id: "VEC-001", composition, layer, anchors: [{position, incoming, outgoing}], closed, appearance`. Controles absolutos en coordenadas de escena; el motor normaliza respecto a la primera ancla. Una entidad raíz y un contorno por comando. Context::Object, permisos, revisión, capa y límites comprobados; IDs asignados solo por Rust. Abierto requiere trazo y no relleno. Cerrado exige tres anclas. `geometry` incorpora `kind`, `bounds_origin`, `fill_rule`. El exportador de rectángulos no acepta paths. Schema 3 para persistencia, lectura anterior 1/2. Validación Rust y smoke nativo pendientes.

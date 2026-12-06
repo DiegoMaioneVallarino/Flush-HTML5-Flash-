@@ -5,6 +5,7 @@ pub mod exp;
 mod tim;
 mod ani;
 mod vec;
+pub use vec::PenAnchor;
 mod doc;
 mod edt;
 mod trf;
