@@ -7774,7 +7774,12 @@
         "status": "planned"
       },
       "notes": "Property en V03; exposure en V05.",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.22",
+        "status": "code-pending-native-test",
+        "scope": "Experimental typed Rust and wire subset; existing tracks, one key per operation, absolute move with reject on collision, position/opacity, linear/step, Timeline context; P10/P12 not yet connected."
+      }
     },
     {
       "id": "TIM-014",
@@ -8585,7 +8590,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.22",
+        "status": "code-pending-native-test",
+        "scope": "Experimental typed Rust and wire subset; existing tracks, one key per operation, absolute move with reject on collision, position/opacity, linear/step, Timeline context; P10/P12 not yet connected."
+      }
     },
     {
       "id": "ANI-002",
@@ -8637,7 +8647,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.22",
+        "status": "code-pending-native-test",
+        "scope": "Experimental typed Rust and wire subset; existing tracks, one key per operation, absolute move with reject on collision, position/opacity, linear/step, Timeline context; P10/P12 not yet connected."
+      }
     },
     {
       "id": "ANI-003",
@@ -8707,7 +8722,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.22",
+        "status": "code-pending-native-test",
+        "scope": "Experimental typed Rust and wire subset; existing tracks, one key per operation, absolute move with reject on collision, position/opacity, linear/step, Timeline context; P10/P12 not yet connected."
+      }
     },
     {
       "id": "ANI-004",
@@ -8766,7 +8786,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.22",
+        "status": "code-pending-native-test",
+        "scope": "Experimental typed Rust and wire subset; existing tracks, one key per operation, absolute move with reject on collision, position/opacity, linear/step, Timeline context; P10/P12 not yet connected."
+      }
     },
     {
       "id": "ANI-005",
@@ -8960,7 +8985,12 @@
         "status": "planned"
       },
       "notes": "V03 admite step/linear; Bézier/Hermite según tipo desde V06.",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.22",
+        "status": "code-pending-native-test",
+        "scope": "Experimental typed Rust and wire subset; existing tracks, one key per operation, absolute move with reject on collision, position/opacity, linear/step, Timeline context; P10/P12 not yet connected."
+      }
     },
     {
       "id": "ANI-008",

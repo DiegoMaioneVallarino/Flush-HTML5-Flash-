@@ -1,8 +1,9 @@
 [package]
 name = "flush-commands"
-version = "0.0.15"
+version = "0.0.22"
 edition = "2021"
 [dependencies]
+flush-animation = { path = "../flush-animation" }
 flush-geometry = {path="../flush-geometry"}
 flush-document = { path = "../flush-document", default-features = false }
 flush-types = { path = "../flush-types" }

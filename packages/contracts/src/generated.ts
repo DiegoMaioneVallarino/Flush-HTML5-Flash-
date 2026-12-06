@@ -13,7 +13,19 @@ export type Stroke = {paint:Paint;width:number;cap:'Butt'|'Round'|'Square';join:
 export type Transform = {position:Vec2;depth:number;pivot:Vec2;rotation:number;scale:Vec2;skew:Vec2};
 export type Appearance = {fill:Paint;stroke:Stroke;opacity:number;blend_mode:BlendMode;visible:boolean};
 export type Target = {root:Id;entity:Id;instance_path:Id[]};
+export type Time = {numerator:number;denominator:number}; // reduced, nonnegative, <= 10^12
+export type Channel = 'Position'|'Opacity';
+export type AnimatedValue = {Position:Vec2}|{Opacity:number};
+export type Interpolation = 'Linear'|'Step';
+export type Keyframe = {id:Id;time:Time;value:AnimatedValue;interpolation:Interpolation};
+export type Track = {id:Id;entity:Id;channel:Channel;keys:Keyframe[]};
 export type Command =
+ | {id:'TIM-013';composition:Id;action:{kind:'create';entity:Id;channel:Channel}|{kind:'remove';track:Id}}
+ | {id:'ANI-001';composition:Id;track:Id;time:Time;value:AnimatedValue}
+ | {id:'ANI-002';composition:Id;track:Id;key:Id}
+ | {id:'ANI-003';composition:Id;track:Id;key:Id;time:Time}
+ | {id:'ANI-004';composition:Id;track:Id;key:Id;value:AnimatedValue}
+ | {id:'ANI-007';composition:Id;track:Id;key:Id;interpolation:Interpolation}
  | {id:'HIE-002';targets:Target[];name:string}
  | {id:'HIE-003';targets:Target[]}
  | {id:'TRF-011';targets:Target[];parent:Target|null;preserveWorld:true}
@@ -30,7 +42,7 @@ export type Command =
  | {id:'APP-002';targets:Target[];stroke:Stroke}
  | {id:'APP-005';targets:Target[];opacity:number}
  | {id:'APP-006';targets:Target[];mode:BlendMode};
-export type Query = {kind:'geometry';composition:Id} | {kind:'summary'|'history'} | {kind:'layers'|'entities';composition:Id;offset:number;limit:number} | {kind:'inspector';composition:Id;entity:Id};
+export type Query = {kind:'tracks';composition:Id;offset:number;limit:number} | {kind:'geometry_at';composition:Id;time:Time} | {kind:'geometry';composition:Id} | {kind:'summary'|'history'} | {kind:'layers'|'entities';composition:Id;offset:number;limit:number} | {kind:'inspector';composition:Id;entity:Id};
 export type Operation = {op:'save';expected_revision:Revision} | {op:'hello'} | {op:'query';query:Query} | {op:'events';after:Revision} | {op:'dispatch';project:Id;expected_revision:Revision;command:Command};
 export type Request = {protocol:1;request_id:Id;session:Id|null;body:Operation};
 export type SceneRow = {id:Id;name:string;settings:Settings};
@@ -38,7 +50,7 @@ export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera
 export type EntityRow = {id:Id;name:string;kind:'Object'|'Group';layer:Id;parent:Id|null;visible:boolean;locked:boolean;sibling_index:number};
 export type HistoryRow = {id:Revision;label:string;commands:string[];patch_count:number};
 export type GeometryRow = {id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
-export type ProjectionData = {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
+export type ProjectionData = {kind:'tracks';total:number;rows:Track[]} | {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};
 export type Result = {kind:'saved';revision:Revision} | {kind:'hello';project:Id;revision:Revision;persistent?:boolean} | {kind:'projection';projection:Projection} | {kind:'outcome';outcome:Outcome} | {kind:'events';revision:Revision;events:Outcome[]} | {kind:'resync';revision:Revision};

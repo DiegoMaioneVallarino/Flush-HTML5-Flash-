@@ -1,10 +1,18 @@
-# Loosh Animator · v0.0.21 — Transformation Engine (V02 parcial)
+# Loosh Animator · v0.0.22 — Timeline Engine (V03 parcial)
 
 **Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra y modo optativo de lienzo Rust de prueba con T14, T01, selección, movimiento y undo/redo; nuevo núcleo pendiente de validación nativa. A01 permanece abierto.
 
 - `npm run dev`: interfaz sin instalación npm.
 - `python scripts/verificar.py --core`: regresiones Node y compilación directa del núcleo Rust (incluidos comandos), sin dependencias externas.
 - `python scripts/verificar.py --native`: también Cargo, JSON y comparación PNG Rust; requiere dependencias.
+
+### v0.0.22
+
+`flush-animation`: tiempo racional no negativo, tracks de posición local y opacidad de rectángulos, claves con IDs persistentes, interpolación lineal/step y evaluación sin mutación. TIM-013 y ANI-001/002/003/004/007 con parches por track; edición inicial de una clave y movimiento absoluto con rechazo de colisiones. `tracks` (máximo dos por página) y `geometry_at` permiten consultas del host sin alterar revisión; `geometry` sigue siendo la vista de edición estática. La UI P10/P12 aún es mockup. No hay play/seek interactivo ni exportación PNG temporal. Nuevo esquema de persistencia 2; lectura de esquema 1 sin tracks, nuevas escrituras requieren lector 2. Usar copias de prueba; no abrir guardados nuevos con versiones anteriores. La reagrupación se rechaza mientras existan tracks en esa composición (retiming espacial pendiente). 87/87 Node, diez pruebas Rust sin dependencias y una prueba de migración JSON escritas, no ejecutadas aquí. Smoke nativo escrito y pendiente.
+
+```cmd
+python scripts/verificar.py --core && cargo build -p flush-engine --features wire --example bridge_host && node scripts/test-animation-native.mjs target/debug/examples/bridge_host.exe
+```
 
 ### v0.0.21
 

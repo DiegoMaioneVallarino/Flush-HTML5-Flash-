@@ -1,5 +1,5 @@
-//! Container version gate. No earlier published container exists; never guess migrations.
-use crate::{Error,Result,manifest::VERSION};
+//! Read legacy schema 1 (no animation) and schema 2; new writes require reader 2.
+use crate::{Error,Result};
 pub fn check(schema:u32,min_reader:u32)->Result<()> {
- if schema!=VERSION||min_reader==0||min_reader>VERSION||min_reader>schema{return Err(Error::UnsupportedVersion);} Ok(())
+ if !matches!((schema,min_reader),(1,1)|(2,2)){return Err(Error::UnsupportedVersion);} Ok(())
 }

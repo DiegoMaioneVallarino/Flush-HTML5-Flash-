@@ -8,6 +8,8 @@ const revision=(x:unknown):x is Revision=>typeof x==='string'&&/^(0|[1-9][0-9]{0
 const finite=(x:unknown):x is number=>typeof x==='number'&&Number.isFinite(x);
 const finiteArray=(x:unknown,n:number)=>Array.isArray(x)&&x.length===n&&x.every(finite);
 const geometryRow=(r:unknown)=>object(r)&&id(r.id)&&id(r.layer)&&typeof r.name==='string'&&typeof r.locked==='boolean'&&finite(r.width)&&r.width>0&&finite(r.height)&&r.height>0&&finiteArray(r.radii,4)&&finiteArray(r.matrix,6)&&object(r.position)&&finite(r.position.x)&&finite(r.position.y)&&typeof r.path==='string'&&object(r.appearance);
+const exactTime=(v:unknown)=>{if(!object(v)||!Number.isSafeInteger(v.numerator)||!Number.isSafeInteger(v.denominator))return false;const n=Number(v.numerator),d=Number(v.denominator);if(n<0||d<=0||n>1e12||d>1e12)return false;let a=BigInt(n),b=BigInt(d);while(b){const r=a%b;a=b;b=r;}return a===1n;};
+const trackRow=(r:unknown)=>object(r)&&id(r.id)&&id(r.entity)&&['Position','Opacity'].includes(String(r.channel))&&Array.isArray(r.keys)&&r.keys.length<=4096&&r.keys.every(k=>object(k)&&id(k.id)&&exactTime(k.time)&&['Linear','Step'].includes(String(k.interpolation))&&object(k.value)&&(r.channel==='Position'?object(k.value.Position)&&finite(k.value.Position.x)&&finite(k.value.Position.y)&&Math.abs(k.value.Position.x)<=1e9&&Math.abs(k.value.Position.y)<=1e9:finite(k.value.Opacity)&&k.value.Opacity>=0&&k.value.Opacity<=1));
 const invalid=()=>new BridgeError('invalid_reply','Respuesta incompatible del motor');
 function parseReply(raw:unknown,request:Request):Reply {
  if(!object(raw)||raw.protocol!==PROTOCOL||raw.request_id!==request.request_id||!id(raw.session)||!revision(raw.revision)||typeof raw.ok!=='boolean')throw invalid();
@@ -16,7 +18,7 @@ function parseReply(raw:unknown,request:Request):Reply {
  const r=raw.result;switch(r.kind){
   case 'saved':if(r.revision!==raw.revision)throw invalid();break;
   case 'hello':if(!id(r.project)||r.revision!==raw.revision||(r.persistent!==undefined&&typeof r.persistent!=='boolean'))throw invalid();break;
-  case 'projection':if(!object(r.projection)||!id(r.projection.project)||r.projection.revision!==raw.revision||!object(r.projection.data)||typeof r.projection.data.kind!=='string')throw invalid();if(r.projection.data.kind==='geometry'&&(!Array.isArray(r.projection.data.rows)||!r.projection.data.rows.every(geometryRow)))throw invalid();break;
+  case 'projection':if(!object(r.projection)||!id(r.projection.project)||r.projection.revision!==raw.revision||!object(r.projection.data)||typeof r.projection.data.kind!=='string')throw invalid();if(r.projection.data.kind==='geometry'&&(!Array.isArray(r.projection.data.rows)||!r.projection.data.rows.every(geometryRow)))throw invalid();if(r.projection.data.kind==='tracks'&&(!Number.isSafeInteger(r.projection.data.total)||Number(r.projection.data.total)<0||Number(r.projection.data.total)>1024||!Array.isArray(r.projection.data.rows)||r.projection.data.rows.length>2||r.projection.data.rows.length>Number(r.projection.data.total)||!r.projection.data.rows.every(trackRow)))throw invalid();break;
   case 'outcome':if(!object(r.outcome)||r.outcome.revision!==raw.revision||typeof r.outcome.command_id!=='string'||!['Committed','NoChange','Validated','HistoryMoved'].includes(String(r.outcome.kind))||!object(r.outcome.changes))throw invalid();break;
   case 'events':if(r.revision!==raw.revision||!Array.isArray(r.events)||!r.events.every(e=>object(e)&&revision(e.revision)))throw invalid();break;
   case 'resync':if(r.revision!==raw.revision)throw invalid();break;
@@ -41,7 +43,7 @@ export class EngineBridge {
    if(body.op!=='hello'&&BigInt(reply.revision)<BigInt(this.rev)){this.clear();throw new BridgeError('stale_reply','Respuesta obsoleta');}
    if(!reply.ok){this.rev=reply.revision;if(reply.error.code==='wrong_session')this.clear();throw new BridgeError(reply.error.code,reply.error.message);}
    const result=reply.result;const expected=body.op==='hello'?'hello':body.op==='query'?'projection':body.op==='dispatch'?'outcome':body.op==='save'?'saved':null;
-   if((expected&&result.kind!==expected)||(!expected&&result.kind!=='events'&&result.kind!=='resync')||(body.op==='query'&&result.kind==='projection'&&(result.projection.project!==this.project||result.projection.data.kind!==body.query.kind))){this.clear();throw invalid();}
+   if((expected&&result.kind!==expected)||(!expected&&result.kind!=='events'&&result.kind!=='resync')||(body.op==='query'&&result.kind==='projection'&&(result.projection.project!==this.project||result.projection.data.kind!==(body.query.kind==='geometry_at'?'geometry':body.query.kind)))){this.clear();throw invalid();}
    if(result.kind==='hello'){this.session=reply.session;this.project=result.project;}
    this.rev=reply.revision;return result;
   }finally{this.busy=false;}

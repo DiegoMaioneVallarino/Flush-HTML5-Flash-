@@ -3,7 +3,7 @@ use flush_assets::{Asset,AssetError,AssetKind,AssetOrigin,AssetRegistry};
 use flush_types::{AssetId,CompositionId,EntityId,LayerId,ProjectId,PropertyValue};
 use crate::{ComponentMap,Entity,EntityKind,Layer,LayerKind};
 
-pub const SNAPSHOT_VERSION:u32=1;
+pub const SNAPSHOT_VERSION:u32=2;
 pub const MAX_COMPOSITIONS:usize=1024;
 pub const MAX_LAYERS:usize=16384;
 pub const MAX_ENTITIES:usize=100_000;
@@ -53,6 +53,8 @@ pub enum CompositionKind { Scene, SymbolDefinition }
 #[cfg_attr(feature="snapshot-json",derive(serde::Serialize,serde::Deserialize))]
 #[derive(Debug,Clone,PartialEq)]
 pub struct Composition {
+    #[cfg_attr(feature="snapshot-json",serde(default))]
+    pub tracks:BTreeMap<flush_types::TrackId,flush_animation::Track>,
     pub id:CompositionId,pub name:String,pub kind:CompositionKind,pub settings:SceneSettings,
     pub layer_order:Vec<LayerId>,pub layers:BTreeMap<LayerId,Layer>,pub entities:BTreeMap<EntityId,Entity>,
 }
@@ -84,18 +86,20 @@ impl Project {
     pub fn snapshot(&self)->ProjectSnapshot {self.data.clone()}
     pub fn from_snapshot(data:ProjectSnapshot)->Result<Self,DocumentError> {validate_snapshot(&data)?;Ok(Self {data})}
     pub fn validate(&self)->Result<(),DocumentError> {validate_snapshot(&self.data)}
+    pub fn reserve_animation_id(&mut self)->Result<u128,DocumentError>{self.reserve(1)}
     fn reserve(&mut self,count:u128)->Result<u128,DocumentError> {
         let first=self.data.next_id;self.data.next_id=first.checked_add(count).ok_or(DocumentError::InvalidAllocator)?;Ok(first)
     }
     pub fn create_scene(&mut self,name:String,settings:SceneSettings)->Result<CompositionId,DocumentError> {
         check_name(&name)?;settings.validate()?;if self.data.compositions.len()>=MAX_COMPOSITIONS{return Err(DocumentError::BudgetExceeded);}
         let n=self.reserve(2)?;let id=CompositionId::from_u128(n).map_err(|_|DocumentError::InvalidAllocator)?;let layer=LayerId::from_u128(n+1).map_err(|_|DocumentError::InvalidAllocator)?;
-        let c=Composition {id,name,kind:CompositionKind::Scene,settings,layer_order:vec![layer],layers:BTreeMap::from([(layer,Layer::new(layer,"Layer 01".into(),LayerKind::Drawing))]),entities:BTreeMap::new()};
+        let c=Composition {id,name,kind:CompositionKind::Scene,settings,layer_order:vec![layer],layers:BTreeMap::from([(layer,Layer::new(layer,"Layer 01".into(),LayerKind::Drawing))]),entities:BTreeMap::new(),tracks:BTreeMap::new()};
         self.data.compositions.insert(id,c);self.data.scene_order.push(id);Ok(id)
     }
     /// Validate before modifying authored composition settings.
     pub fn configure_scene(&mut self,id:CompositionId,settings:SceneSettings)->Result<(),DocumentError> {
         settings.validate()?;
+        if self.composition(id)?.tracks.values().flat_map(|t|&t.keys).any(|k|!k.time.before_duration(settings.duration.numerator(),settings.duration.denominator())){return Err(DocumentError::InvalidProperty)}
         self.data.compositions.get_mut(&id).ok_or(DocumentError::MissingComposition)?.settings=settings;
         Ok(())
     }
@@ -115,7 +119,7 @@ impl Project {
     /// Undo of a root leaf insertion. Reject mismatched identity, order or data.
     pub fn remove_inserted_root(&mut self,composition:CompositionId,entity:&Entity,index:usize)->Result<(),DocumentError>{
         let c=self.composition(composition)?;let l=c.layers.get(&entity.layer_id).ok_or(DocumentError::MissingLayer)?;
-        if entity.parent_id.is_some()||!entity.ordered_children.is_empty()||c.entities.get(&entity.id)!=Some(entity)||l.ordered_root_entities.get(index)!=Some(&entity.id){return Err(DocumentError::InvalidHierarchy);}
+        if c.tracks.values().any(|t|t.entity==entity.id)||entity.parent_id.is_some()||!entity.ordered_children.is_empty()||c.entities.get(&entity.id)!=Some(entity)||l.ordered_root_entities.get(index)!=Some(&entity.id){return Err(DocumentError::InvalidHierarchy);}
         let c=self.data.compositions.get_mut(&composition).unwrap();c.layers.get_mut(&entity.layer_id).unwrap().ordered_root_entities.remove(index);c.entities.remove(&entity.id);Ok(())
     }
     /// Replay reserved identity, preserving the high-water mark. Validate before publication.
@@ -149,7 +153,9 @@ impl Project {
     #[cfg(feature="snapshot-json")]
     pub fn from_snapshot_json(bytes:&[u8])->Result<Self,DocumentError> {
         if bytes.len()>MAX_SNAPSHOT_BYTES{return Err(DocumentError::BudgetExceeded);}
-        let data=serde_json::from_slice(bytes).map_err(|_|DocumentError::InvalidSnapshot)?;Self::from_snapshot(data)
+        let mut data:ProjectSnapshot=serde_json::from_slice(bytes).map_err(|_|DocumentError::InvalidSnapshot)?;
+        if data.schema_version==1 {if data.compositions.values().any(|c|!c.tracks.is_empty()){return Err(DocumentError::InvalidSnapshot)}data.schema_version=SNAPSHOT_VERSION;}
+        Self::from_snapshot(data)
     }
 }
 #[cfg(feature="snapshot-json")]
@@ -170,6 +176,17 @@ fn validate_snapshot(p:&ProjectSnapshot)->Result<(),DocumentError> {
         if c.layers.is_empty(){return Err(DocumentError::InvalidHierarchy);}if c.layers.len()>MAX_LAYERS||c.entities.len()>MAX_ENTITIES{return Err(DocumentError::BudgetExceeded);}
         for (lid,l) in &c.layers {if *lid!=l.id{return Err(DocumentError::InvalidHierarchy);}record_id(&mut ids,lid.as_u128(),p.next_id)?;check_name(&l.name)?;if l.kind!=LayerKind::Group&&!l.ordered_child_layers.is_empty(){return Err(DocumentError::InvalidHierarchy);}if l.kind!=LayerKind::Drawing&&!l.ordered_root_entities.is_empty(){return Err(DocumentError::InvalidHierarchy);}}
         for (eid,e) in &c.entities {if *eid!=e.id{return Err(DocumentError::InvalidHierarchy);}record_id(&mut ids,eid.as_u128(),p.next_id)?;check_name(&e.name)?;e.components.validate()?;if e.kind!=EntityKind::Object&&e.components.rectangle.is_some(){return Err(DocumentError::InvalidComponent);}if e.kind!=EntityKind::Group&&!e.ordered_children.is_empty(){return Err(DocumentError::InvalidHierarchy);}for a in &e.components.asset_refs{p.assets.resolve(*a)?;}}
+        if c.tracks.len()>flush_animation::MAX_TRACKS_PER_SCENE{return Err(DocumentError::BudgetExceeded)}
+        let mut channels=BTreeSet::new();let mut total=0usize;
+        for (tid,t) in &c.tracks {
+            if *tid!=t.id||!channels.insert((t.entity,t.channel)){return Err(DocumentError::InvalidProperty)}
+            record_id(&mut ids,tid.as_u128(),p.next_id)?;
+            let entity=c.entities.get(&t.entity).ok_or(DocumentError::MissingEntity)?;
+            if t.channel==flush_animation::Channel::Opacity&&(entity.components.appearance.is_none()||entity.components.rectangle.is_none()){return Err(DocumentError::InvalidComponent)}
+            t.validate().map_err(|_|DocumentError::InvalidProperty)?;
+            total+=t.keys.len();if total>flush_animation::MAX_KEYS_PER_SCENE{return Err(DocumentError::BudgetExceeded)}
+            for k in &t.keys {record_id(&mut ids,k.id.as_u128(),p.next_id)?;if !k.time.before_duration(c.settings.duration.numerator(),c.settings.duration.denominator()){return Err(DocumentError::InvalidProperty)}}
+        }
         // Iterative walks enforce unique reachability, reciprocal ownership and
         // reject disconnected cycles without recursion or unbounded stack depth.
         let mut layers=BTreeSet::new();let mut entities=BTreeSet::new();
@@ -204,4 +221,9 @@ mod tests {
     #[test] fn reserved_extension_rejected(){let mut x=ComponentMap::default();x.extensions.insert(ComponentTypeId::new("flush.transform").unwrap(),ExtensionData{version:1,bytes:vec![]});assert_eq!(x.validate(),Err(DocumentError::InvalidComponent));}
     #[cfg(feature="snapshot-json")]
     #[test] fn json_byte_roundtrip(){let (mut p,c,l,_)=sample();let a=p.register_asset("Asset".into(),AssetKind::Image,"f".repeat(64),AssetOrigin::External{locator:"local.png".into()},BTreeMap::new()).unwrap();let mut components=ComponentMap{asset_refs:vec![a],appearance:Some(Appearance::default()),..Default::default()};components.extensions.insert(ComponentTypeId::new("community.unknown").unwrap(),ExtensionData{version:3,bytes:vec![0,255,17]});let e=p.create_entity(c,l,"Unknown".into(),EntityKind::Object,components).unwrap();p.set_property(c,e,"transform.position",PropertyValue::Vec2(Vec2::new(0.12345678901234567,-5.25))).unwrap();let bytes=p.to_snapshot_json().unwrap();let q=Project::from_snapshot_json(&bytes).unwrap();assert_eq!(p,q);assert_eq!(q.to_snapshot_json().unwrap(),bytes);assert!(Project::from_snapshot_json(b"{}").is_err());let mut bad=p.snapshot();bad.schema_version=99;assert_eq!(Project::from_snapshot_json(&serde_json::to_vec(&bad).unwrap()),Err(DocumentError::Unsupported));}
+}
+
+#[cfg(all(test,feature="snapshot-json"))]
+mod animation_migration_tests{use super::*;
+ #[test]fn legacy_snapshot_migrates_empty_tracks(){let p=Project::new(ProjectId::from_u128(99).unwrap(),"Legacy".into(),SceneSettings::from_frames(640,480,PositiveRational::new(24,1).unwrap(),48).unwrap()).unwrap();let mut data:serde_json::Value=serde_json::from_slice(&p.to_snapshot_json().unwrap()).unwrap();data["schema_version"]=serde_json::json!(1);for c in data["compositions"].as_object_mut().unwrap().values_mut(){c.as_object_mut().unwrap().remove("tracks");}assert_eq!(Project::from_snapshot_json(&serde_json::to_vec(&data).unwrap()).unwrap(),p);}
 }

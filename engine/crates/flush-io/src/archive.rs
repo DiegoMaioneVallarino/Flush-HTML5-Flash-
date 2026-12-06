@@ -24,6 +24,7 @@ pub fn decode(bytes:&[u8])->Result<Project> {
   let size=file.size();let mut data=Vec::new();file.take(limit as u64+1).read_to_end(&mut data)?;if data.len() as u64!=size||data.len()>limit{return Err(Error::Invalid("entry length"));}*slot=Some(data);
  }
  let m:Manifest=serde_json::from_slice(&manifest.ok_or(Error::Invalid("manifest missing"))?)?;let p=project.ok_or(Error::Invalid("project missing"))?;m.validate(&p)?;
+ let raw:serde_json::Value=serde_json::from_slice(&p)?;if raw.get("schema_version").and_then(|v|v.as_u64())!=Some(m.schema_version as u64){return Err(Error::Invalid("manifest/project schema mismatch"));}drop(raw);
  let result=Project::from_snapshot_json(&p)?;if result.id()!=m.project_id{return Err(Error::Invalid("project identity mismatch"));}check_assets(&result)?;Ok(result)
 }
 fn read(path:&Path)->Result<Vec<u8>>{let mut bytes=Vec::new();File::open(path)?.take(MAX_ARCHIVE as u64+1).read_to_end(&mut bytes)?;if bytes.len()>MAX_ARCHIVE{return Err(Error::Invalid("archive budget"));}Ok(bytes)}

@@ -1,0 +1,10 @@
+[package]
+name = "flush-animation"
+version = "0.0.22"
+edition = "2021"
+[dependencies]
+flush-types = { path = "../flush-types" }
+serde = { version = "1", features = ["derive"], optional = true }
+[features]
+default = []
+serde = ["dep:serde", "flush-types/serde"]

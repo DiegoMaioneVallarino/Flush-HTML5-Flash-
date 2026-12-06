@@ -9,7 +9,7 @@ impl From<MathError> for CommandError{fn from(e:MathError)->Self{Self::Math(e)}}
 impl std::fmt::Display for CommandError{fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result{write!(f,"command error: {self:?}")}}
 impl std::error::Error for CommandError{}
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]
-pub enum Context { Project,Object,Other }
+pub enum Context { Project,Object,Timeline,Other }
 /// Trusted host supplies access; never deserialize permissions from an untrusted command.
 #[derive(Debug,Clone,Copy)]
 pub struct Access { pub read_document:bool,pub edit_document:bool,pub context:Context }
@@ -39,7 +39,7 @@ impl Dispatcher {
         if e.project_id!=self.project.id(){return Err(CommandError::WrongProject);}
         if e.expected_revision!=self.revision{return Err(CommandError::StaleRevision{expected:e.expected_revision,actual:self.revision});}
         if !a.read_document||(!matches!(&e.command,Command::Validate{..})&&!a.edit_document){return Err(CommandError::PermissionDenied);}
-        let check=|edit:&Edit|{let required=if matches!(edit,Edit::Configure{..}){Context::Project}else{Context::Object};if a.context==required{Ok(())}else{Err(CommandError::WrongContext)}};
+        let check=|edit:&Edit|{let required=if matches!(edit,Edit::Configure{..}){Context::Project}else if matches!(edit,Edit::CreateTrack{..}|Edit::RemoveTrack{..}|Edit::CreateKey{..}|Edit::RemoveKey{..}|Edit::MoveKey{..}|Edit::KeyValue{..}|Edit::KeyInterpolation{..}){Context::Timeline}else{Context::Object};if a.context==required{Ok(())}else{Err(CommandError::WrongContext)}};
         match &e.command {Command::Edit(edit)=>check(edit)?,Command::Batch{label,edits}=>{if label.trim().is_empty()||label.len()>128||label.contains('\0')||edits.is_empty()||edits.len()>transaction::MAX_EDITS{return Err(CommandError::InvalidPayload);}for edit in edits{check(edit)?;}},Command::Validate{..}=>if a.context!=Context::Project{return Err(CommandError::WrongContext);},_=>if a.context==Context::Other{return Err(CommandError::WrongContext);}}
         Ok(())
     }

@@ -5,6 +5,8 @@ use flush_commands::{Access,Command,CommandError,Edit,Envelope,Outcome,Space};
 use flush_types::{CompositionId,EntityId,InstanceId,ProjectId,Vec2,Paint,StrokeSpec,BlendMode,EntityAddress};
 use flush_document::{SceneSettings,PositiveRational};
 use serde::Deserialize;
+use flush_animation::{Time,Channel,Value as AnimatedValue,Interpolation};
+use flush_types::{TrackId,KeyframeId};
 use serde_json::{Value,json};
 pub const PROTOCOL:u32=1;
 // Parse the outer object explicitly: flatten + deny_unknown_fields is not used.
@@ -13,14 +15,20 @@ struct Frame { protocol:u32, request_id:String, session:Option<String>, body:Ope
 #[derive(Deserialize)]#[serde(tag="op",rename_all="snake_case",deny_unknown_fields)]
 enum Operation { Hello, Save{expected_revision:String}, Query{query:WireQuery}, Events{after:String}, Dispatch{project:ProjectId,expected_revision:String,command:WireCommand} }
 #[derive(Deserialize)]#[serde(tag="kind",rename_all="snake_case",deny_unknown_fields)]
-enum WireQuery {Geometry{composition:CompositionId},Summary,Layers{composition:CompositionId,offset:usize,limit:usize},Entities{composition:CompositionId,offset:usize,limit:usize},Inspector{composition:CompositionId,entity:EntityId},History}
-impl From<WireQuery> for Query {fn from(q:WireQuery)->Self{match q{WireQuery::Geometry{composition}=>Self::Geometry{composition},WireQuery::Summary=>Self::Summary,WireQuery::Layers{composition,offset,limit}=>Self::Layers{composition,offset,limit},WireQuery::Entities{composition,offset,limit}=>Self::Entities{composition,offset,limit},WireQuery::Inspector{composition,entity}=>Self::Inspector{composition,entity},WireQuery::History=>Self::History}}}
+enum WireQuery {Tracks{composition:CompositionId,offset:usize,limit:usize},GeometryAt{composition:CompositionId,time:Time},Geometry{composition:CompositionId},Summary,Layers{composition:CompositionId,offset:usize,limit:usize},Entities{composition:CompositionId,offset:usize,limit:usize},Inspector{composition:CompositionId,entity:EntityId},History}
+impl From<WireQuery> for Query {fn from(q:WireQuery)->Self{match q{WireQuery::Tracks{composition,offset,limit}=>Self::Tracks{composition,offset,limit},WireQuery::GeometryAt{composition,time}=>Self::GeometryAt{composition,time},WireQuery::Geometry{composition}=>Self::Geometry{composition},WireQuery::Summary=>Self::Summary,WireQuery::Layers{composition,offset,limit}=>Self::Layers{composition,offset,limit},WireQuery::Entities{composition,offset,limit}=>Self::Entities{composition,offset,limit},WireQuery::Inspector{composition,entity}=>Self::Inspector{composition,entity},WireQuery::History=>Self::History}}}
 #[derive(Deserialize)]#[serde(deny_unknown_fields)]
 struct Target {root:CompositionId,entity:EntityId,instance_path:Vec<InstanceId>}
 fn targets(t:Vec<Target>)->Vec<EntityAddress>{t.into_iter().map(|t|EntityAddress{root:t.root,entity:t.entity,instance_path:t.instance_path}).collect()}
 #[derive(Deserialize)]#[serde(rename_all="snake_case")]enum WireSpace{Scene,Parent,Local}
 #[derive(Deserialize)]#[serde(tag="id",deny_unknown_fields)]
 enum WireCommand {
+    #[serde(rename="TIM-013")] Track{composition:CompositionId,action:TrackAction},
+    #[serde(rename="ANI-001")] CreateKey{composition:CompositionId,track:TrackId,time:Time,value:AnimatedValue},
+    #[serde(rename="ANI-002")] RemoveKey{composition:CompositionId,track:TrackId,key:KeyframeId},
+    #[serde(rename="ANI-003")] MoveKey{composition:CompositionId,track:TrackId,key:KeyframeId,time:Time},
+    #[serde(rename="ANI-004")] KeyValue{composition:CompositionId,track:TrackId,key:KeyframeId,value:AnimatedValue},
+    #[serde(rename="ANI-007")] KeyInterpolation{composition:CompositionId,track:TrackId,key:KeyframeId,interpolation:Interpolation},
     #[serde(rename="HIE-002")] Group{targets:Vec<Target>,name:String},
     #[serde(rename="HIE-003")] Ungroup{targets:Vec<Target>},
     #[serde(rename="TRF-011")] Reparent{targets:Vec<Target>,parent:Option<Target>,#[serde(rename="preserveWorld")] preserve_world:bool},
@@ -40,11 +48,19 @@ enum WireCommand {
     #[serde(rename="APP-005")] Opacity{targets:Vec<Target>,opacity:f64},
     #[serde(rename="APP-006")] Blending{targets:Vec<Target>,mode:BlendMode},
 }
+#[derive(Deserialize)]#[serde(tag="kind",rename_all="snake_case",deny_unknown_fields)]
+enum TrackAction{Create{entity:EntityId,channel:Channel},Remove{track:TrackId}}
 fn decimal(s:&str)->Result<u64,SessionError>{if s.is_empty()||s.len()>20||!s.bytes().all(|c|c.is_ascii_digit()){return Err(SessionError::InvalidQuery);}s.parse().map_err(|_|SessionError::InvalidQuery)}
 fn hex(s:&str)->Option<u128>{if s.len()!=32||!s.bytes().all(|c|c.is_ascii_hexdigit()){return None;}u128::from_str_radix(s,16).ok().filter(|x|*x!=0)}
 fn space_value(s:WireSpace)->Space{match s{WireSpace::Scene=>Space::Scene,WireSpace::Parent=>Space::Parent,WireSpace::Local=>Space::Local}}
 impl WireCommand {
     fn convert(self,project:ProjectId)->Result<Command,SessionError>{Ok(match self{
+        Self::Track{composition,action}=>Command::Edit(match action{TrackAction::Create{entity,channel}=>Edit::CreateTrack{composition,entity,channel},TrackAction::Remove{track}=>Edit::RemoveTrack{composition,track}}),
+        Self::CreateKey{composition,track,time,value}=>Command::Edit(Edit::CreateKey{composition,track,time,value}),
+        Self::RemoveKey{composition,track,key}=>Command::Edit(Edit::RemoveKey{composition,track,key}),
+        Self::MoveKey{composition,track,key,time}=>Command::Edit(Edit::MoveKey{composition,track,key,time}),
+        Self::KeyValue{composition,track,key,value}=>Command::Edit(Edit::KeyValue{composition,track,key,value}),
+        Self::KeyInterpolation{composition,track,key,interpolation}=>Command::Edit(Edit::KeyInterpolation{composition,track,key,interpolation}),
         Self::Group{targets:t,name}=>Command::Edit(Edit::Group{targets:targets(t),name}),
         Self::Ungroup{targets:t}=>Command::Edit(Edit::Ungroup{targets:targets(t)}),
         Self::Reparent{targets:t,parent,preserve_world}=>{if !preserve_world{return Err(CommandError::Unsupported.into())}Command::Edit(Edit::Reparent{targets:targets(t),parent:parent.map(|a|EntityAddress{root:a.root,entity:a.entity,instance_path:a.instance_path})})},
@@ -62,6 +78,7 @@ impl WireCommand {
 fn outcome(o:&Outcome)->Value{json!({"command_id":o.command_id,"revision":o.revision.to_string(),"kind":format!("{:?}",o.kind),"history_cursor":o.history_cursor,"changes":{"compositions":o.changes.compositions,"entities":o.changes.entities,"invalidations":o.changes.invalidations.iter().map(|i|format!("{i:?}")).collect::<Vec<_>>()}})}
 fn row(e:&EntityRow)->Value{json!({"id":e.id,"name":e.name,"kind":e.kind,"layer":e.layer,"parent":e.parent,"locked":e.locked,"visible":e.visible,"sibling_index":e.sibling_index})}
 fn projection(p:Projection)->Value{let data=match p.data{
+    Data::Tracks{total,rows}=>json!({"kind":"tracks","total":total,"rows":rows}),
     Data::Geometry{rows}=>json!({"kind":"geometry","rows":rows.iter().map(|r|json!({"id":r.id,"name":r.name,"layer":r.layer,"locked":r.locked,"width":r.width,"height":r.height,"radii":r.radii,"position":r.position,"pivot":r.pivot,"path":r.path,"matrix":r.matrix,"appearance":r.appearance})).collect::<Vec<_>>()}),
     Data::Summary{name,scenes}=>json!({"kind":"summary","name":name,"scenes":scenes.iter().map(|s|json!({"id":s.id,"name":s.name,"settings":s.settings})).collect::<Vec<_>>()}),
     Data::Layers{total,rows}=>json!({"kind":"layers","total":total,"rows":rows.iter().map(|l|json!({"id":l.id,"name":l.name,"kind":l.kind,"parent":l.parent,"visible":l.visible,"locked":l.locked,"solo":l.solo,"sibling_index":l.sibling_index})).collect::<Vec<_>>()}),
@@ -116,7 +133,19 @@ export type Stroke = {paint:Paint;width:number;cap:'Butt'|'Round'|'Square';join:
 export type Transform = {position:Vec2;depth:number;pivot:Vec2;rotation:number;scale:Vec2;skew:Vec2};
 export type Appearance = {fill:Paint;stroke:Stroke;opacity:number;blend_mode:BlendMode;visible:boolean};
 export type Target = {root:Id;entity:Id;instance_path:Id[]};
+export type Time = {numerator:number;denominator:number}; // reduced, nonnegative, <= 10^12
+export type Channel = 'Position'|'Opacity';
+export type AnimatedValue = {Position:Vec2}|{Opacity:number};
+export type Interpolation = 'Linear'|'Step';
+export type Keyframe = {id:Id;time:Time;value:AnimatedValue;interpolation:Interpolation};
+export type Track = {id:Id;entity:Id;channel:Channel;keys:Keyframe[]};
 export type Command =
+ | {id:'TIM-013';composition:Id;action:{kind:'create';entity:Id;channel:Channel}|{kind:'remove';track:Id}}
+ | {id:'ANI-001';composition:Id;track:Id;time:Time;value:AnimatedValue}
+ | {id:'ANI-002';composition:Id;track:Id;key:Id}
+ | {id:'ANI-003';composition:Id;track:Id;key:Id;time:Time}
+ | {id:'ANI-004';composition:Id;track:Id;key:Id;value:AnimatedValue}
+ | {id:'ANI-007';composition:Id;track:Id;key:Id;interpolation:Interpolation}
  | {id:'HIE-002';targets:Target[];name:string}
  | {id:'HIE-003';targets:Target[]}
  | {id:'TRF-011';targets:Target[];parent:Target|null;preserveWorld:true}
@@ -133,7 +162,7 @@ export type Command =
  | {id:'APP-002';targets:Target[];stroke:Stroke}
  | {id:'APP-005';targets:Target[];opacity:number}
  | {id:'APP-006';targets:Target[];mode:BlendMode};
-export type Query = {kind:'geometry';composition:Id} | {kind:'summary'|'history'} | {kind:'layers'|'entities';composition:Id;offset:number;limit:number} | {kind:'inspector';composition:Id;entity:Id};
+export type Query = {kind:'tracks';composition:Id;offset:number;limit:number} | {kind:'geometry_at';composition:Id;time:Time} | {kind:'geometry';composition:Id} | {kind:'summary'|'history'} | {kind:'layers'|'entities';composition:Id;offset:number;limit:number} | {kind:'inspector';composition:Id;entity:Id};
 export type Operation = {op:'save';expected_revision:Revision} | {op:'hello'} | {op:'query';query:Query} | {op:'events';after:Revision} | {op:'dispatch';project:Id;expected_revision:Revision;command:Command};
 export type Request = {protocol:1;request_id:Id;session:Id|null;body:Operation};
 export type SceneRow = {id:Id;name:string;settings:Settings};
@@ -141,7 +170,7 @@ export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera
 export type EntityRow = {id:Id;name:string;kind:'Object'|'Group';layer:Id;parent:Id|null;visible:boolean;locked:boolean;sibling_index:number};
 export type HistoryRow = {id:Revision;label:string;commands:string[];patch_count:number};
 export type GeometryRow = {id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
-export type ProjectionData = {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
+export type ProjectionData = {kind:'tracks';total:number;rows:Track[]} | {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};
 export type Result = {kind:'saved';revision:Revision} | {kind:'hello';project:Id;revision:Revision;persistent?:boolean} | {kind:'projection';projection:Projection} | {kind:'outcome';outcome:Outcome} | {kind:'events';revision:Revision;events:Outcome[]} | {kind:'resync';revision:Revision};

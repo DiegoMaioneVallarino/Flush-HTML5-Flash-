@@ -28,10 +28,14 @@ def verify_core():
   compile('--crate-name','flush_geometry','--test',geom,'-o',work/('geometry_test'+suffix))
   subprocess.run([str(work/('geometry_test'+suffix))],cwd=ROOT,check=True)
   compile('--crate-name','flush_geometry','--crate-type','rlib',geom,'-o',geomlib)
-  compile('--crate-name','flush_document','--test',document,'--extern',f'flush_geometry={geomlib}','--extern',f'flush_types={lib}','--extern',f'flush_math={mathlib}','--extern',f'flush_assets={assetslib}','-L',f'dependency={work}','-o',work/('document_test'+suffix))
+  anim='engine/crates/flush-animation/src/lib.rs';animlib=work/'libflush_animation.rlib'
+  compile('--crate-name','flush_animation','--test',anim,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',work/('animation_test'+suffix))
+  subprocess.run([str(work/('animation_test'+suffix))],cwd=ROOT,check=True)
+  compile('--crate-name','flush_animation','--crate-type','rlib',anim,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',animlib)
+  compile('--crate-name','flush_document','--test',document,'--extern',f'flush_animation={animlib}','--extern',f'flush_geometry={geomlib}','--extern',f'flush_types={lib}','--extern',f'flush_math={mathlib}','--extern',f'flush_assets={assetslib}','-L',f'dependency={work}','-o',work/('document_test'+suffix))
   subprocess.run([str(work/('document_test'+suffix))],cwd=ROOT,check=True)
   doclib=work/'libflush_document.rlib';cmdlib=work/'libflush_commands.rlib';commands='engine/crates/flush-commands/src/lib.rs'
-  deps=['--extern',f'flush_geometry={geomlib}','--extern',f'flush_types={lib}','--extern',f'flush_math={mathlib}','--extern',f'flush_assets={assetslib}','-L',f'dependency={work}']
+  deps=['--extern',f'flush_animation={animlib}','--extern',f'flush_geometry={geomlib}','--extern',f'flush_types={lib}','--extern',f'flush_math={mathlib}','--extern',f'flush_assets={assetslib}','-L',f'dependency={work}']
   compile('--crate-name','flush_document','--crate-type','rlib',document,*deps,'-o',doclib)
   compile('--crate-name','flush_commands','--crate-type','rlib',commands,*deps,'--extern',f'flush_document={doclib}','-o',cmdlib)
   compile('--crate-name','commands_undo_test','--test','engine/crates/flush-commands/tests/undo.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',work/('commands_test'+suffix))
@@ -44,7 +48,7 @@ def verify_core():
   compile('--crate-name','flush_engine','--crate-type','rlib','engine/crates/flush-engine/src/lib.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',englib)
   compile('--crate-name','nesting_test','--test','engine/crates/flush-engine/tests/anidacion.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','--extern',f'flush_engine={englib}','-o',work/('nesting_test'+suffix))
   subprocess.run([str(work/('nesting_test'+suffix))],cwd=ROOT,check=True)
- print('PASS: core Rust tests (types, math, assets, geometry, document, commands, engine), no external package resolution. JSON/wire features excluded.')
+ print('PASS: core Rust tests (types, math, assets, geometry, animation, document, commands, engine), no external package resolution. JSON/wire features excluded.')
 
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--native',action='store_true',help='compile native labs; requires installed dependencies/toolchain');parser.add_argument('--core',action='store_true',help='compile and test types, math, assets, document, commands and engine without JSON/wire dependencies with rustc');args=parser.parse_args()
@@ -57,13 +61,13 @@ def main():
   rows=csv.DictReader(f);assert {'candidate','backend','metric','status','evidence'}<=set(rows.fieldnames or [])
   for row in rows:
    if row['status']=='measured':assert row['evidence'] and row['samples'] and row['p50']
- for script in ('test-docks.mjs','test-contracts.mjs','test-lab.mjs','test-render.mjs','test-bridge.mjs','test-geometry.mjs','test-selection.mjs','test-persistence.mjs','test-transform.mjs'):
+ for script in ('test-docks.mjs','test-contracts.mjs','test-lab.mjs','test-render.mjs','test-bridge.mjs','test-geometry.mjs','test-selection.mjs','test-persistence.mjs','test-transform.mjs','test-animation.mjs'):
   subprocess.run(['node','--test',f'scripts/{script}'],cwd=ROOT,check=True)
  if args.core or args.native:verify_core()
  else:print('SKIPPED: core Rust compilation; use --core.')
  if args.native:
   if not shutil.which('cargo'):sys.exit('BLOCKED: cargo unavailable')
-  subprocess.run(['cargo','test','-p','flush-io','-p','flush-geometry','-p','flush-render','-p','flush-document','-p','flush-commands','-p','flush-engine','-p','flush-lab-egui','-p','flush-lab-slint'],cwd=ROOT,check=True)
+  subprocess.run(['cargo','test','-p','flush-animation','-p','flush-io','-p','flush-geometry','-p','flush-render','-p','flush-document','-p','flush-commands','-p','flush-engine','-p','flush-lab-egui','-p','flush-lab-slint'],cwd=ROOT,check=True)
   with tempfile.TemporaryDirectory() as tmp:
    for count,frame,mode in ((1000,0,'static'),(100,10,'animated'),(10000,239,'animated')):
     output=str(Path(tmp)/f'{count}-{frame}.png')

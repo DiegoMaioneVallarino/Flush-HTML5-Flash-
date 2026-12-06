@@ -1,8 +1,9 @@
 [package]
 name = "flush-engine"
-version = "0.0.21"
+version = "0.0.22"
 edition = "2021"
 [dependencies]
+flush-animation = { path = "../flush-animation" }
 flush-io = { path = "../flush-io", optional = true }
 flush-geometry = {path="../flush-geometry"}
 flush-document = { path = "../flush-document", default-features = false }

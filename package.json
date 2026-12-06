@@ -1,6 +1,6 @@
 {
   "name": "flush",
-  "version": "0.0.21",
+  "version": "0.0.22",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,7 +20,9 @@
     "test:geometry": "node --test scripts/test-geometry.mjs",
     "test:selection": "node --test scripts/test-selection.mjs",
     "test:persistence": "node --test scripts/test-persistence.mjs",
-    "test:transform": "node --test scripts/test-transform.mjs"
+    "test:transform": "node --test scripts/test-transform.mjs",
+    "test:animation": "node --test scripts/test-animation.mjs",
+    "test:animation:native": "node scripts/test-animation-native.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

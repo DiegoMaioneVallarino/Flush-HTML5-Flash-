@@ -1,6 +1,7 @@
 use flush_document::{Project,SceneSettings,Entity,Appearance};
 use flush_geometry::Rectangle;
-use flush_types::LayerId;
+use flush_types::{LayerId,TrackId,KeyframeId};
+use flush_animation::{Channel,Track,Time,Value,Interpolation};
 use flush_types::{CompositionId,EntityAddress,EntityId,Paint,StrokeSpec,BlendMode,PropertyValue,Vec2};
 use crate::CommandError;
 use std::collections::BTreeSet;
@@ -12,6 +13,13 @@ pub enum Space { Scene, Parent, Local }
 /// Only implemented typed document edits. No arbitrary property path or unknown payload.
 #[derive(Debug,Clone,PartialEq)]
 pub enum Edit {
+    CreateTrack{composition:CompositionId,entity:EntityId,channel:Channel},
+    RemoveTrack{composition:CompositionId,track:TrackId},
+    CreateKey{composition:CompositionId,track:TrackId,time:Time,value:Value},
+    RemoveKey{composition:CompositionId,track:TrackId,key:KeyframeId},
+    MoveKey{composition:CompositionId,track:TrackId,key:KeyframeId,time:Time},
+    KeyValue{composition:CompositionId,track:TrackId,key:KeyframeId,value:Value},
+    KeyInterpolation{composition:CompositionId,track:TrackId,key:KeyframeId,interpolation:Interpolation},
     Group {targets:Vec<EntityAddress>,name:String},
     Ungroup {targets:Vec<EntityAddress>},
     Reparent {targets:Vec<EntityAddress>,parent:Option<EntityAddress>},
@@ -28,7 +36,7 @@ pub enum Edit {
     Blending { targets:Vec<EntityAddress>, mode:BlendMode },
 }
 impl Edit {
-    pub fn id(&self)->&'static str { match self { Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::CreateRectangle{..}=>"VEC-003", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Rotate{..}=>"TRF-002",Self::Scale{..}=>"TRF-003",Self::Skew{..}=>"TRF-004",Self::Pivot{..}=>"TRF-005",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
+    pub fn id(&self)->&'static str { match self { Self::CreateTrack{..}|Self::RemoveTrack{..}=>"TIM-013",Self::CreateKey{..}=>"ANI-001",Self::RemoveKey{..}=>"ANI-002",Self::MoveKey{..}=>"ANI-003",Self::KeyValue{..}=>"ANI-004",Self::KeyInterpolation{..}=>"ANI-007",Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::CreateRectangle{..}=>"VEC-003", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Rotate{..}=>"TRF-002",Self::Scale{..}=>"TRF-003",Self::Skew{..}=>"TRF-004",Self::Pivot{..}=>"TRF-005",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
 }
 #[derive(Debug,Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Invalidation { Composition, WorldBounds, Material, GeometryMaterial }
@@ -36,6 +44,7 @@ pub enum Invalidation { Composition, WorldBounds, Material, GeometryMaterial }
 pub struct ChangeSet { pub compositions:BTreeSet<CompositionId>,pub entities:BTreeSet<(CompositionId,EntityId)>,pub invalidations:BTreeSet<Invalidation> }
 #[derive(Debug,Clone,PartialEq)]
 pub(crate) enum Patch {
+    Track{composition:CompositionId,id:TrackId,before:Option<Track>,after:Option<Track>},
     Transform {composition:CompositionId,entity:EntityId,before:flush_math::Transform,after:flush_math::Transform},
     Hierarchy {composition:CompositionId,entities:Vec<(EntityId,Option<Entity>,Option<Entity>)>,layers:Vec<(LayerId,Option<flush_document::Layer>,Option<flush_document::Layer>)>},
     InsertRoot {composition:CompositionId,entity:Entity,index:usize},
@@ -45,6 +54,7 @@ pub(crate) enum Patch {
 impl Patch {
     fn apply(&self,p:&mut Project,forward:bool)->Result<(),CommandError> {
         match self {
+            Self::Track{composition,id,before,after}=>{let (expected,next)=if forward{(before,after)}else{(after,before)};let mut s=p.snapshot();let c=s.compositions.get_mut(composition).ok_or(flush_document::DocumentError::MissingComposition)?;if c.tracks.get(id)!=expected.as_ref(){return Err(CommandError::InvalidPayload)}if let Some(t)=next{c.tracks.insert(*id,t.clone());}else{c.tracks.remove(id);}*p=Project::from_snapshot(s)?;},
             Self::Transform{composition,entity,before,after}=>p.set_transform(*composition,*entity,if forward{*after}else{*before})?,
             Self::Hierarchy{composition,entities,layers}=>{let mut snapshot=p.snapshot();let c=snapshot.compositions.get_mut(composition).ok_or(flush_document::DocumentError::MissingComposition)?;for (id,a,b) in entities{let (expected,next)=if forward{(a,b)}else{(b,a)};if c.entities.get(id)!=expected.as_ref(){return Err(CommandError::InvalidPayload)}if let Some(e)=next{c.entities.insert(*id,e.clone());}else{c.entities.remove(id);}}for (id,a,b) in layers{let (expected,next)=if forward{(a,b)}else{(b,a)};if c.layers.get(id)!=expected.as_ref(){return Err(CommandError::InvalidPayload)}if let Some(l)=next{c.layers.insert(*id,l.clone());}else{c.layers.remove(id);}}*p=Project::from_snapshot(snapshot)?;},
             Self::InsertRoot{composition,entity,index}=>if forward{p.restore_inserted_root(*composition,entity,*index)?}else{p.remove_inserted_root(*composition,entity,*index)?},
@@ -54,6 +64,7 @@ impl Patch {
         Ok(())
     }
     fn record(&self,set:&mut ChangeSet) { match self {
+        Self::Track{composition,before,after,..}=>{set.compositions.insert(*composition);if let Some(t)=before.as_ref().or(after.as_ref()){set.entities.insert((*composition,t.entity));}set.invalidations.insert(Invalidation::Composition);set.invalidations.insert(Invalidation::WorldBounds);},
         Self::Transform{composition,entity,..}=>{set.compositions.insert(*composition);set.entities.insert((*composition,*entity));set.invalidations.insert(Invalidation::WorldBounds);},
         Self::Hierarchy{composition,entities,..}=>{set.compositions.insert(*composition);for (id,_,_) in entities{set.entities.insert((*composition,*id));}set.invalidations.insert(Invalidation::Composition);set.invalidations.insert(Invalidation::WorldBounds);},
         Self::InsertRoot{composition,entity,..}=>{set.compositions.insert(*composition);set.entities.insert((*composition,entity.id));set.invalidations.insert(Invalidation::GeometryMaterial);set.invalidations.insert(Invalidation::WorldBounds);},
@@ -75,7 +86,11 @@ pub(crate) fn stage(project:&Project,edits:&[Edit])->Result<(Project,Vec<Patch>)
     if edits.is_empty()||edits.len()>MAX_EDITS{return Err(CommandError::InvalidPayload);}
     let mut candidate=project.clone();let mut patches=vec![];
     for edit in edits {
+        if let Edit::Group{targets,..}|Edit::Ungroup{targets}|Edit::Reparent{targets,..}=edit {for t in targets{if !candidate.composition(t.root)?.tracks.is_empty(){return Err(CommandError::Unsupported)}}}
         match edit {
+            Edit::CreateTrack{composition,entity,channel}=>crate::tim::create(&mut candidate,&mut patches,*composition,*entity,*channel)?,
+            Edit::RemoveTrack{composition,track}=>crate::tim::remove(&mut candidate,&mut patches,*composition,*track)?,
+            Edit::CreateKey{..}|Edit::RemoveKey{..}|Edit::MoveKey{..}|Edit::KeyValue{..}|Edit::KeyInterpolation{..}=>crate::ani::apply(&mut candidate,&mut patches,edit)?,
             Edit::Group{targets,name}=>crate::hie::apply(&mut candidate,&mut patches,targets,HierarchyEdit::Group(name))?,
             Edit::Ungroup{targets}=>crate::hie::apply(&mut candidate,&mut patches,targets,HierarchyEdit::Ungroup)?,
             Edit::Reparent{targets,parent}=>crate::hie::apply(&mut candidate,&mut patches,targets,HierarchyEdit::Reparent(parent.as_ref()))?,

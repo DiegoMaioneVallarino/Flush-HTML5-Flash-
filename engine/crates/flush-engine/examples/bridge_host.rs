@@ -26,7 +26,7 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
         // no permission flags are accepted from wire input. Production focus is not yet wired.
         let shape:serde_json::Value=serde_json::from_str(line).unwrap_or_default();
         let command=shape["body"]["command"]["id"].as_str().unwrap_or("");
-        let context=if command.starts_with("VEC-")||command.starts_with("APP-")||command.starts_with("TRF-"){Context::Object}else{Context::Project};
+        let context=if command.starts_with("ANI-")||command=="TIM-013"{Context::Timeline}else if command.starts_with("HIE-")||command.starts_with("VEC-")||command.starts_with("APP-")||command.starts_with("TRF-"){Context::Object}else{Context::Project};
         let answer=wire::handle_with_storage(&mut session,line,Access{read_document:true,edit_document:!readonly,context},storage.as_mut());
         serde_json::to_writer(&mut out,&answer)?;out.write_all(b"\n")?;out.flush()?;
     }
