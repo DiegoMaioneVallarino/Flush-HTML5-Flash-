@@ -17,6 +17,8 @@
   },
   "include": [
     "apps/editor/src",
-    "packages/editor-ui/src"
+    "packages/editor-ui/src",
+    "packages/contracts/src",
+    "packages/engine-bridge/src"
   ]
 }

@@ -1,4 +1,6 @@
-use flush_document::{Project,SceneSettings};
+use flush_document::{Project,SceneSettings,Entity,Appearance};
+use flush_geometry::Rectangle;
+use flush_types::LayerId;
 use flush_types::{CompositionId,EntityAddress,EntityId,Paint,StrokeSpec,BlendMode,PropertyValue,Vec2};
 use crate::CommandError;
 use std::collections::BTreeSet;
@@ -10,6 +12,7 @@ pub enum Space { Scene, Parent, Local }
 /// Only implemented typed document edits. No arbitrary property path or unknown payload.
 #[derive(Debug,Clone,PartialEq)]
 pub enum Edit {
+    CreateRectangle {composition:CompositionId,layer:LayerId,origin:Vec2,rectangle:Rectangle,appearance:Appearance},
     Configure { composition:CompositionId, settings:SceneSettings },
     Translate { targets:Vec<EntityAddress>, delta:Vec2, space:Space },
     Fill { targets:Vec<EntityAddress>, fill:Paint },
@@ -18,7 +21,7 @@ pub enum Edit {
     Blending { targets:Vec<EntityAddress>, mode:BlendMode },
 }
 impl Edit {
-    pub fn id(&self)->&'static str { match self { Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
+    pub fn id(&self)->&'static str { match self { Self::CreateRectangle{..}=>"VEC-003", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
 }
 #[derive(Debug,Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Invalidation { Composition, WorldBounds, Material, GeometryMaterial }
@@ -26,18 +29,21 @@ pub enum Invalidation { Composition, WorldBounds, Material, GeometryMaterial }
 pub struct ChangeSet { pub compositions:BTreeSet<CompositionId>,pub entities:BTreeSet<(CompositionId,EntityId)>,pub invalidations:BTreeSet<Invalidation> }
 #[derive(Debug,Clone,PartialEq)]
 pub(crate) enum Patch {
+    InsertRoot {composition:CompositionId,entity:Entity,index:usize},
     Property { composition:CompositionId, entity:EntityId, key:&'static str, before:PropertyValue, after:PropertyValue, invalidation:Invalidation },
     Settings { composition:CompositionId, before:SceneSettings, after:SceneSettings },
 }
 impl Patch {
     fn apply(&self,p:&mut Project,forward:bool)->Result<(),CommandError> {
         match self {
+            Self::InsertRoot{composition,entity,index}=>if forward{p.restore_inserted_root(*composition,entity,*index)?}else{p.remove_inserted_root(*composition,entity,*index)?},
             Self::Property{composition,entity,key,before,after,..}=>p.set_property(*composition,*entity,key,if forward {after.clone()} else {before.clone()})?,
             Self::Settings{composition,before,after}=>p.configure_scene(*composition,if forward {*after} else {*before})?,
         }
         Ok(())
     }
     fn record(&self,set:&mut ChangeSet) { match self {
+        Self::InsertRoot{composition,entity,..}=>{set.compositions.insert(*composition);set.entities.insert((*composition,entity.id));set.invalidations.insert(Invalidation::GeometryMaterial);set.invalidations.insert(Invalidation::WorldBounds);},
         Self::Property{composition,entity,invalidation,..}=>{set.compositions.insert(*composition);set.entities.insert((*composition,*entity));set.invalidations.insert(*invalidation);},
         Self::Settings{composition,..}=>{set.compositions.insert(*composition);set.invalidations.insert(Invalidation::Composition);},
     }}
@@ -56,6 +62,7 @@ pub(crate) fn stage(project:&Project,edits:&[Edit])->Result<(Project,Vec<Patch>)
     let mut candidate=project.clone();let mut patches=vec![];
     for edit in edits {
         match edit {
+            Edit::CreateRectangle{composition,layer,origin,rectangle,appearance}=>crate::vec::create(&mut candidate,&mut patches,*composition,*layer,*origin,*rectangle,*appearance)?,
             Edit::Configure{composition,settings}=>crate::doc::configure(&mut candidate,&mut patches,*composition,*settings)?,
             Edit::Translate{targets,delta,space}=>crate::trf::translate(&mut candidate,&mut patches,targets,*delta,*space)?,
             _=>crate::app::appearance(&mut candidate,&mut patches,edit)?,

@@ -4360,7 +4360,13 @@
         "status": "planned"
       },
       "notes": "V01 admite solo rectangle y estilo solid/none; demás variantes en V04. Bounds con w/h estrictamente positivos para rectángulo.",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "status": "code-pending-native-test",
+        "version": "0.0.17",
+        "handler": "engine/crates/flush-commands/src/vec.rs",
+        "scope": "rectangle, root drawing layer only; experimental wire payload flattened; no final acceptance"
+      }
     },
     {
       "id": "VEC-004",

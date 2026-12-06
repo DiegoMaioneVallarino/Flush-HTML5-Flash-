@@ -1,19 +1,21 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 02
+DOCUMENTO MAESTRO  /  REVISIÓN 04
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.15
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.17
 
-Corte: 27 de noviembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
+Corte: 3 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
 ### Estado en este corte
 
 | Indicador | Resultado | Interpretación |
 | --- | --- | --- |
-| Entregas del plan de 20 | 12/20 (60 %) | v0.0.4–v0.0.15; no es avance total del producto. |
-| Rutas del inventario presentes | 104/337 (30.9 %) | Presencia de archivo, no implementación completa. |
+| Entregas del plan de 20 | 14/20 (70 %) | v0.0.4–v0.0.17; no es avance total del producto. |
+| Rutas del inventario presentes | 118/337 (35.0 %) | Presencia de archivo, no implementación completa. |
 | Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
 | Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
+| Pruebas de entrega v0.0.16 | 58/58 Node | 5 nuevas pruebas Rust escritas; wire nativo pendiente. |
+| Pruebas de entrega v0.0.17 | 63/63 Node | 5 pruebas Rust nuevas escritas; smoke nativo y gestos en navegador pendientes. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -142,6 +144,22 @@ Diez rutas V01 nuevas: `flush-commands/Cargo.toml`, `src/{lib,dispatch,transacti
 
 Alcance / pendiente: 51 comprobaciones Node ejecutadas con éxito; 12 pruebas Rust nuevas escritas (sin compilador en entorno de entrega). La evidencia Windows de v0.0.14 permanece histórica. No hay parches estructurales de crear/eliminar, historial persistente, protocolo IPC, deduplicación de solicitudes, resolución de instancias ni conexión con UI; los APP se limitan al dominio Object y Paint/Stroke/Blend disponibles en el núcleo. La copia temporal del proyecto no se considera solución de rendimiento validada; se medirá y optimizará. El catálogo conserva estado de aceptación planned; añade metadatos runtime al subconjunto. V01 y A01 siguen abiertos.
 
+### v0.0.16 · Engine Bridge
+
+Nueve rutas V01 nuevas: `flush-engine/{Cargo.toml,src/lib.rs,src/session.rs,src/query.rs}`, `packages/contracts/{package.json,src/generated.ts}`, `packages/engine-bridge/{package.json,src/index.ts}` y `docs/api/commands.md`. La sesión posee el dispatcher y serializa mutaciones mediante acceso exclusivo. Las consultas de resumen, capas, entidades, inspector e historial devuelven proyecciones de la revisión confirmada; capas/entidades paginadas (256 máximo), orden por ID con índices de hermanos y padres explícitos. Eventos de cambios confirmados (128 revisiones retenidas), detección de hueco y petición de resincronización. Permisos del host; rechazo de sesión incorrecta, revisión obsoleta, error de transporte y consultas inválidas. IDs hex de 128 bits y revisiones u64 decimales viajan como cadenas.
+
+Archivos auxiliares: `flush-engine/src/wire.rs`, `examples/bridge_host.rs`, `scripts/{generate-contracts,test-bridge,test-bridge-native,bridge-process}.mjs`. Wire JSON experimental sobre stdin/stdout, host con fixture desechable; expone los diez comandos tipados de v0.0.15, no Batch ni previews. Declaración TS mantenida en Rust y extraída por generador; no es reflexión serde automática. Cliente TS con una petición en vuelo, correlación, comprobación de revisión, reconexión explícita, sin reintentos automáticos de escritura. El servidor HTTP optativo es solo lectura, loopback, mismo origen, con límite de tamaño/timeout. `?engine=1` consulta la revisión real de la fixture y muestra su estado en la barra existente; los paneles y lienzo siguen siendo mockups. Sin flag, el servidor sigue arrancando offline. No se ha seleccionado transporte definitivo.
+
+Alcance / pendiente: 58 pruebas Node ejecutadas (51 previas + 7 nuevas), incluida prueba del transporte con doble Node y frontera HTTP; 5 pruebas Rust nuevas escritas y smoke test nativo sin ejecutar. No hay compilador Rust en el entorno de entrega, no hay evidencia de regresión Rust de v0.0.15 ni de JSON/renderer. No se realizó typecheck integral ni prueba visual Chromium en esta entrega. Aún no se conectan ediciones reales a los paneles, no hay render de entidades ni persistencia. Ver `docs/api/commands.md` para pruebas Windows y conexión opcional.
+
+### v0.0.17 · First Geometry
+
+Cinco rutas nuevas del inventario V01: `engine/crates/flush-geometry/{Cargo.toml,src/lib.rs,src/primitives.rs}`, `engine/crates/flush-commands/src/vec.rs` y `apps/editor/src/tools/T14-rectangle.ts`. `Rectangle` guarda ancho, alto y cuatro radios locales; valida finitud y dimensiones positivas, reduce proporcionalmente radios que solapan y genera un contorno SVG de arcos. Componente nativo opcional en `ComponentMap`; compatibilidad de lectura de snapshots previos mediante default serde, sin validar todavía JSON. Propiedades width, height y radii admitidas por el documento; no existe aún un comando de edición individual de esas tres propiedades. VEC-003 crea exclusivamente rectángulos raíz en una capa de dibujo raíz, visible y no bloqueada. Inserción estructural con entidad e índice; undo retira la entidad, redo restaura ID/orden exactos; el contador de IDs no retrocede. Transacción atómica y señales de invalidación existentes. Máximo inicial de 2048 rectángulos por composición para este modo de prueba. No se incorpora borrado general ni reparenting.
+
+Sexta consulta `geometry` retorna contornos, matriz afín y apariencia confirmados por Rust en orden de capas y objetos raíz. No evalúa grupos, símbolos, timeline, blending avanzado ni geometría distinta de rectángulos. El modo optativo `--engine-write` y `?engine=write` conecta T14 al host local desechable: arrastre en cuatro direcciones, Shift o proporción para cuadrados, radio uniforme desde P02, activar relleno y trazo (colores de prueba fijos), preview local no persistente, envío único al soltar, cancelación con Escape. Parches de creación, undo/redo a través del menú/atajos globales y refresco de proyección tras respuesta; no hay mutación optimista. El endpoint de desarrollo limita escrituras a VEC-003 y EDT-001/002; conserva acceso por loopback, mismo origen, tamaños y timeout. Por defecto sigue solo lectura o sin motor. Se utiliza una sola composición de fixture compartida por el lienzo; pestañas, jerarquía, inspector, timeline e historial visual siguen siendo mockups; selección y movimiento reales quedan para v0.0.18. SVG provisional no es flush-render productivo. No se abre ni guarda ningún archivo real.
+
+Alcance / pendiente: 63 pruebas Node ejecutadas (5 nuevas); cinco pruebas Rust escritas (2 primitiva, 2 transacción, 1 proyección). Se amplió smoke test de bridge nativo para crear/undo/redo y verificar proyección exacta. Rust no disponible en el entorno de entrega; no se han ejecutado pruebas nativas, JSON, ni prueba de gestos en Chromium. No se afirma que el flujo V01 haya superado aceptación. Backend gráfico y benchmark A01 abiertos.
+
 ### Mapa de responsabilidades
 
 | Crate / ruta bajo engine/crates | Responsabilidad | Estado |
@@ -151,9 +169,11 @@ Alcance / pendiente: 51 comprobaciones Node ejecutadas con éxito; 12 pruebas Ru
 | flush-assets / registry.rs | Referencias y disponibilidad | Rust 3/3 |
 | flush-document / project.rs, entity.rs | Modelo documental autoritativo | Rust 11/11; JSON pendiente |
 | flush-commands / dispatch.rs, transaction.rs, history.rs | Comandos, transacciones y navegación reversible | Código; pruebas Rust pendientes |
+| flush-engine / session.rs, query.rs | Sesión, proyecciones, eventos versionados | Código; Rust y wire pendientes |
+| flush-geometry / primitives.rs | Primitiva de rectángulo paramétrica, radios y contorno | Código; pruebas Rust pendientes |
 | flush-render / plan.rs, headless.rs | Render CPU de referencia | Código; Rust pendiente |
 
-Flujo objetivo (todavía no conectado): interacción React → bridge → comandos/transacciones → documento Rust → plan de render → renderer → proyecciones UI. No trasladar la fixture de React al modelo de producción.
+Flujo objetivo (fixture optativa con creación/undo/redo desde el lienzo, pendiente de validación nativa): interacción React → bridge → comandos/transacciones → documento Rust → plan de render → renderer → proyecciones UI. No trasladar la fixture de React al modelo de producción.
 
 
 ---
@@ -176,20 +196,28 @@ Evidencia: salida CMD proporcionada por el desarrollador el 27/11/2026, ejecutan
 
 Verificador sin flags ejecutado en el entorno de entrega con Node v22.16.0: UI 26/26, contratos 15/15, laboratorio 5/5, referencia gráfica Node 5/5; total 51/51. Incluye 2 comprobaciones nuevas de rutas y correspondencia de comandos. La suite `tests/undo.rs` contiene 12 pruebas nativas nuevas; el compilador no está disponible en el entorno de entrega. Ejecutar `python scripts/verificar.py --core` en Windows para confirmar la regresión nativa y el nuevo crate. No se afirma que las 46 pruebas Rust esperadas hayan pasado. No se recibieron resultados de `--native` ni benchmarks.
 
+### Validación de entrega v0.0.16
+
+Verificador sin flags, Node v22.16.0: 26 UI + 15 contratos + 5 laboratorio + 5 referencia + 7 bridge = 58/58. Se actualizó una aserción histórica que exigía ausencia de flush-engine, conservando las comprobaciones de aceptación pendiente. Se verificaron siete recursos HTTP (entrada, App, Workspace, StatusBar, contratos, adaptador, React) y respuesta 404 del bridge desactivado. Prueba de proceso/HTTP con doble Node, no Rust. 5 nuevas pruebas Rust en `session.rs` y `query.rs`; se espera ejecutar 51 tests Rust de núcleo (34 de v0.0.14 + 12 de v0.0.15 + 5 nuevos). `--core` no compila wire; el smoke test usa un ejecutable Cargo con feature wire. No se afirma aprobación hasta ver resultados.
+
+### Validación de entrega v0.0.17
+
+Verificador sin flags en Node v22.16.0: 26 UI + 15 contratos + 5 lab + 5 render + 7 bridge + 5 geometría = 63/63, 0 fallos. Las nuevas comprobaciones cubren normalización del arrastre, proporción, rechazo de entradas inválidas, permisos HTTP con doble Node y rutas/transpilación sintáctica TS/TSX. Se escribieron 5 nuevas pruebas Rust; se esperan 56 pruebas Rust del núcleo, sin afirmar ejecución. `--core` incluye flush-geometry y el test de transacción estructural; el smoke nativo sigue requiriendo Cargo con feature wire. No hay typecheck integral, navegador interactivo ni compilación Rust de esta entrega. La última validación Rust comprobada sigue siendo el resultado CMD de v0.0.14.
+
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). El incremento de esta versión es de 10 rutas; 233 rutas originales no están presentes. Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
 | A00 | 19 | 19 | Propuestas; aprobación pendiente |
 | A01 | 38 | 36 | Sin Cargo.lock ni shader productivo |
-| V01 | 83 | 43 | Documento y comandos parciales; UI mock |
+| V01 | 83 | 57 | Documento, comandos, bridge y geometría parcial; UI mixta |
 | V02 | 15 | 3 | Solo UI |
 | V03 | 18 | 2 | Solo UI |
 | V06 | 7 | 1 | Biblioteca mock |
 | V04–V05, V07–V18 | 157 | 0 | Futuros |
-| Total | 337 | 104 | 30.9 % presencia, no avance funcional |
+| Total | 337 | 118 | 35.0 % presencia, no avance funcional |
 
 Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
 
@@ -198,12 +226,10 @@ Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0
 
 ## 06  /  Roadmap y puertas de aceptación
 
-Plan de 20 entregas acordado desde v0.0.4: 12 entregadas y 8 previstas. Las microversiones no equivalen a los hitos verticales de producto.
+Plan de 20 entregas acordado desde v0.0.4: 14 entregadas y 6 previstas. Las microversiones no equivalen a los hitos verticales de producto.
 
 | Próxima versión | Alcance previsto | Hito |
 | --- | --- | --- |
-| 0.0.16 | Engine Bridge: sesión, consultas, proyecciones y conexión UI. | V01 |
-| 0.0.17 | First Geometry: rectángulo editable y primeras operaciones reales. | V01 |
 | 0.0.18 | Selection & Movement: selección, movimiento y navegación. | V01 |
 | 0.0.19 | Persistence: guardar/reabrir, integridad y aceptación V01. | V01 |
 | 0.0.20 | Nested Editing: capas, grupos, entrar/salir, reparent. | V02 |
@@ -232,13 +258,27 @@ Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha ca
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
 ```
 
-Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.15. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.17; aún no hay resultados del núcleo de v0.0.15–v0.0.17. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
 
 ```cmd
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
 ```
 
 Pendiente: ejecuta además Cargo test de renderer/documento/egui/Slint y tres comparaciones PNG Rust; puede requerir red. No ejecuta los cuatro benchmarks de escritorio; consultar README de cada candidato. Para interfaz: npm run dev (offline).
+
+### Validación adicional del bridge (Windows, Cargo requiere dependencias)
+
+```cmd
+cargo build -p flush-engine --features wire --example bridge_host && node scripts/test-bridge-native.mjs target/debug/examples/bridge_host.exe
+```
+
+Para el modo optativo de lectura de fixture, detener el servidor anterior y ejecutar `npm run dev -- --engine target/debug/examples/bridge_host.exe`; abrir `http://127.0.0.1:5173/?engine=1`. Para probar creación de rectángulos desde T14, arrancar explícitamente en escritura:
+
+```cmd
+npm run dev -- --engine target/debug/examples/bridge_host.exe --engine-write
+```
+
+Abrir `http://127.0.0.1:5173/?engine=write`, elegir T14, arrastrar sobre la escena y soltar, probar Undo/Redo. Es una fixture local efímera y compartida; los paneles siguen de muestra. No guardar ni abrir proyectos reales. Sin flag, editor offline sin motor. No exponer el servidor a otras redes.
 
 ### Protocolo de mantenimiento del documento
 
@@ -249,3 +289,7 @@ Formato para futuras entradas: versión / fecha / hito / archivo o módulo / cam
 ### Fuentes y trazabilidad
 
 1. FLUSH_estructura_del_proyecto.md (337 rutas); FLUSH_Especificacion_Tecnica_v2.md (hitos y aceptación). 2. ZIP de v0.0.14 y README, package.json, Cargo.toml, scripts/verificar.py, resultados.csv y nombres de archivos; README histórico v0.0.1/v0.0.2 y entregas descritas en la conversación. 3. Captura flush_v009_preview.png de la entrega visual. 4. Salida CMD de --core aportada por el usuario, 27/11/2026. 5. ZIP loosh-animator.zip aportado por el usuario, fuentes de v0.0.15 y salida del verificador Node en entorno de entrega. No se repitió la compilación Rust en este entorno.
+
+6. ZIP Loosh_Animator_0.0.15_Command_Engine.zip, código v0.0.16, resultados del verificador Node y comprobación HTTP de esta entrega. Sin compilación Rust.
+
+7. ZIP Loosh_Animator_0.0.16_Engine_Bridge.zip, fuentes de v0.0.17, inventario cotejado en el directorio de entrega y salida de scripts/verificar.py sin flags. Pruebas nativas pendientes.

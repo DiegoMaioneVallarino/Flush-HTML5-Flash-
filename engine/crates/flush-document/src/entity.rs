@@ -32,6 +32,8 @@ pub struct ExtensionData { pub version:u32, pub bytes:Vec<u8> }
 pub struct ComponentMap {
     pub transform:Transform,
     pub appearance:Option<Appearance>,
+    #[cfg_attr(feature="snapshot-json",serde(default))]
+    pub rectangle:Option<flush_geometry::Rectangle>,
     pub asset_refs:Vec<AssetId>,
     /// Opaque extension data; never executed or interpreted by document.
     pub extensions:BTreeMap<ComponentTypeId,ExtensionData>,
@@ -39,6 +41,7 @@ pub struct ComponentMap {
 impl ComponentMap {
     pub fn validate(&self)->Result<(),DocumentError> {
         self.transform.matrix().map_err(|_|DocumentError::InvalidProperty)?;
+        if self.rectangle.is_some_and(|r|!r.valid()) {return Err(DocumentError::InvalidComponent);}
         if self.appearance.is_some_and(|a|!a.valid()) {return Err(DocumentError::InvalidProperty);}
         if self.asset_refs.len()>4096 || self.asset_refs.iter().collect::<BTreeSet<_>>().len()!=self.asset_refs.len() {return Err(DocumentError::InvalidComponent);}
         if self.extensions.len()>64 {return Err(DocumentError::BudgetExceeded);}
@@ -64,6 +67,9 @@ impl ComponentMap {
             ("transform.rotation",V::Angle(v))=>next.transform.rotation=v,
             ("transform.scale",V::Vec2(v))=>next.transform.scale=v,
             ("transform.skew",V::Vec2(v))=>next.transform.skew=v,
+            ("vector.rectangle.width",V::Scalar(v))=>next.rectangle.as_mut().ok_or(DocumentError::InvalidComponent)?.width=v,
+            ("vector.rectangle.height",V::Scalar(v))=>next.rectangle.as_mut().ok_or(DocumentError::InvalidComponent)?.height=v,
+            ("vector.rectangle.radii",V::Vec4(v))=>next.rectangle.as_mut().ok_or(DocumentError::InvalidComponent)?.radii=v,
             ("appearance.fill",V::Paint(v))=>next.appearance.as_mut().ok_or(DocumentError::InvalidComponent)?.fill=v,
             ("appearance.stroke",V::Stroke(v))=>next.appearance.as_mut().ok_or(DocumentError::InvalidComponent)?.stroke=v,
             ("appearance.opacity",V::Scalar(v))=>next.appearance.as_mut().ok_or(DocumentError::InvalidComponent)?.opacity=v,

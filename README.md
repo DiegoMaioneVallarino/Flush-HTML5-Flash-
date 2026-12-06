@@ -1,12 +1,38 @@
-# Loosh Animator · v0.0.15 — Command Engine (V01 parcial)
+# Loosh Animator · v0.0.17 — First Geometry (V01 parcial)
 
-**Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra; núcleo de comandos Rust escrito y pendiente de validación nativa. A01 permanece abierto.
+**Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra y modo optativo de lienzo Rust de prueba con T14, creación y undo/redo; nuevo núcleo pendiente de validación nativa. A01 permanece abierto.
 
 - `npm run dev`: interfaz sin instalación npm.
 - `python scripts/verificar.py --core`: regresiones Node y compilación directa del núcleo Rust (incluidos comandos), sin dependencias externas.
 - `python scripts/verificar.py --native`: también Cargo, JSON y comparación PNG Rust; requiere dependencias.
 
-### v0.0.15
+### v0.0.17
+
+`flush-geometry` introduce rectángulo paramétrico (ancho, alto, cuatro radios), componente documental opcional, VEC-003, parche estructural con identidad y orden conservados al rehacer, consulta de contornos/matrices/apariencia, herramienta T14 y preview no persistente. Se mantienen el diseño y arranque offline. 63 pruebas Node pasan; 5 nuevas pruebas Rust y smoke nativo pendientes.
+
+Para validar en Windows:
+
+```cmd
+python scripts/verificar.py --core
+```
+
+```cmd
+cargo build -p flush-engine --features wire --example bridge_host && node scripts/test-bridge-native.mjs target/debug/examples/bridge_host.exe
+```
+
+Detener el servidor previo y arrancar modo de escritura de la fixture:
+
+```cmd
+npm run dev -- --engine target/debug/examples/bridge_host.exe --engine-write
+```
+
+Abrir `http://127.0.0.1:5173/?engine=write`. Seleccionar T14 (Rectángulo), arrastrar y soltar; Shift o Proporción para cuadrado. P02 controla radio, fill/stroke con colores fijos. Escape cancela antes de soltar; Edit → Undo/Redo opera sobre la fixture. SVG presenta únicamente geometría confirmada por Rust. Los paneles y pestañas siguen siendo mockups; no hay selección, movimiento ni guardado real. No se ha validado el flujo en Chromium ni compilado Rust en el entorno de entrega. No exponer el host de desarrollo a la red.
+
+### v0.0.16 (histórico)
+
+Sesión Rust, consultas de resumen/capas/entidades/inspector/historial y polling de eventos versionados. Contratos TS generados por extracción, adaptador de comunicación y host JSON experimental con fixture. `npm run test:bridge` ejecuta siete pruebas Node (incluye transporte con doble). El host real necesita `cargo build -p flush-engine --features wire --example bridge_host`; comprobar con `node scripts/test-bridge-native.mjs target/debug/examples/bridge_host.exe` en Windows. Editor optativo de lectura: `npm run dev -- --engine target/debug/examples/bridge_host.exe` y abrir `http://127.0.0.1:5173/?engine=1`. El canvas y los paneles siguen siendo mockups; solo se informa la conexión de la fixture. Ver [API de comandos](docs/api/commands.md). 58/58 pruebas Node pasaron; cinco pruebas Rust nuevas y smoke nativo pendientes. No hay nuevo backend definitivo.
+
+### v0.0.15 (histórico)
 Dispatcher sin mutación pública del proyecto, revisión esperada, permisos y contexto proporcionados por host; seis operaciones documentales tipadas, validación DOC-009 y tres operaciones de historial EDT. Parches de propiedades/ajustes, transacción atómica mediante copia de trabajo temporal, historial lineal de 128 entradas con hasta 1024 parches por transacción, preview aislada y revisión monotónica incluso en undo/redo. IDs originales en catálogo, sin declarar aceptación final. La sesión y wire protocol son de v0.0.16. No se implementan aún parches estructurales, journal, geometría ni puente.
 
 **Evidencia:** 51 comprobaciones Node superadas en entorno de entrega; 34 pruebas Rust anteriores superadas por el usuario en Windows en v0.0.14. 12 nuevas pruebas Rust escritas, pendientes de ejecución.

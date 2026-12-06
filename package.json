@@ -1,6 +1,6 @@
 {
   "name": "flush",
-  "version": "0.0.15",
+  "version": "0.0.17",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,11 @@
     "render:reference": "node scripts/render-reference.mjs",
     "test:core": "python scripts/verificar.py --core",
     "test:document": "python scripts/verificar.py --core",
-    "test:commands": "python scripts/verificar.py --core"
+    "test:commands": "python scripts/verificar.py --core",
+    "test:bridge": "node --test scripts/test-bridge.mjs",
+    "generate:contracts": "node scripts/generate-contracts.mjs",
+    "test:bridge:native": "node scripts/test-bridge-native.mjs",
+    "test:geometry": "node --test scripts/test-geometry.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

@@ -106,11 +106,24 @@ impl Project {
         let c=self.data.compositions.get_mut(&composition).expect("validated composition");c.layers.insert(id,Layer::new(id,name,kind));c.layer_order.push(id);Ok(id)
     }
     pub fn create_entity(&mut self,composition:CompositionId,layer:LayerId,name:String,kind:EntityKind,components:ComponentMap)->Result<EntityId,DocumentError> {
-        check_name(&name)?;components.validate()?;for id in &components.asset_refs {self.data.assets.resolve(*id)?;}
+        check_name(&name)?;components.validate()?;if kind!=EntityKind::Object&&components.rectangle.is_some(){return Err(DocumentError::InvalidComponent);}for id in &components.asset_refs {self.data.assets.resolve(*id)?;}
         let c=self.composition(composition)?;if c.entities.len()>=MAX_ENTITIES{return Err(DocumentError::BudgetExceeded);}
         let l=c.layers.get(&layer).ok_or(DocumentError::MissingLayer)?;if l.kind!=LayerKind::Drawing{return Err(DocumentError::InvalidHierarchy);}if layer_locked(c,layer)?{return Err(DocumentError::Locked);}
         let id=EntityId::from_u128(self.reserve(1)?).map_err(|_|DocumentError::InvalidAllocator)?;
         let c=self.data.compositions.get_mut(&composition).expect("validated composition");c.entities.insert(id,Entity {id,name,kind,layer_id:layer,parent_id:None,ordered_children:vec![],locked:false,components});c.layers.get_mut(&layer).expect("validated layer").ordered_root_entities.push(id);Ok(id)
+    }
+    /// Undo of a root leaf insertion. Reject mismatched identity, order or data.
+    pub fn remove_inserted_root(&mut self,composition:CompositionId,entity:&Entity,index:usize)->Result<(),DocumentError>{
+        let c=self.composition(composition)?;let l=c.layers.get(&entity.layer_id).ok_or(DocumentError::MissingLayer)?;
+        if entity.parent_id.is_some()||!entity.ordered_children.is_empty()||c.entities.get(&entity.id)!=Some(entity)||l.ordered_root_entities.get(index)!=Some(&entity.id){return Err(DocumentError::InvalidHierarchy);}
+        let c=self.data.compositions.get_mut(&composition).unwrap();c.layers.get_mut(&entity.layer_id).unwrap().ordered_root_entities.remove(index);c.entities.remove(&entity.id);Ok(())
+    }
+    /// Replay reserved identity, preserving the high-water mark. Validate before publication.
+    pub fn restore_inserted_root(&mut self,composition:CompositionId,entity:&Entity,index:usize)->Result<(),DocumentError>{
+        let mut next=self.clone();let c=next.data.compositions.get_mut(&composition).ok_or(DocumentError::MissingComposition)?;
+        if entity.parent_id.is_some()||!entity.ordered_children.is_empty()||c.entities.contains_key(&entity.id){return Err(DocumentError::InvalidHierarchy);}
+        let l=c.layers.get_mut(&entity.layer_id).ok_or(DocumentError::MissingLayer)?;
+        if index>l.ordered_root_entities.len(){return Err(DocumentError::InvalidHierarchy);}l.ordered_root_entities.insert(index,entity.id);c.entities.insert(entity.id,entity.clone());next.validate()?;*self=next;Ok(())
     }
     pub fn set_property(&mut self,composition:CompositionId,id:EntityId,property:&str,value:PropertyValue)->Result<(),DocumentError> {
         let c=self.composition(composition)?;let e=c.entities.get(&id).ok_or(DocumentError::MissingEntity)?;
@@ -150,7 +163,7 @@ fn validate_snapshot(p:&ProjectSnapshot)->Result<(),DocumentError> {
         if c.kind!=CompositionKind::Scene{return Err(DocumentError::Unsupported);}
         if c.layers.is_empty(){return Err(DocumentError::InvalidHierarchy);}if c.layers.len()>MAX_LAYERS||c.entities.len()>MAX_ENTITIES{return Err(DocumentError::BudgetExceeded);}
         for (lid,l) in &c.layers {if *lid!=l.id{return Err(DocumentError::InvalidHierarchy);}record_id(&mut ids,lid.as_u128(),p.next_id)?;check_name(&l.name)?;if l.kind!=LayerKind::Group&&!l.ordered_child_layers.is_empty(){return Err(DocumentError::InvalidHierarchy);}if l.kind!=LayerKind::Drawing&&!l.ordered_root_entities.is_empty(){return Err(DocumentError::InvalidHierarchy);}}
-        for (eid,e) in &c.entities {if *eid!=e.id{return Err(DocumentError::InvalidHierarchy);}record_id(&mut ids,eid.as_u128(),p.next_id)?;check_name(&e.name)?;e.components.validate()?;if e.kind!=EntityKind::Group&&!e.ordered_children.is_empty(){return Err(DocumentError::InvalidHierarchy);}for a in &e.components.asset_refs{p.assets.resolve(*a)?;}}
+        for (eid,e) in &c.entities {if *eid!=e.id{return Err(DocumentError::InvalidHierarchy);}record_id(&mut ids,eid.as_u128(),p.next_id)?;check_name(&e.name)?;e.components.validate()?;if e.kind!=EntityKind::Object&&e.components.rectangle.is_some(){return Err(DocumentError::InvalidComponent);}if e.kind!=EntityKind::Group&&!e.ordered_children.is_empty(){return Err(DocumentError::InvalidHierarchy);}for a in &e.components.asset_refs{p.assets.resolve(*a)?;}}
         // Iterative walks enforce unique reachability, reciprocal ownership and
         // reject disconnected cycles without recursion or unbounded stack depth.
         let mut layers=BTreeSet::new();let mut entities=BTreeSet::new();

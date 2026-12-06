@@ -1,3 +1,16 @@
 import React from 'react';
 import {Workspace} from '../layout/Workspace.tsx';
-export function App(){return <Workspace/>}
+import {EngineBridge,localTransport} from '../../../../packages/engine-bridge/src/index.ts';
+import type {GeometryRow,SceneRow,Id,Revision,Command} from '../../../../packages/contracts/src/generated.ts';
+import {rectangleCommand,RectangleDraft} from '../tools/T14-rectangle.ts';
+export type NativeScene={scene:SceneRow;layer:Id;rows:GeometryRow[];revision:Revision;busy:boolean;writable:boolean};
+export class App extends React.Component<{}, {engineStatus?:string;native?:NativeScene}> {
+ state:{engineStatus?:string;native?:NativeScene}={};private alive=false;private bridge:EngineBridge|null=null;private busy=false;private writable=false;
+ async refresh(){const b=this.bridge!;const p=await b.query({kind:'summary'});if(p.data.kind!=='summary'||!p.data.scenes.length)throw Error('Sin escena');const scene=p.data.scenes[0];const l=await b.query({kind:'layers',composition:scene.id,offset:0,limit:256});if(l.data.kind!=='layers')throw Error('Sin capas');const layer=l.data.rows.find(x=>x.kind==='Drawing'&&!x.parent&&!x.locked&&x.visible);if(!layer)throw Error('Sin capa editable');const g=await b.query({kind:'geometry',composition:scene.id});if(g.data.kind!=='geometry'||p.revision!==l.revision||l.revision!==g.revision)throw Error('Revisión cambió; recarga para resincronizar');if(this.alive)this.setState({native:{scene,layer:layer.id,rows:g.data.rows,revision:g.revision,busy:false,writable:this.writable},engineStatus:`Rust fixture · rev ${g.revision} · ${this.writable?'escritura':'lectura'}`});}
+ componentDidMount(){this.alive=true;const mode=new URLSearchParams(window.location.search).get('engine');if(mode!=='1'&&mode!=='write')return;this.writable=mode==='write';this.setState({engineStatus:'Rust · conectando'});this.bridge=new EngineBridge(localTransport(this.writable));void this.bridge.connect().then(()=>this.refresh()).catch(e=>{if(this.alive)this.setState({engineStatus:`Rust fixture · error: ${String(e)} · recargar`});});}
+ componentWillUnmount(){this.alive=false;}
+ dispatch=async(command:Command,revision:Revision)=>{if(!this.bridge||!this.state.native||!this.writable||this.busy)return;this.busy=true;this.setState(s=>({native:s.native?{...s.native,busy:true}:undefined}));try{await this.bridge.dispatch(command,revision);await this.refresh();}catch(e){if(this.alive){const message=String(e);if(this.bridge.connected){try{await this.refresh();if(this.alive)this.setState({engineStatus:`Rust fixture · rechazado: ${message}`});}catch{this.setState({native:undefined,engineStatus:`Rust fixture · ${message} · recargar`});}}else this.setState({native:undefined,engineStatus:`Rust fixture · ${message} · recargar`});}}finally{this.busy=false;}};
+ create=(draft:RectangleDraft,revision:Revision)=>{const n=this.state.native;if(n&&n.writable)void this.dispatch(rectangleCommand(n.scene.id,n.layer,draft),revision);};
+ history=(redo:boolean)=>{const n=this.state.native;if(n&&n.writable)void this.dispatch({id:redo?'EDT-002':'EDT-001'},n.revision);};
+ render(){return <Workspace engineStatus={this.state.engineStatus} native={this.state.native} onNativeRectangle={this.create} onNativeHistory={this.history}/>;}
+}

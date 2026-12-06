@@ -3,6 +3,7 @@ name = "flush-commands"
 version = "0.0.15"
 edition = "2021"
 [dependencies]
+flush-geometry = {path="../flush-geometry"}
 flush-document = { path = "../flush-document", default-features = false }
 flush-types = { path = "../flush-types" }
 flush-math = { path = "../flush-math" }
