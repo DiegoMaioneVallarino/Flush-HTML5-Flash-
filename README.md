@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.27 — Pen Tool (V04)
+# Loosh Animator · v0.0.28 — Direct Selection (V02/V04)
+
+### v0.0.28
+
+T02 en modo Rust: selecciona un path, arrastra un vértice o una tangente; Shift refleja el control opuesto, Alt+arrastre de ancla saca el control saliente; clic en marcador de segmento subdivide a t=0.5. Escape cancela arrastre. VEC-004/006/007, topología proyectada, parches reversibles y schema 3 conservado. No se implementan selección de regiones, modos P02, eliminación de vértices ni exportación PNG de paths. 107 Node + 4 Python aprobadas; tres pruebas Rust nuevas y smoke nativo ampliado sin ejecutar. Ejecutar `python scripts/validate-native.py` antes de usar documentos importantes. Documento maestro actualizado.
 
 ### v0.0.27
 

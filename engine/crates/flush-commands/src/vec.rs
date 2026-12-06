@@ -31,3 +31,30 @@ pub(crate) fn create_path(p:&mut Project,patches:&mut Vec<Patch>,composition:Com
  let id=p.create_entity(composition,layer,"Path".into(),EntityKind::Object,ComponentMap{transform:flush_math::Transform{position:origin,..Default::default()},appearance:Some(appearance),vector_path:Some(path),..Default::default()})?;
  patches.push(Patch::InsertRoot{composition,entity:p.entity(composition,id)?.clone(),index});Ok(())
 }
+
+/// Edit authored local geometry. Staging owns the allocator and discards it on error.
+pub(crate) fn edit_path(p:&mut Project,patches:&mut Vec<Patch>,edit:&crate::transaction::Edit)->Result<(),CommandError>{
+ use crate::transaction::Edit;
+ use flush_types::{VertexId,SegmentId};
+ let (composition,entity)=match edit{Edit::SplitPath{composition,entity,..}|Edit::MoveVertex{composition,entity,..}|Edit::MoveTangent{composition,entity,..}=>(*composition,*entity),_=>return Err(CommandError::Unsupported)};
+ if patches.len()>=MAX_PATCHES{return Err(CommandError::BudgetExceeded)}
+ let c=p.composition(composition)?;flush_document::hierarchy::editable(c,entity)?;
+ let before=p.entity(composition,entity)?.clone();let mut after=before.clone();
+ let path=after.components.vector_path.as_mut().ok_or(CommandError::InvalidPayload)?;
+ let bad=|_:flush_geometry::PathError|CommandError::InvalidPayload;
+ match edit{
+  Edit::MoveVertex{vertex,position,..}=>path.move_vertex(*vertex,*position).map_err(bad)?,
+  Edit::MoveTangent{vertex,outgoing,position,smooth,..}=>{
+   let contour=path.contours().iter().find(|c|c.vertices.iter().any(|v|v.id==*vertex)).ok_or(CommandError::InvalidPayload)?;
+   let anchor=contour.vertices.iter().find(|v|v.id==*vertex).ok_or(CommandError::InvalidPayload)?.position;
+   let incoming=contour.segments.iter().find(|s|s.to==*vertex).copied();let out=contour.segments.iter().find(|s|s.from==*vertex).copied();
+   let mirror=Vec2::new(2.*anchor.x-position.x,2.*anchor.y-position.y);
+   if *outgoing{let s=out.ok_or(CommandError::InvalidPayload)?;path.set_controls(s.id,*position,s.control2).map_err(bad)?;if *smooth{if let Some(s)=incoming{path.set_controls(s.id,s.control1,mirror).map_err(bad)?;}}}
+   else{let s=incoming.ok_or(CommandError::InvalidPayload)?;path.set_controls(s.id,s.control1,*position).map_err(bad)?;if *smooth{if let Some(s)=out{path.set_controls(s.id,mirror,s.control2).map_err(bad)?;}}}
+  },
+  Edit::SplitPath{segment,t,..}=>{let count:usize=c.entities.values().filter_map(|e|e.components.vector_path.as_ref()).flat_map(|p|p.contours()).map(|c|c.segments.len()).sum();if count>=8192{return Err(CommandError::BudgetExceeded)}let base=p.reserve_geometry_ids(2)?;path.split_segment(*segment,*t,VertexId::from_u128(base).map_err(|_|CommandError::InvalidPayload)?,SegmentId::from_u128(base+1).map_err(|_|CommandError::InvalidPayload)?).map_err(bad)?;},
+  _=>return Err(CommandError::Unsupported),
+ }
+ if before==after{return Ok(())}let mut snapshot=p.snapshot();snapshot.compositions.get_mut(&composition).ok_or(DocumentError::MissingComposition)?.entities.insert(entity,after.clone());*p=Project::from_snapshot(snapshot)?;
+ patches.push(Patch::Hierarchy{composition,entities:vec![(entity,Some(before),Some(after))],layers:vec![]});Ok(())
+}

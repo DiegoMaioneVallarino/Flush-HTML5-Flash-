@@ -29,6 +29,9 @@ export type Command =
  | {id:'HIE-002';targets:Target[];name:string}
  | {id:'HIE-003';targets:Target[]}
  | {id:'TRF-011';targets:Target[];parent:Target|null;preserveWorld:true}
+ | {id:'VEC-004';composition:Id;entity:Id;segment:Id;t:number}
+ | {id:'VEC-006';composition:Id;entity:Id;vertex:Id;position:Vec2}
+ | {id:'VEC-007';composition:Id;entity:Id;vertex:Id;outgoing:boolean;position:Vec2;smooth:boolean}
  | {id:'VEC-001';composition:Id;layer:Id;anchors:{position:Vec2;incoming:Vec2;outgoing:Vec2}[];closed:boolean;appearance:Appearance}
  | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];appearance:Appearance}
  | {id:'DOC-008';composition:Id;width:number;height:number;fps_n:string;fps_d:string;frames:string}
@@ -50,7 +53,8 @@ export type SceneRow = {id:Id;name:string;settings:Settings};
 export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera';parent:Id|null;visible:boolean;locked:boolean;solo:boolean;sibling_index:number};
 export type EntityRow = {id:Id;name:string;kind:'Object'|'Group';layer:Id;parent:Id|null;visible:boolean;locked:boolean;sibling_index:number};
 export type HistoryRow = {id:Revision;label:string;commands:string[];patch_count:number};
-export type GeometryRow = {kind?:'rectangle'|'path';fill_rule?:'nonzero'|'evenodd';bounds_origin?:Vec2;id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
+export type PathTopology = {id:Id;winding:"NonZero"|"EvenOdd";contours:{closed:boolean;vertices:{id:Id;position:Vec2}[];segments:{id:Id;from:Id;to:Id;control1:Vec2;control2:Vec2}[]}[]};
+export type GeometryRow = {topology?:PathTopology|null;kind?:'rectangle'|'path';fill_rule?:'nonzero'|'evenodd';bounds_origin?:Vec2;id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
 export type ProjectionData = {kind:'tracks';total:number;rows:Track[]} | {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};

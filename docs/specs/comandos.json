@@ -4474,7 +4474,13 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.28",
+        "status": "code-pending-native-test",
+        "scope": "Split an authored cubic at interior t; preserve original first segment ID, allocate a new vertex and segment.",
+        "note": "Experimental local geometry payload: composition/entity and typed vertex or segment IDs; split parameter t, tangent outgoing/smooth booleans. No instance paths. Pending native verification."
+      }
     },
     {
       "id": "VEC-005",
@@ -4583,7 +4589,13 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.28",
+        "status": "code-pending-native-test",
+        "scope": "Move one authored vertex in local coordinates with incident control offsets preserved.",
+        "note": "Experimental local geometry payload: composition/entity and typed vertex or segment IDs; split parameter t, tangent outgoing/smooth booleans. No instance paths. Pending native verification."
+      }
     },
     {
       "id": "VEC-007",
@@ -4663,7 +4675,13 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.28",
+        "status": "code-pending-native-test",
+        "scope": "Move one incident handle in local coordinates; optionally mirror the opposite handle.",
+        "note": "Experimental local geometry payload: composition/entity and typed vertex or segment IDs; split parameter t, tangent outgoing/smooth booleans. No instance paths. Pending native verification."
+      }
     },
     {
       "id": "VEC-008",

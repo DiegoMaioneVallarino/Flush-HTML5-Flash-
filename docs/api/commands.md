@@ -72,3 +72,7 @@ La UI usa `tracks` y `geometry_at` para seek/play y los comandos TIM/ANI previos
 ## VEC-001 — Pluma inicial (v0.0.27)
 
 DTO experimental: `id: "VEC-001", composition, layer, anchors: [{position, incoming, outgoing}], closed, appearance`. Controles absolutos en coordenadas de escena; el motor normaliza respecto a la primera ancla. Una entidad raíz y un contorno por comando. Context::Object, permisos, revisión, capa y límites comprobados; IDs asignados solo por Rust. Abierto requiere trazo y no relleno. Cerrado exige tres anclas. `geometry` incorpora `kind`, `bounds_origin`, `fill_rule`. El exportador de rectángulos no acepta paths. Schema 3 para persistencia, lectura anterior 1/2. Validación Rust y smoke nativo pendientes.
+
+### v0.0.28 — Direct selection (experimental)
+
+`VEC-004 {composition,entity,segment,t}` divide a t interior; `VEC-006 {composition,entity,vertex,position}` mueve un ancla; `VEC-007 {composition,entity,vertex,outgoing,position,smooth}` mueve el control incidente y opcionalmente refleja el opuesto. IDs hex tipados, posición local, contexto Object, revisión esperada y permisos de escritura. GeometryRow.topology expone los contornos authored. El payload no sustituye el contrato propuesto SubelementAddress. Sin nueva versión de archivo.
