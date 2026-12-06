@@ -1,8 +1,8 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 12
+DOCUMENTO MAESTRO  /  REVISIÓN 13
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.25
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.26
 
 Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
@@ -24,6 +24,7 @@ Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Pruebas de entrega v0.0.23 | 92/92 Node | 4 nuevas pruebas Rust escritas; smoke PNG y UI nativa pendientes. |
 | Pruebas de entrega v0.0.24 | 92/92 Node + 4/4 Python | Rust bloqueado por ausencia del compilador en el entorno; etapas dependientes omitidas. |
 | Pruebas de entrega v0.0.25 | 94/94 Node + 4/4 Python | Diez pruebas Rust de paths escritas, no ejecutadas. |
+| Pruebas de entrega v0.0.26 | 96/96 Node + 4/4 Python | Doce pruebas Rust nuevas de Bézier escritas; no ejecutadas. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -254,7 +255,7 @@ Evidencia: `python scripts/verificar.py` sin flags: 87/87 Node (82 regresiones y
 
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
@@ -264,7 +265,7 @@ Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de
 | V02 | 15 | 12 | UI, jerarquía y transformaciones iniciales; nativo pendiente |
 | V03 | 18 | 17 | UI temporal conectada, exportación escrita; fixture y validación nativa pendientes |
 | V06 | 7 | 1 | Biblioteca mock |
-| V04 | 27 | 1 | Modelo de paths inicial; regiones y herramientas pendientes |
+| V04 | 27 | 1 | Paths y cálculo Bézier inicial; regiones y herramientas pendientes |
 | V05, V07–V18 | 130 | 0 | Futuros |
 | Total | 337 | 154 | 45.7 % presencia, no avance funcional |
 
@@ -296,6 +297,14 @@ No se añaden dependencias externas, solo dependencia interna de flush-types. `v
 
 Evidencia: `python scripts/verificar.py` sin flags: 94 Node (92 anteriores + 2 comprobaciones estáticas de ruta/enlace); `python scripts/test-validation.py`: 4 Python aprobadas. Diez pruebas unitarias Rust de paths escritas (cadena, IDs duplicados, elevación de grado, división/remapeo, cierre, tangentes, atomicidad, inversión y límites). No se ejecutaron por ausencia de rustc. No hay nuevas pruebas de UI ni typecheck integral. Cobertura 154/337, V04 1 ruta presente.
 
+### v0.0.26 · Bézier Engine (V04)
+
+Se amplía `engine/crates/flush-geometry/src/paths.rs` (ruta existente). `CubicBezier` representa cuatro controles validados en coordenadas locales; `VectorPath::curve` resuelve un SegmentId sin alterar topología. Evaluación y subdivisión de Casteljau compartidas con el modelo authored; primera y segunda derivadas analíticas, tangente unitaria opcional (None en derivada nula), raíces interiores por eje mediante cuadrática normalizada con fórmula estable, límites del centro de línea por extremos y endpoints, unión de bounds de todos los contornos. No incluye grosor, transformaciones de escena, curvatura ni arclength; extremos y bounds en f64, no certificados por aritmética de intervalos. Una raíz estacionaria no necesariamente es un extremo estricto.
+
+`flatten(tolerance,max_edges)` devuelve muestras ordenadas con parámetro original t y coordenadas locales. Subdivisión adaptativa con cota matemática de desviación punto a punto respecto de la cuerda: se compara la cúbica con la cuerda elevada a grado 3; la norma de sus diferencias en los dos controles interiores acota el error en aritmética real. Este criterio detecta retroceso colineal y curvas de extremos coincidentes. En f64 se reserva un margen provisional de 128 epsilon por escala (no garantía certificada); tolerancias inferiores al margen se rechazan, al igual que presupuesto de aristas agotado, datos inválidos y profundidad excesiva. Máximo 65 536 aristas por llamada y profundidad 32. Tolerancia en unidades locales, no en píxeles de pantalla; el futuro renderer deberá convertirla según transformación y zoom. No se devuelven aproximaciones parciales si falla una llamada.
+
+Evidencia: `python scripts/verificar.py` sin flags: 96/96 Node (94 regresiones + 2 comprobaciones estáticas de API/rutas y límites). `python scripts/test-validation.py`: 4/4 Python. Doce nuevas pruebas Rust escritas (derivadas, diferencias finitas, tangentes, límites analíticos, curva constante, retroceso colineal, extremos coincidentes, muestreo adaptativo, límites, subdivisión y resolución de segmentos); no ejecutadas por ausencia de rustc. No se realiza una nueva prueba de navegador ni typecheck. Sin nuevas dependencias, rutas arquitectónicas, handlers, persistencia de paths o cambios visuales. Se conservan las primitivas rectangulares, y A01–V03 continúan abiertos. La siguiente entrega propuesta es T09 Pen Tool, con integración del path en documento y puente según su alcance.
+
 ---
 
 ## 06  /  Roadmap y puertas de aceptación
@@ -306,7 +315,8 @@ Plan de 20 entregas acordado desde v0.0.4: 20 entregadas; aceptación nativa pen
 | --- | --- | --- |
 | v0.0.24 | Validador escalonado y rutas V01 de aceptación (entregado; pruebas nativas pendientes). | A01–V03 |
 | v0.0.25 | Modelo de trazados authored aislado (entregado; Rust pendiente). | V04 |
-| Siguiente (propuesta) | Bézier Engine: derivadas, extremos, bounds y aplanado adaptativo con tolerancia; revisión nativa de las entregas previas en paralelo. | V04 |
+| v0.0.26 | Bézier Engine: cálculo y aproximación adaptativa (entregado; Rust pendiente). | V04 |
+| v0.0.27 (propuesta) | T09 Pen Tool: integración de paths y creación de trazados; consolidación nativa previa o paralela. | V04 |
 
 ### Puertas que todavía no están cerradas
 
@@ -329,7 +339,7 @@ Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha ca
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
 ```
 
-Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.25; aún no hay resultados del núcleo de v0.0.15–v0.0.25. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.26; aún no hay resultados del núcleo de v0.0.15–v0.0.26. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
 
 ```cmd
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
@@ -397,3 +407,5 @@ El smoke crea un documento temporal independiente, verifica claves y proyección
 14. ZIP Loosh_Animator_0.0.23_First_Animation.zip, fuentes v0.0.24, auditoría de 153/337 rutas, informe del validador (92 Node + 4 Python aprobadas, rustc ausente). Guía vigente: `docs/NATIVE_VALIDATION.md`.
 
 15. ZIP Loosh_Animator_0.0.24_Native_Consolidation.zip, código v0.0.25, inventario cotejado (154/337), `verificar.py` (94 Node aprobadas) y `test-validation.py` (4 Python aprobadas). Rust pendiente.
+
+16. ZIP Loosh_Animator_0.0.25_Vector_Topology.zip, fuentes v0.0.26, inventario cotejado (154/337), `verificar.py` (96 Node aprobadas) y `test-validation.py` (4 Python aprobadas). Sin compilación Rust.

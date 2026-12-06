@@ -35,3 +35,14 @@ test('V01: typed command subset maps to catalog without claiming accepted tests'
 
 test('V04: authored path route belongs to inventory and is exported by geometry (static check)',()=>{const path='engine/crates/flush-geometry/src/paths.rs';assert.ok(knownPaths.has(path));const source=read(path);for(const name of ['VectorPath','WindingRule','CubicSegment','SplitRemap','split_segment','reverse_contour','move_vertex','validate'])assert.ok(source.includes(name),name);assert.match(read('engine/crates/flush-geometry/src/lib.rs'),/pub mod paths;/);assert.match(read('engine/crates/flush-geometry/Cargo.toml'),/flush-types = \{ path = "..\/flush-types" \}/);});
 test('V04: geometry direct Rust build links typed IDs and prior document remains independent (static check)',()=>{const verifier=read('scripts/verificar.py');for(const flag of ["'--test',geom","'rlib',geom"]){const line=verifier.split('\n').find(l=>l.includes(flag));assert.ok(line?.includes("f'flush_types={lib}'"),flag);}const source=read('engine/crates/flush-document/src/entity.rs');assert.ok(!source.includes('VectorPath'));});
+
+test('V04: Bezier math stays in the existing paths module (static check)',()=>{
+ const p='engine/crates/flush-geometry/src/paths.rs';assert.ok(knownPaths.has(p));const source=read(p);
+ for(const name of ['CubicBezier','CurveBounds','CurveSample','derivative','second_derivative','unit_tangent','extrema','bounds','flatten','curve'])assert.ok(source.includes(name),name);
+ assert.match(source,/pub fn curve\(&self, id: SegmentId\)/);assert.match(source,/let \(left,right\) = curve.split\(t\)\?/);
+});
+test('V04: flattening exposes explicit complexity and precision failures (static check)',()=>{
+ const source=read('engine/crates/flush-geometry/src/paths.rs');
+ for(const name of ['MAX_FLATTEN_EDGES','MAX_FLATTEN_DEPTH','InvalidTolerance','PrecisionLimit','chord_error_bound','collinear_backtracking_is_not_a_flat_chord','adaptive_samples_match_curve_and_error'])assert.ok(source.includes(name),name);
+ assert.match(source,/pub struct CurveSample \{ pub t: f64, pub position: Vec2 \}/);
+});

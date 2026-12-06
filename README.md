@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.25 — Vector Topology (V04 inicial)
+# Loosh Animator · v0.0.26 — Bézier Engine (V04)
+
+### v0.0.26
+
+Amplía `flush-geometry/src/paths.rs`: CubicBezier, derivadas primera/segunda, tangente opcional, extremos analíticos por eje, bounds locales de segmentos y paths, y aplanado adaptativo con parámetros originales. Tolerancia local positiva, margen de precisión f64 y límites de 65 536 aristas/32 subdivisiones de profundidad; devuelve error explícito si no alcanza la tolerancia, sin resultado parcial. La cota es matemática en aritmética real, no certificada en intervalos. 96/96 Node y 4/4 Python; doce nuevas pruebas Rust escritas, no ejecutadas. Sin integración de trazados con documento, renderer o UI todavía. No se añaden dependencias ni rutas arquitectónicas. Validar con `python scripts/verificar.py --core` y después `python scripts/validate-native.py`.
 
 ### v0.0.25
 
