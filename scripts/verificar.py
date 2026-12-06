@@ -53,13 +53,13 @@ def main():
   rows=csv.DictReader(f);assert {'candidate','backend','metric','status','evidence'}<=set(rows.fieldnames or [])
   for row in rows:
    if row['status']=='measured':assert row['evidence'] and row['samples'] and row['p50']
- for script in ('test-docks.mjs','test-contracts.mjs','test-lab.mjs','test-render.mjs','test-bridge.mjs','test-geometry.mjs','test-selection.mjs'):
+ for script in ('test-docks.mjs','test-contracts.mjs','test-lab.mjs','test-render.mjs','test-bridge.mjs','test-geometry.mjs','test-selection.mjs','test-persistence.mjs'):
   subprocess.run(['node','--test',f'scripts/{script}'],cwd=ROOT,check=True)
  if args.core or args.native:verify_core()
  else:print('SKIPPED: core Rust compilation; use --core.')
  if args.native:
   if not shutil.which('cargo'):sys.exit('BLOCKED: cargo unavailable')
-  subprocess.run(['cargo','test','-p','flush-geometry','-p','flush-render','-p','flush-document','-p','flush-commands','-p','flush-engine','-p','flush-lab-egui','-p','flush-lab-slint'],cwd=ROOT,check=True)
+  subprocess.run(['cargo','test','-p','flush-io','-p','flush-geometry','-p','flush-render','-p','flush-document','-p','flush-commands','-p','flush-engine','-p','flush-lab-egui','-p','flush-lab-slint'],cwd=ROOT,check=True)
   with tempfile.TemporaryDirectory() as tmp:
    for count,frame,mode in ((1000,0,'static'),(100,10,'animated'),(10000,239,'animated')):
     output=str(Path(tmp)/f'{count}-{frame}.png')

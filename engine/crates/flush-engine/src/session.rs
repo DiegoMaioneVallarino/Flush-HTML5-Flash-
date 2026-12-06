@@ -5,7 +5,7 @@ use flush_types::ProjectId;
 use crate::query::{self, Query, Projection};
 pub const EVENT_CAPACITY:usize=128;
 #[derive(Debug,Clone,PartialEq,Eq)]
-pub enum SessionError { Command(CommandError), WrongSession, InvalidQuery, ReadDenied, FutureRevision }
+pub enum SessionError { Command(CommandError), WrongSession, InvalidQuery, ReadDenied, FutureRevision, Persistence(String) }
 impl From<CommandError> for SessionError { fn from(e:CommandError)->Self{Self::Command(e)} }
 #[derive(Debug,Clone,PartialEq,Eq)]
 pub struct ChangeEvent { pub revision:u64,pub outcome:Outcome }
@@ -19,6 +19,8 @@ impl Session {
         if id==0{return Err(SessionError::WrongSession);}
         Ok(Self{id,dispatcher:Dispatcher::new(project)?,events:VecDeque::new()})
     }
+    #[cfg(feature="wire")]
+    pub(crate) fn project_for_save(&self)->&Project{self.dispatcher.project()}
     pub fn id(&self)->u128{self.id}
     pub fn project_id(&self)->ProjectId{self.dispatcher.project().id()}
     pub fn revision(&self)->u64{self.dispatcher.revision()}

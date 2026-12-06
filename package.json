@@ -1,6 +1,6 @@
 {
   "name": "flush",
-  "version": "0.0.18",
+  "version": "0.0.19",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,7 +18,8 @@
     "generate:contracts": "node scripts/generate-contracts.mjs",
     "test:bridge:native": "node scripts/test-bridge-native.mjs",
     "test:geometry": "node --test scripts/test-geometry.mjs",
-    "test:selection": "node --test scripts/test-selection.mjs"
+    "test:selection": "node --test scripts/test-selection.mjs",
+    "test:persistence": "node --test scripts/test-persistence.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

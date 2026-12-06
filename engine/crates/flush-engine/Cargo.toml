@@ -1,8 +1,9 @@
 [package]
 name = "flush-engine"
-version = "0.0.16"
+version = "0.0.19"
 edition = "2021"
 [dependencies]
+flush-io = { path = "../flush-io", optional = true }
 flush-geometry = {path="../flush-geometry"}
 flush-document = { path = "../flush-document", default-features = false }
 flush-types = { path = "../flush-types" }
@@ -12,7 +13,7 @@ serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true, features = ["float_roundtrip"] }
 [features]
 default = []
-wire = ["dep:serde", "dep:serde_json", "flush-types/serde", "flush-math/serde", "flush-document/snapshot-json"]
+wire = ["dep:flush-io", "dep:serde", "dep:serde_json", "flush-types/serde", "flush-math/serde", "flush-document/snapshot-json"]
 [[example]]
 name = "bridge_host"
 required-features = ["wire"]

@@ -47,3 +47,8 @@ El servidor permite solo `VEC-003`, `EDT-001`, `EDT-002`, `TRF-001` además de l
 ## v0.0.18 — selección local y traslado confirmado
 
 `geometry.rows` añade `name`, `layer`, `locked`, `width`, `height`, `radii` efectivos (TL, TR, BR, BL) y `position` local. La proyección sigue limitada a rectángulos raíz; no se evalúa la jerarquía profunda. Recompilar host de esta versión: las filas antiguas sin estos campos son rechazadas por el cliente. Selección local de sesión (sin mutación del documento ni entrada de historial); SEL-001/002/003/004 se comportan como intenciones UI, no como handlers Rust/wire. TRF-001 se envía con `targets: [{root,entity,instance_path: []}]`, `delta: {x,y}`, `space: "scene"` y revisión esperada. La selección se depura tras consultas confirmadas. P01/P03/P24 reflejan proyección e historial; edición directa y reparenting pendientes. `--engine-write` es imprescindible para traslados. Prueba nativa ampliada con traslado múltiple y undo/redo exactos, pendiente de ejecución.
+
+
+## Persistencia v0.0.19 (host experimental)
+
+`hello` puede incluir `persistent: true` cuando el host recibe `--project` o `--new-project`. La operación `{op:"save",expected_revision:"N"}` requiere sesión válida, lectura y escritura, revisión actual y un archivo configurado por el host. No recibe rutas desde el cliente. Respuesta `{kind:"saved",revision:"N"}` solo tras confirmar guardado; no incrementa revisión ni crea historial. Error `persistence_error` o `stale_revision`; después de timeout comprobar el archivo y reconectar, no reintentar a ciegas. La reapertura crea otra sesión y reinicia revisión/historial. DOC-002/DOC-004 están cubiertos parcialmente por el host, no son handlers completos del dispatcher.

@@ -13,7 +13,11 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Puerto
 const engineArg=process.argv.indexOf('--engine');
 const write=process.argv.includes('--engine-write');
 if(write&&engineArg<0)throw Error("--engine-write requires --engine executable");
-const bridge=engineArg<0?null:openBridge(process.argv[engineArg+1],write?[]:['--read-only']);
+const hostArgs=write?[]:['--read-only'];
+for(const flag of ['--project','--new-project']){const i=process.argv.indexOf(flag);if(i>=0){if(engineArg<0||!process.argv[i+1]||process.argv[i+1].startsWith('--'))throw Error(`${flag} requires --engine and a path`);hostArgs.push(flag,path.resolve(process.argv[i+1]));}}
+if(hostArgs.includes('--project')&&hostArgs.includes('--new-project'))throw Error('Choose one project');
+if(hostArgs.includes('--new-project')&&!write)throw Error('--new-project requires --engine-write');
+const bridge=engineArg<0?null:openBridge(process.argv[engineArg+1],hostArgs);
 const mimes = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.png':'image/png' };
 const server = http.createServer(async (req,res) => {
   try {

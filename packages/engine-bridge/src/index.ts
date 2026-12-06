@@ -14,7 +14,8 @@ function parseReply(raw:unknown,request:Request):Reply {
  if(raw.ok===false){if(!object(raw.error)||typeof raw.error.code!=='string'||typeof raw.error.message!=='string')throw invalid();return raw as unknown as Reply;}
  if(!object(raw.result)||typeof raw.result.kind!=='string')throw invalid();
  const r=raw.result;switch(r.kind){
-  case 'hello':if(!id(r.project)||r.revision!==raw.revision)throw invalid();break;
+  case 'saved':if(r.revision!==raw.revision)throw invalid();break;
+  case 'hello':if(!id(r.project)||r.revision!==raw.revision||(r.persistent!==undefined&&typeof r.persistent!=='boolean'))throw invalid();break;
   case 'projection':if(!object(r.projection)||!id(r.projection.project)||r.projection.revision!==raw.revision||!object(r.projection.data)||typeof r.projection.data.kind!=='string')throw invalid();if(r.projection.data.kind==='geometry'&&(!Array.isArray(r.projection.data.rows)||!r.projection.data.rows.every(geometryRow)))throw invalid();break;
   case 'outcome':if(!object(r.outcome)||r.outcome.revision!==raw.revision||typeof r.outcome.command_id!=='string'||!['Committed','NoChange','Validated','HistoryMoved'].includes(String(r.outcome.kind))||!object(r.outcome.changes))throw invalid();break;
   case 'events':if(r.revision!==raw.revision||!Array.isArray(r.events)||!r.events.every(e=>object(e)&&revision(e.revision)))throw invalid();break;
@@ -39,7 +40,7 @@ export class EngineBridge {
    if(body.op!=='hello'&&reply.session!==this.session){this.clear();throw new BridgeError('session_changed','La sesión del motor cambió');}
    if(body.op!=='hello'&&BigInt(reply.revision)<BigInt(this.rev)){this.clear();throw new BridgeError('stale_reply','Respuesta obsoleta');}
    if(!reply.ok){this.rev=reply.revision;if(reply.error.code==='wrong_session')this.clear();throw new BridgeError(reply.error.code,reply.error.message);}
-   const result=reply.result;const expected=body.op==='hello'?'hello':body.op==='query'?'projection':body.op==='dispatch'?'outcome':null;
+   const result=reply.result;const expected=body.op==='hello'?'hello':body.op==='query'?'projection':body.op==='dispatch'?'outcome':body.op==='save'?'saved':null;
    if((expected&&result.kind!==expected)||(!expected&&result.kind!=='events'&&result.kind!=='resync')||(body.op==='query'&&result.kind==='projection'&&(result.projection.project!==this.project||result.projection.data.kind!==body.query.kind))){this.clear();throw invalid();}
    if(result.kind==='hello'){this.session=reply.session;this.project=result.project;}
    this.rev=reply.revision;return result;
@@ -48,12 +49,13 @@ export class EngineBridge {
  async connect(){if(this.busy)throw new BridgeError('busy','Operación en curso');this.clear();const r=await this.send({op:'hello'});if(r.kind!=='hello')throw invalid();return r;}
  async query(query:Query):Promise<Projection>{const r=await this.send({op:'query',query});if(r.kind!=='projection')throw invalid();return r.projection;}
  async dispatch(command:Command,expectedRevision:Revision):Promise<Outcome>{if(!this.project)throw new BridgeError('disconnected','Conecta primero');if(!revision(expectedRevision))throw new BridgeError('invalid_revision','Revisión inválida');const r=await this.send({op:'dispatch',project:this.project,expected_revision:expectedRevision,command});if(r.kind!=='outcome')throw invalid();return r.outcome;}
+ async save(expectedRevision:Revision){if(!revision(expectedRevision))throw new BridgeError('invalid_revision','Revisión inválida');const r=await this.send({op:'save',expected_revision:expectedRevision});if(r.kind!=='saved')throw invalid();return r;}
  async eventsSince(after:Revision){if(!revision(after))throw new BridgeError('invalid_revision','Revisión inválida');const r=await this.send({op:'events',after});if(r.kind!=='events'&&r.kind!=='resync')throw invalid();return r;}
 }
 /** Read-only development endpoint. Not a production desktop transport. */
 export function localReadTransport(endpoint='/__engine'):Transport{return localTransport(false,endpoint);}
 export function localTransport(write:boolean,endpoint='/__engine'):Transport{return async request=>{
- if(!write&&request.body.op==='dispatch')throw new BridgeError('read_only','El editor de prueba es de solo lectura');
+ if(!write&&['dispatch','save'].includes(request.body.op))throw new BridgeError('read_only','El editor de prueba es de solo lectura');
  const abort=new AbortController();const timer=setTimeout(()=>abort.abort(),5000);
  try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),signal:abort.signal});if(!response.ok)throw new BridgeError('transport_error',`HTTP ${response.status}`);return await response.json();}finally{clearTimeout(timer);}
 };}

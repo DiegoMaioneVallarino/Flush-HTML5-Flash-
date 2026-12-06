@@ -1,10 +1,40 @@
-# Loosh Animator · v0.0.18 — Selection & Movement (V01 parcial)
+# Loosh Animator · v0.0.19 — Persistence (V01 parcial)
 
 **Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra y modo optativo de lienzo Rust de prueba con T14, T01, selección, movimiento y undo/redo; nuevo núcleo pendiente de validación nativa. A01 permanece abierto.
 
 - `npm run dev`: interfaz sin instalación npm.
 - `python scripts/verificar.py --core`: regresiones Node y compilación directa del núcleo Rust (incluidos comandos), sin dependencias externas.
 - `python scripts/verificar.py --native`: también Cargo, JSON y comparación PNG Rust; requiere dependencias.
+
+### v0.0.19
+
+Nuevo `flush-io`: contenedor ZIP almacenado con manifest.json y project.json, SHA-256, validación de esquema/IDs, límite de tamaño, backup `.bak`, temporal sincronizado, reemplazo local y conflicto de fingerprint. Guardado inicial create-only. No hay journal incremental ni autosave. El snapshot mantiene escenas dentro de project.json; blobs embebidos no soportados (se rechazan), referencias externas solo metadata. No existe migración anterior: otras versiones se rechazan. Ver ADR-0007.
+
+Validar primero (Windows; Cargo requiere paquetes):
+
+```cmd
+python scripts/verificar.py --core && cargo test -p flush-io && cargo build -p flush-engine --features wire --example bridge_host && node scripts/test-bridge-native.mjs target/debug/examples/bridge_host.exe && node scripts/test-persistence-native.mjs target/debug/examples/bridge_host.exe
+```
+
+Con el servidor anterior detenido, crear un documento nuevo **en una ruta inexistente**:
+
+```cmd
+npm run dev -- --engine target/debug/examples/bridge_host.exe --engine-write --new-project prueba.flush
+```
+
+Abrir http://127.0.0.1:5173/?engine=write, dibujar, mover y Ctrl+S. Confirmar estado guardado antes de detener servidor. Volver a arrancar:
+
+```cmd
+npm run dev -- --engine target/debug/examples/bridge_host.exe --engine-write --project prueba.flush
+```
+
+El archivo se abre por el host; File > Abrir, Guardar como y cierre multi-documento aún no están conectados. El historial se reinicia al reabrir; los IDs y documento se conservan. Recuperación explícita de una copia previa, tras detener el host:
+
+```cmd
+cargo run -p flush-io --example recover -- prueba.flush.bak recuperado.flush
+```
+
+El destino debe ser nuevo. Guardar dos veces para disponer de backup. Si queda `.lock` tras caída, comprobar que ningún escritor sigue activo antes de retirarlo. Usar archivos de prueba en disco local NTFS; atomicidad y durabilidad ante fallos físicos no certificadas. No abrir trabajos únicos o importantes hasta validar. 73 pruebas Node pasaron; seis pruebas Rust nuevas y smoke de persistencia escritos, no ejecutados. Sin flag de proyecto sigue fixture efímera; sin engine, mockup offline.
 
 ### v0.0.18
 

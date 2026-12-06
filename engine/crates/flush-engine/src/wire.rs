@@ -11,7 +11,7 @@ pub const PROTOCOL:u32=1;
 #[derive(Deserialize)]#[serde(deny_unknown_fields)]
 struct Frame { protocol:u32, request_id:String, session:Option<String>, body:Operation }
 #[derive(Deserialize)]#[serde(tag="op",rename_all="snake_case",deny_unknown_fields)]
-enum Operation { Hello, Query{query:WireQuery}, Events{after:String}, Dispatch{project:ProjectId,expected_revision:String,command:WireCommand} }
+enum Operation { Hello, Save{expected_revision:String}, Query{query:WireQuery}, Events{after:String}, Dispatch{project:ProjectId,expected_revision:String,command:WireCommand} }
 #[derive(Deserialize)]#[serde(tag="kind",rename_all="snake_case",deny_unknown_fields)]
 enum WireQuery {Geometry{composition:CompositionId},Summary,Layers{composition:CompositionId,offset:usize,limit:usize},Entities{composition:CompositionId,offset:usize,limit:usize},Inspector{composition:CompositionId,entity:EntityId},History}
 impl From<WireQuery> for Query {fn from(q:WireQuery)->Self{match q{WireQuery::Geometry{composition}=>Self::Geometry{composition},WireQuery::Summary=>Self::Summary,WireQuery::Layers{composition,offset,limit}=>Self::Layers{composition,offset,limit},WireQuery::Entities{composition,offset,limit}=>Self::Entities{composition,offset,limit},WireQuery::Inspector{composition,entity}=>Self::Inspector{composition,entity},WireQuery::History=>Self::History}}}
@@ -54,22 +54,33 @@ fn projection(p:Projection)->Value{let data=match p.data{
     Data::Inspector{row:e,transform,appearance}=>json!({"kind":"inspector","row":row(&e),"transform":transform,"appearance":appearance}),
     Data::History{cursor,rows}=>json!({"kind":"history","cursor":cursor,"rows":rows.iter().map(|h|json!({"id":h.id.to_string(),"label":h.label,"commands":h.commands,"patch_count":h.patch_count})).collect::<Vec<_>>()}),
 };json!({"project":p.project,"revision":p.revision.to_string(),"data":data})}
-fn error(e:SessionError)->Value{let code=match &e{SessionError::WrongSession=>"wrong_session",SessionError::ReadDenied=>"permission_denied",SessionError::FutureRevision=>"future_revision",SessionError::InvalidQuery=>"invalid_query",SessionError::Command(c)=>match c{CommandError::StaleRevision{..}=>"stale_revision",CommandError::WrongProject=>"wrong_project",CommandError::PermissionDenied=>"permission_denied",CommandError::WrongContext=>"wrong_context",CommandError::InvalidPayload=>"invalid_payload",CommandError::Unsupported=>"unsupported",CommandError::BudgetExceeded=>"budget_exceeded",_=>"command_rejected"}};json!({"code":code,"message":format!("{e:?}")})}
-fn run(s:&mut Session,f:Frame,access:Access)->Result<Value,SessionError>{
+fn error(e:SessionError)->Value{let code=match &e{SessionError::WrongSession=>"wrong_session",SessionError::ReadDenied=>"permission_denied",SessionError::FutureRevision=>"future_revision",SessionError::InvalidQuery=>"invalid_query",SessionError::Persistence(_)=>"persistence_error",SessionError::Command(c)=>match c{CommandError::StaleRevision{..}=>"stale_revision",CommandError::WrongProject=>"wrong_project",CommandError::PermissionDenied=>"permission_denied",CommandError::WrongContext=>"wrong_context",CommandError::InvalidPayload=>"invalid_payload",CommandError::Unsupported=>"unsupported",CommandError::BudgetExceeded=>"budget_exceeded",_=>"command_rejected"}};json!({"code":code,"message":format!("{e:?}")})}
+/// Path and fingerprint belong exclusively to the host, never to browser input.
+pub struct Storage { pub path:std::path::PathBuf, pub fingerprint:Option<String> }
+fn run(s:&mut Session,f:Frame,access:Access,storage:Option<&mut Storage>)->Result<Value,SessionError>{
     let req=hex(&f.request_id).ok_or(SessionError::InvalidQuery)?;
-    if matches!(&f.body,Operation::Hello){if f.session.is_some(){return Err(SessionError::WrongSession);}if !access.read_document{return Err(SessionError::ReadDenied);}return Ok(json!({"kind":"hello","project":s.project_id(),"revision":s.revision().to_string()}));}
+    if matches!(&f.body,Operation::Hello){if f.session.is_some(){return Err(SessionError::WrongSession);}if !access.read_document{return Err(SessionError::ReadDenied);}return Ok(json!({"kind":"hello","project":s.project_id(),"revision":s.revision().to_string(),"persistent":storage.is_some()}));}
     let id=f.session.as_deref().and_then(hex).ok_or(SessionError::WrongSession)?;
     match f.body{
         Operation::Hello=>unreachable!(),
+        Operation::Save{expected_revision}=>{
+            if id!=s.id(){return Err(SessionError::WrongSession);}
+            if !access.read_document||!access.edit_document{return Err(SessionError::ReadDenied);}
+            let expected=decimal(&expected_revision)?;if expected!=s.revision(){return Err(SessionError::Command(CommandError::StaleRevision{expected,actual:s.revision()}));}
+            let storage=storage.ok_or(SessionError::Persistence("no project file configured".into()))?;
+            let hash=flush_io::archive::save(&storage.path,s.project_for_save(),storage.fingerprint.as_deref()).map_err(|e|SessionError::Persistence(e.to_string()))?;
+            storage.fingerprint=Some(hash);Ok(json!({"kind":"saved","revision":s.revision().to_string()}))
+        },
         Operation::Query{query}=>Ok(json!({"kind":"projection","projection":projection(s.query(id,query.into(),access)?)})),
         Operation::Events{after}=>Ok(match s.events_since(id,decimal(&after)?,access)?{EventBatch::Resync{revision}=>json!({"kind":"resync","revision":revision.to_string()}),EventBatch::Changes{revision,events}=>json!({"kind":"events","revision":revision.to_string(),"events":events.iter().map(|e|outcome(&e.outcome)).collect::<Vec<_>>()})}),
         Operation::Dispatch{project,expected_revision,command}=>{let envelope=Envelope{request_id:req,project_id:project,expected_revision:decimal(&expected_revision)?,command:command.convert(project)?};Ok(json!({"kind":"outcome","outcome":outcome(&s.dispatch(id,envelope,access)?)}))},
     }
 }
 /// A single bounded frame; protocol failures are returned without mutating the session.
-pub fn handle(s:&mut Session,line:&str,access:Access)->Value{
+pub fn handle(s:&mut Session,line:&str,access:Access)->Value{handle_with_storage(s,line,access,None)}
+pub fn handle_with_storage(s:&mut Session,line:&str,access:Access,storage:Option<&mut Storage>)->Value{
     let parsed=serde_json::from_str::<Frame>(line);let id=parsed.as_ref().map(|f|f.request_id.clone()).unwrap_or_default();
-    let result=match parsed{Ok(f) if f.protocol==PROTOCOL=>run(s,f,access).map_err(error),Ok(_)=>Err(json!({"code":"protocol_mismatch","message":"Expected protocol 1"})),Err(_)=>Err(json!({"code":"invalid_frame","message":"Invalid JSON or request shape"}))};
+    let result=match parsed{Ok(f) if f.protocol==PROTOCOL=>run(s,f,access,storage).map_err(error),Ok(_)=>Err(json!({"code":"protocol_mismatch","message":"Expected protocol 1"})),Err(_)=>Err(json!({"code":"invalid_frame","message":"Invalid JSON or request shape"}))};
     let session=format!("{:032x}",s.id());let revision=s.revision().to_string();match result{Ok(result)=>json!({"protocol":PROTOCOL,"request_id":id,"session":session,"revision":revision,"ok":true,"result":result}),Err(error)=>json!({"protocol":PROTOCOL,"request_id":id,"session":session,"revision":revision,"ok":false,"error":error})}
 }
 
@@ -101,7 +112,7 @@ export type Command =
  | {id:'APP-005';targets:Target[];opacity:number}
  | {id:'APP-006';targets:Target[];mode:BlendMode};
 export type Query = {kind:'geometry';composition:Id} | {kind:'summary'|'history'} | {kind:'layers'|'entities';composition:Id;offset:number;limit:number} | {kind:'inspector';composition:Id;entity:Id};
-export type Operation = {op:'hello'} | {op:'query';query:Query} | {op:'events';after:Revision} | {op:'dispatch';project:Id;expected_revision:Revision;command:Command};
+export type Operation = {op:'save';expected_revision:Revision} | {op:'hello'} | {op:'query';query:Query} | {op:'events';after:Revision} | {op:'dispatch';project:Id;expected_revision:Revision;command:Command};
 export type Request = {protocol:1;request_id:Id;session:Id|null;body:Operation};
 export type SceneRow = {id:Id;name:string;settings:Settings};
 export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera';parent:Id|null;visible:boolean;locked:boolean;solo:boolean;sibling_index:number};
@@ -111,6 +122,6 @@ export type GeometryRow = {id:Id;name:string;layer:Id;locked:boolean;width:numbe
 export type ProjectionData = {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};
-export type Result = {kind:'hello';project:Id;revision:Revision} | {kind:'projection';projection:Projection} | {kind:'outcome';outcome:Outcome} | {kind:'events';revision:Revision;events:Outcome[]} | {kind:'resync';revision:Revision};
+export type Result = {kind:'saved';revision:Revision} | {kind:'hello';project:Id;revision:Revision;persistent?:boolean} | {kind:'projection';projection:Projection} | {kind:'outcome';outcome:Outcome} | {kind:'events';revision:Revision;events:Outcome[]} | {kind:'resync';revision:Revision};
 export type Reply = {protocol:1;request_id:Id;session:Id;revision:Revision} & ({ok:true;result:Result}|{ok:false;error:{code:string;message:string}});
 "###;

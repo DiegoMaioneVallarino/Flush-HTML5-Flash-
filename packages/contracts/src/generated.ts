@@ -24,7 +24,7 @@ export type Command =
  | {id:'APP-005';targets:Target[];opacity:number}
  | {id:'APP-006';targets:Target[];mode:BlendMode};
 export type Query = {kind:'geometry';composition:Id} | {kind:'summary'|'history'} | {kind:'layers'|'entities';composition:Id;offset:number;limit:number} | {kind:'inspector';composition:Id;entity:Id};
-export type Operation = {op:'hello'} | {op:'query';query:Query} | {op:'events';after:Revision} | {op:'dispatch';project:Id;expected_revision:Revision;command:Command};
+export type Operation = {op:'save';expected_revision:Revision} | {op:'hello'} | {op:'query';query:Query} | {op:'events';after:Revision} | {op:'dispatch';project:Id;expected_revision:Revision;command:Command};
 export type Request = {protocol:1;request_id:Id;session:Id|null;body:Operation};
 export type SceneRow = {id:Id;name:string;settings:Settings};
 export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera';parent:Id|null;visible:boolean;locked:boolean;solo:boolean;sibling_index:number};
@@ -34,5 +34,5 @@ export type GeometryRow = {id:Id;name:string;layer:Id;locked:boolean;width:numbe
 export type ProjectionData = {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};
-export type Result = {kind:'hello';project:Id;revision:Revision} | {kind:'projection';projection:Projection} | {kind:'outcome';outcome:Outcome} | {kind:'events';revision:Revision;events:Outcome[]} | {kind:'resync';revision:Revision};
+export type Result = {kind:'saved';revision:Revision} | {kind:'hello';project:Id;revision:Revision;persistent?:boolean} | {kind:'projection';projection:Projection} | {kind:'outcome';outcome:Outcome} | {kind:'events';revision:Revision;events:Outcome[]} | {kind:'resync';revision:Revision};
 export type Reply = {protocol:1;request_id:Id;session:Id;revision:Revision} & ({ok:true;result:Result}|{ok:false;error:{code:string;message:string}});
