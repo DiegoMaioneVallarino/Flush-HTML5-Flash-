@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.29 — Parametric Shapes (V04)
+# Loosh Animator · v0.0.30 — Pencil & Brush (V04)
+
+### v0.0.30
+
+T10 (N): arrastrar para dibujar un path abierto con ancho, suavizado y simplificación configurables en P02. T11 (B): pincel vectorial con contorno cerrado, presión de lápiz digital cuando está disponible y ancho fijo con ratón; clic genera punto. Usa VEC-001, un gesto = una transacción, Escape cancela; schema 4 sin cambios. El modo Raster se rechaza explícitamente; contornos con giros cerrados pueden auto-intersectarse, sin unión de dabs ni perfil de presión editable. Color fijo provisional y P08 pendiente. 122 Node + 4 Python aprobadas; manejadores probados con viewport simulado, no en navegador real. Smoke nativo ampliado (etapa 08), no ejecutado; sin nuevas pruebas Rust. Ejecutar `python scripts/validate-native.py` antes de usar documentos importantes. Para probar en modo escritura: compilar host, ejecutar `npm run dev -- --engine target/debug/examples/bridge_host.exe --engine-write`, abrir `http://127.0.0.1:5173/?engine=write`. Documento maestro actualizado.
 
 ### v0.0.29
 

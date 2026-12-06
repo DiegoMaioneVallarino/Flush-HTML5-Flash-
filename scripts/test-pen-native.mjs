@@ -1,5 +1,8 @@
 // Real native E2E: creates only an isolated temp directory; never touches user files.
-import assert from 'node:assert/strict';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import {openBridge} from './bridge-process.mjs';
+import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {readFileSync} from 'node:fs';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import {openBridge} from './bridge-process.mjs';
+const ts=createRequire(import.meta.url)('../tools/typescript/typescript.cjs');const cache=new Map();
+function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file);const exports={};cache.set(file,exports);const out=ts.transpileModule(readFileSync(file,'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},reportDiagnostics:true});assert.deepEqual(out.diagnostics,[]);new Function('exports','require',out.outputText)(exports,id=>load(path.resolve(path.dirname(file),id)));return exports;}
+const pencil=load('apps/editor/src/tools/T10-pencil.ts'),brush=load('apps/editor/src/tools/T11-brush.ts');
 const exe=process.argv[2];if(!exe)throw Error('Provide bridge_host executable');
 const dir=await fs.mkdtemp(path.join(os.tmpdir(),'loosh-persist-'));const file=path.join(dir,'test.flush');let bridge,session,project,revision,seq=0;
 async function send(body){const request_id=(++seq).toString(16).padStart(32,'0');const r=await bridge.request({protocol:1,request_id,session,body});assert.equal(r.request_id,request_id);if(session)assert.equal(r.session,session);return r;}
@@ -21,4 +24,10 @@ try{await start('--new-project');const scene=(await query({kind:'summary'})).sce
  const all=await geom();assert.equal(all.rows.length,4);const ellipse=all.rows[1];assert.equal(ellipse.primitive.shape.kind,'ellipse');assert.equal(all.rows[2].topology.contours[0].closed,false);assert.equal(all.rows[3].topology.contours[0].segments.length,20);
  await dispatch({id:'VEC-017',composition:scene,entity:ellipse.id});const converted=await geom();assert.equal(converted.rows[1].primitive,null);assert.deepEqual(converted.rows[1].topology,ellipse.topology);await dispatch({id:'EDT-001'});assert.deepEqual(await geom(),all);await save();await start('--project');assert.deepEqual(await geom(),all);console.log('PASS native parametric shapes: metadata, arc, rounded star, conversion, undo and reopen');
 
+ // The actual tool builders produce the same commands sent by the viewport.
+ const samples=[{x:40,y:80,pressure:.2},{x:80,y:100,pressure:1},{x:140,y:80,pressure:.4}];
+ const pd=pencil.pencilDraft(samples,pencil.defaultPencilOptions),bd=brush.brushDraft(samples,brush.defaultBrushOptions);assert.ok(pd&&bd);
+ await dispatch(pencil.strokeCommand(scene,layer,pd));const afterPencil=await geom();assert.equal(afterPencil.rows.length,5);assert.equal(afterPencil.rows[4].topology.contours[0].closed,false);assert.equal(afterPencil.rows[4].appearance.stroke.cap,'Round');
+ await dispatch(pencil.strokeCommand(scene,layer,bd));const afterBrush=await geom();assert.equal(afterBrush.rows.length,6);assert.equal(afterBrush.rows[5].topology.contours[0].closed,true);assert.equal(afterBrush.rows[5].topology.contours[0].vertices.length,bd.anchors.length);assert.equal(afterBrush.rows[5].appearance.stroke.paint,'None');
+ await dispatch({id:'EDT-001'});assert.deepEqual(await geom(),afterPencil);await dispatch({id:'EDT-002'});assert.deepEqual(await geom(),afterBrush);await save();await start('--project');assert.deepEqual(await geom(),afterBrush);console.log('PASS native pencil and brush: generated commands, topology, undo/redo and reopen');
 }finally{bridge?.close();await fs.rm(dir,{recursive:true,force:true});}

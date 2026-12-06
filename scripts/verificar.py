@@ -64,7 +64,7 @@ def main():
   rows=csv.DictReader(f);assert {'candidate','backend','metric','status','evidence'}<=set(rows.fieldnames or [])
   for row in rows:
    if row['status']=='measured':assert row['evidence'] and row['samples'] and row['p50']
- for script in ('test-docks.mjs','test-contracts.mjs','test-lab.mjs','test-render.mjs','test-bridge.mjs','test-geometry.mjs','test-selection.mjs','test-persistence.mjs','test-transform.mjs','test-animation.mjs','test-first-animation.mjs','test-pen.mjs','test-direct-selection.mjs','test-shapes.mjs'):
+ for script in ('test-docks.mjs','test-contracts.mjs','test-lab.mjs','test-render.mjs','test-bridge.mjs','test-geometry.mjs','test-selection.mjs','test-persistence.mjs','test-transform.mjs','test-animation.mjs','test-first-animation.mjs','test-pen.mjs','test-direct-selection.mjs','test-shapes.mjs','test-freehand.mjs'):
   subprocess.run(['node','--test',f'scripts/{script}'],cwd=ROOT,check=True)
  if args.core or args.native:verify_core()
  else:print('SKIPPED: core Rust compilation; use --core.')
