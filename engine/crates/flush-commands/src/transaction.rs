@@ -17,6 +17,10 @@ pub enum Edit {
     Reparent {targets:Vec<EntityAddress>,parent:Option<EntityAddress>},
     CreateRectangle {composition:CompositionId,layer:LayerId,origin:Vec2,rectangle:Rectangle,appearance:Appearance},
     Configure { composition:CompositionId, settings:SceneSettings },
+    Rotate {targets:Vec<EntityAddress>,angle:f64,pivot:Vec2,space:Space},
+    Scale {targets:Vec<EntityAddress>,factors:Vec2,pivot:Vec2,space:Space},
+    Skew {targets:Vec<EntityAddress>,angles:Vec2,pivot:Vec2,space:Space},
+    Pivot {targets:Vec<EntityAddress>,pivot:Vec2,space:Space,preserve_appearance:bool},
     Translate { targets:Vec<EntityAddress>, delta:Vec2, space:Space },
     Fill { targets:Vec<EntityAddress>, fill:Paint },
     Stroke { targets:Vec<EntityAddress>, stroke:StrokeSpec },
@@ -24,7 +28,7 @@ pub enum Edit {
     Blending { targets:Vec<EntityAddress>, mode:BlendMode },
 }
 impl Edit {
-    pub fn id(&self)->&'static str { match self { Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::CreateRectangle{..}=>"VEC-003", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
+    pub fn id(&self)->&'static str { match self { Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::CreateRectangle{..}=>"VEC-003", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Rotate{..}=>"TRF-002",Self::Scale{..}=>"TRF-003",Self::Skew{..}=>"TRF-004",Self::Pivot{..}=>"TRF-005",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
 }
 #[derive(Debug,Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Invalidation { Composition, WorldBounds, Material, GeometryMaterial }
@@ -32,6 +36,7 @@ pub enum Invalidation { Composition, WorldBounds, Material, GeometryMaterial }
 pub struct ChangeSet { pub compositions:BTreeSet<CompositionId>,pub entities:BTreeSet<(CompositionId,EntityId)>,pub invalidations:BTreeSet<Invalidation> }
 #[derive(Debug,Clone,PartialEq)]
 pub(crate) enum Patch {
+    Transform {composition:CompositionId,entity:EntityId,before:flush_math::Transform,after:flush_math::Transform},
     Hierarchy {composition:CompositionId,entities:Vec<(EntityId,Option<Entity>,Option<Entity>)>,layers:Vec<(LayerId,Option<flush_document::Layer>,Option<flush_document::Layer>)>},
     InsertRoot {composition:CompositionId,entity:Entity,index:usize},
     Property { composition:CompositionId, entity:EntityId, key:&'static str, before:PropertyValue, after:PropertyValue, invalidation:Invalidation },
@@ -40,6 +45,7 @@ pub(crate) enum Patch {
 impl Patch {
     fn apply(&self,p:&mut Project,forward:bool)->Result<(),CommandError> {
         match self {
+            Self::Transform{composition,entity,before,after}=>p.set_transform(*composition,*entity,if forward{*after}else{*before})?,
             Self::Hierarchy{composition,entities,layers}=>{let mut snapshot=p.snapshot();let c=snapshot.compositions.get_mut(composition).ok_or(flush_document::DocumentError::MissingComposition)?;for (id,a,b) in entities{let (expected,next)=if forward{(a,b)}else{(b,a)};if c.entities.get(id)!=expected.as_ref(){return Err(CommandError::InvalidPayload)}if let Some(e)=next{c.entities.insert(*id,e.clone());}else{c.entities.remove(id);}}for (id,a,b) in layers{let (expected,next)=if forward{(a,b)}else{(b,a)};if c.layers.get(id)!=expected.as_ref(){return Err(CommandError::InvalidPayload)}if let Some(l)=next{c.layers.insert(*id,l.clone());}else{c.layers.remove(id);}}*p=Project::from_snapshot(snapshot)?;},
             Self::InsertRoot{composition,entity,index}=>if forward{p.restore_inserted_root(*composition,entity,*index)?}else{p.remove_inserted_root(*composition,entity,*index)?},
             Self::Property{composition,entity,key,before,after,..}=>p.set_property(*composition,*entity,key,if forward {after.clone()} else {before.clone()})?,
@@ -48,6 +54,7 @@ impl Patch {
         Ok(())
     }
     fn record(&self,set:&mut ChangeSet) { match self {
+        Self::Transform{composition,entity,..}=>{set.compositions.insert(*composition);set.entities.insert((*composition,*entity));set.invalidations.insert(Invalidation::WorldBounds);},
         Self::Hierarchy{composition,entities,..}=>{set.compositions.insert(*composition);for (id,_,_) in entities{set.entities.insert((*composition,*id));}set.invalidations.insert(Invalidation::Composition);set.invalidations.insert(Invalidation::WorldBounds);},
         Self::InsertRoot{composition,entity,..}=>{set.compositions.insert(*composition);set.entities.insert((*composition,entity.id));set.invalidations.insert(Invalidation::GeometryMaterial);set.invalidations.insert(Invalidation::WorldBounds);},
         Self::Property{composition,entity,invalidation,..}=>{set.compositions.insert(*composition);set.entities.insert((*composition,*entity));set.invalidations.insert(*invalidation);},
@@ -75,6 +82,7 @@ pub(crate) fn stage(project:&Project,edits:&[Edit])->Result<(Project,Vec<Patch>)
             Edit::CreateRectangle{composition,layer,origin,rectangle,appearance}=>crate::vec::create(&mut candidate,&mut patches,*composition,*layer,*origin,*rectangle,*appearance)?,
             Edit::Configure{composition,settings}=>crate::doc::configure(&mut candidate,&mut patches,*composition,*settings)?,
             Edit::Translate{targets,delta,space}=>crate::trf::translate(&mut candidate,&mut patches,targets,*delta,*space)?,
+            Edit::Rotate{..}|Edit::Scale{..}|Edit::Skew{..}|Edit::Pivot{..}=>crate::trf::transform(&mut candidate,&mut patches,edit)?,
             _=>crate::app::appearance(&mut candidate,&mut patches,edit)?,
         }
     }

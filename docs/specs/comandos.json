@@ -2397,7 +2397,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.21",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust affine operation with reversible transform patch; scene-space gesture via wire; no instance paths; pivot UI single rectangle; native acceptance pending."
+      }
     },
     {
       "id": "TRF-003",
@@ -2473,7 +2478,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.21",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust affine operation with reversible transform patch; scene-space gesture via wire; no instance paths; pivot UI single rectangle; native acceptance pending."
+      }
     },
     {
       "id": "TRF-004",
@@ -2549,7 +2559,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.21",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust affine operation with reversible transform patch; scene-space gesture via wire; no instance paths; pivot UI single rectangle; native acceptance pending."
+      }
     },
     {
       "id": "TRF-005",
@@ -2624,7 +2639,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.21",
+        "status": "code-pending-native-test",
+        "scope": "Typed Rust affine operation with reversible transform patch; scene-space gesture via wire; no instance paths; pivot UI single rectangle; native acceptance pending."
+      }
     },
     {
       "id": "TRF-006",

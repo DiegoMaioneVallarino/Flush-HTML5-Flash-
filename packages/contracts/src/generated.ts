@@ -21,6 +21,10 @@ export type Command =
  | {id:'DOC-008';composition:Id;width:number;height:number;fps_n:string;fps_d:string;frames:string}
  | {id:'DOC-009'|'EDT-001'|'EDT-002'}
  | {id:'EDT-010';entry_id:Revision}
+ | {id:'TRF-002';targets:Target[];angle:number;pivot:Vec2;space:'scene'|'parent'|'local'}
+ | {id:'TRF-003';targets:Target[];factors:Vec2;pivot:Vec2;space:'scene'|'parent'|'local'}
+ | {id:'TRF-004';targets:Target[];angles:Vec2;pivot:Vec2;space:'scene'|'parent'|'local'}
+ | {id:'TRF-005';targets:Target[];pivot:Vec2;space:'scene'|'local';preserveAppearance:boolean}
  | {id:'TRF-001';targets:Target[];delta:Vec2;space:'scene'|'parent'|'local'}
  | {id:'APP-001';targets:Target[];fill:Paint}
  | {id:'APP-002';targets:Target[];stroke:Stroke}
@@ -33,7 +37,7 @@ export type SceneRow = {id:Id;name:string;settings:Settings};
 export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera';parent:Id|null;visible:boolean;locked:boolean;solo:boolean;sibling_index:number};
 export type EntityRow = {id:Id;name:string;kind:'Object'|'Group';layer:Id;parent:Id|null;visible:boolean;locked:boolean;sibling_index:number};
 export type HistoryRow = {id:Revision;label:string;commands:string[];patch_count:number};
-export type GeometryRow = {id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
+export type GeometryRow = {id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
 export type ProjectionData = {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};

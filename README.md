@@ -1,10 +1,14 @@
-# Loosh Animator · v0.0.20 — Nested Editing (V02 parcial)
+# Loosh Animator · v0.0.21 — Transformation Engine (V02 parcial)
 
 **Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra y modo optativo de lienzo Rust de prueba con T14, T01, selección, movimiento y undo/redo; nuevo núcleo pendiente de validación nativa. A01 permanece abierto.
 
 - `npm run dev`: interfaz sin instalación npm.
 - `python scripts/verificar.py --core`: regresiones Node y compilación directa del núcleo Rust (incluidos comandos), sin dependencias externas.
 - `python scripts/verificar.py --native`: también Cargo, JSON y comparación PNG Rust; requiere dependencias.
+
+### v0.0.21
+
+TRF-002 a TRF-005: rotar, escalar, sesgar y cambiar pivote mediante parches completos de Transform, con matrices de escena/padre/local, preservación de pivote y rechazo de singularidad/bloqueo. T03–T07: manipuladores de escena para rectángulos seleccionados, preview SVG, Shift uniforme/15°, Escape cancela. Seleccionar con V, después elegir la herramienta correspondiente; T07 solo una hoja. P02 avanzado, alineación real y snapping de objetos pendientes. 82/82 Node, cuatro nuevas pruebas Rust escritas y smoke ampliado, sin ejecución nativa. Recompilar host antes de usar modo escritura. No cambia layout ni dependencias.
 
 ### v0.0.20
 

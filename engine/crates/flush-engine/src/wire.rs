@@ -30,6 +30,10 @@ enum WireCommand {
     #[serde(rename="EDT-001")] Undo,
     #[serde(rename="EDT-002")] Redo,
     #[serde(rename="EDT-010")] Navigate{entry_id:String},
+    #[serde(rename="TRF-002")] Rotate{targets:Vec<Target>,angle:f64,pivot:Vec2,space:WireSpace},
+    #[serde(rename="TRF-003")] Scale{targets:Vec<Target>,factors:Vec2,pivot:Vec2,space:WireSpace},
+    #[serde(rename="TRF-004")] Skew{targets:Vec<Target>,angles:Vec2,pivot:Vec2,space:WireSpace},
+    #[serde(rename="TRF-005")] Pivot{targets:Vec<Target>,pivot:Vec2,space:WireSpace,#[serde(rename="preserveAppearance")] preserve_appearance:bool},
     #[serde(rename="TRF-001")] Translate{targets:Vec<Target>,delta:Vec2,space:WireSpace},
     #[serde(rename="APP-001")] Fill{targets:Vec<Target>,fill:Paint},
     #[serde(rename="APP-002")] Stroke{targets:Vec<Target>,stroke:StrokeSpec},
@@ -38,6 +42,7 @@ enum WireCommand {
 }
 fn decimal(s:&str)->Result<u64,SessionError>{if s.is_empty()||s.len()>20||!s.bytes().all(|c|c.is_ascii_digit()){return Err(SessionError::InvalidQuery);}s.parse().map_err(|_|SessionError::InvalidQuery)}
 fn hex(s:&str)->Option<u128>{if s.len()!=32||!s.bytes().all(|c|c.is_ascii_hexdigit()){return None;}u128::from_str_radix(s,16).ok().filter(|x|*x!=0)}
+fn space_value(s:WireSpace)->Space{match s{WireSpace::Scene=>Space::Scene,WireSpace::Parent=>Space::Parent,WireSpace::Local=>Space::Local}}
 impl WireCommand {
     fn convert(self,project:ProjectId)->Result<Command,SessionError>{Ok(match self{
         Self::Group{targets:t,name}=>Command::Edit(Edit::Group{targets:targets(t),name}),
@@ -46,6 +51,10 @@ impl WireCommand {
         Self::Rectangle{composition,layer,origin,width,height,radii,appearance}=>Command::Edit(Edit::CreateRectangle{composition,layer,origin,rectangle:flush_geometry::Rectangle{width,height,radii},appearance}),
         Self::Configure{composition,width,height,fps_n,fps_d,frames}=>{let fps=PositiveRational::new(decimal(&fps_n)?,decimal(&fps_d)?).map_err(CommandError::Document)?;let settings=SceneSettings::from_frames(width,height,fps,decimal(&frames)?).map_err(CommandError::Document)?;Command::Edit(Edit::Configure{composition,settings})},
         Self::Validate=>Command::Validate{project_id:project},Self::Undo=>Command::Undo,Self::Redo=>Command::Redo,Self::Navigate{entry_id}=>Command::NavigateHistory{entry_id:decimal(&entry_id)?},
+        Self::Rotate{targets:t,angle,pivot,space}=>Command::Edit(Edit::Rotate{targets:targets(t),angle,pivot,space:space_value(space)}),
+        Self::Scale{targets:t,factors,pivot,space}=>Command::Edit(Edit::Scale{targets:targets(t),factors,pivot,space:space_value(space)}),
+        Self::Skew{targets:t,angles,pivot,space}=>Command::Edit(Edit::Skew{targets:targets(t),angles,pivot,space:space_value(space)}),
+        Self::Pivot{targets:t,pivot,space,preserve_appearance}=>Command::Edit(Edit::Pivot{targets:targets(t),pivot,space:space_value(space),preserve_appearance}),
         Self::Translate{targets:t,delta,space}=>Command::Edit(Edit::Translate{targets:targets(t),delta,space:match space{WireSpace::Scene=>Space::Scene,WireSpace::Parent=>Space::Parent,WireSpace::Local=>Space::Local}}),
         Self::Fill{targets:t,fill}=>Command::Edit(Edit::Fill{targets:targets(t),fill}),Self::Stroke{targets:t,stroke}=>Command::Edit(Edit::Stroke{targets:targets(t),stroke}),Self::Opacity{targets:t,opacity}=>Command::Edit(Edit::Opacity{targets:targets(t),opacity}),Self::Blending{targets:t,mode}=>Command::Edit(Edit::Blending{targets:targets(t),mode}),
     })}
@@ -53,7 +62,7 @@ impl WireCommand {
 fn outcome(o:&Outcome)->Value{json!({"command_id":o.command_id,"revision":o.revision.to_string(),"kind":format!("{:?}",o.kind),"history_cursor":o.history_cursor,"changes":{"compositions":o.changes.compositions,"entities":o.changes.entities,"invalidations":o.changes.invalidations.iter().map(|i|format!("{i:?}")).collect::<Vec<_>>()}})}
 fn row(e:&EntityRow)->Value{json!({"id":e.id,"name":e.name,"kind":e.kind,"layer":e.layer,"parent":e.parent,"locked":e.locked,"visible":e.visible,"sibling_index":e.sibling_index})}
 fn projection(p:Projection)->Value{let data=match p.data{
-    Data::Geometry{rows}=>json!({"kind":"geometry","rows":rows.iter().map(|r|json!({"id":r.id,"name":r.name,"layer":r.layer,"locked":r.locked,"width":r.width,"height":r.height,"radii":r.radii,"position":r.position,"path":r.path,"matrix":r.matrix,"appearance":r.appearance})).collect::<Vec<_>>()}),
+    Data::Geometry{rows}=>json!({"kind":"geometry","rows":rows.iter().map(|r|json!({"id":r.id,"name":r.name,"layer":r.layer,"locked":r.locked,"width":r.width,"height":r.height,"radii":r.radii,"position":r.position,"pivot":r.pivot,"path":r.path,"matrix":r.matrix,"appearance":r.appearance})).collect::<Vec<_>>()}),
     Data::Summary{name,scenes}=>json!({"kind":"summary","name":name,"scenes":scenes.iter().map(|s|json!({"id":s.id,"name":s.name,"settings":s.settings})).collect::<Vec<_>>()}),
     Data::Layers{total,rows}=>json!({"kind":"layers","total":total,"rows":rows.iter().map(|l|json!({"id":l.id,"name":l.name,"kind":l.kind,"parent":l.parent,"visible":l.visible,"locked":l.locked,"solo":l.solo,"sibling_index":l.sibling_index})).collect::<Vec<_>>()}),
     Data::Entities{total,rows}=>json!({"kind":"entities","total":total,"rows":rows.iter().map(row).collect::<Vec<_>>()}),
@@ -115,6 +124,10 @@ export type Command =
  | {id:'DOC-008';composition:Id;width:number;height:number;fps_n:string;fps_d:string;frames:string}
  | {id:'DOC-009'|'EDT-001'|'EDT-002'}
  | {id:'EDT-010';entry_id:Revision}
+ | {id:'TRF-002';targets:Target[];angle:number;pivot:Vec2;space:'scene'|'parent'|'local'}
+ | {id:'TRF-003';targets:Target[];factors:Vec2;pivot:Vec2;space:'scene'|'parent'|'local'}
+ | {id:'TRF-004';targets:Target[];angles:Vec2;pivot:Vec2;space:'scene'|'parent'|'local'}
+ | {id:'TRF-005';targets:Target[];pivot:Vec2;space:'scene'|'local';preserveAppearance:boolean}
  | {id:'TRF-001';targets:Target[];delta:Vec2;space:'scene'|'parent'|'local'}
  | {id:'APP-001';targets:Target[];fill:Paint}
  | {id:'APP-002';targets:Target[];stroke:Stroke}
@@ -127,7 +140,7 @@ export type SceneRow = {id:Id;name:string;settings:Settings};
 export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera';parent:Id|null;visible:boolean;locked:boolean;solo:boolean;sibling_index:number};
 export type EntityRow = {id:Id;name:string;kind:'Object'|'Group';layer:Id;parent:Id|null;visible:boolean;locked:boolean;sibling_index:number};
 export type HistoryRow = {id:Revision;label:string;commands:string[];patch_count:number};
-export type GeometryRow = {id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
+export type GeometryRow = {id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
 export type ProjectionData = {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};

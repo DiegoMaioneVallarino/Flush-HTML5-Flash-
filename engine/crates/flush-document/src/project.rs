@@ -125,6 +125,12 @@ impl Project {
         let l=c.layers.get_mut(&entity.layer_id).ok_or(DocumentError::MissingLayer)?;
         if index>l.ordered_root_entities.len(){return Err(DocumentError::InvalidHierarchy);}l.ordered_root_entities.insert(index,entity.id);c.entities.insert(entity.id,entity.clone());next.validate()?;*self=next;Ok(())
     }
+    /// Atomically replace the authored transform; never expose a partially changed pivot or skew.
+    pub fn set_transform(&mut self,composition:CompositionId,id:EntityId,transform:flush_math::Transform)->Result<(),DocumentError>{
+        let c=self.composition(composition)?;crate::hierarchy::editable(c,id)?;
+        let mut next=self.entity(composition,id)?.components.clone();next.transform=transform;next.validate()?;
+        self.data.compositions.get_mut(&composition).unwrap().entities.get_mut(&id).unwrap().components=next;Ok(())
+    }
     pub fn set_property(&mut self,composition:CompositionId,id:EntityId,property:&str,value:PropertyValue)->Result<(),DocumentError> {
         let c=self.composition(composition)?;let e=c.entities.get(&id).ok_or(DocumentError::MissingEntity)?;
         if layer_locked(c,e.layer_id)?||entity_locked(c,id)?{return Err(DocumentError::Locked);}

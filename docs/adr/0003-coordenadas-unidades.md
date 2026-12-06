@@ -27,3 +27,6 @@ Pendiente de responsable y revisión; no hay firmas registradas.
 
 ## Avance v0.0.13
 Implementación parcial v0.0.13: `flush-math` utiliza [a,b,c,d,tx,ty], K=Ky·Kx, inversión con determinante normalizado <=1e-12 rechazado, bounds f64, vista y DPR. Pruebas de pivote, 10 grupos y reparent escritas pero no ejecutadas. La tolerancia es una propuesta revisable. No equivale a cierre V01/V02.
+
+## Avance v0.0.21
+TRF-002/003/004 comparten composición alrededor de un punto, en escena/padre/local; usan descomposición canónica QR con reflexión y reconstrucción verificada (tolerancia relativa 1e-9). TRF-005 preserva apariencia con compensación de posición; se almacena el Transform completo en un parche reversible. En UI se usa espacio de escena, cajas AABB y pivote persistente individual; escala con signo limitada provisionalmente a magnitud [0.01,100] en el gesto, Shift uniforme o rotación por pasos de 15°. Pendientes snapping geométrico, opciones avanzadas, manipuladores de grupos, pruebas nativas y aprobación de ADR.
