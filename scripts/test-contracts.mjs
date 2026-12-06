@@ -65,3 +65,15 @@ test('V04: region acceptance cases are wired into existing geometry integration 
  const source=read('engine/crates/flush-geometry/tests/regions.rs');for(const n of ['region_from_four_open_paths','region_open_gap_no_face','region_crossing_dividers','region_even_odd_hole','region_nonzero_orientation','region_bow_tie','region_overlap_refused','region_curved_lens_provenance'])assert.ok(source.includes('fn '+n),n);
  assert.match(read('scripts/verificar.py'),/regions_test.*--test.*flush-geometry\/tests\/regions\.rs/);
 });
+
+test('V04: polygon boolean APIs remain derived and require explicit conversion (static check)',()=>{
+ const source=read('engine/crates/flush-geometry/src/regions.rs');
+ for(const name of ['BooleanOp','BooleanResult','BooleanEdge','boolean_paths','to_polygon_path','OpenOperand','required_ids'])assert.ok(source.includes(name),name);
+ assert.match(source,/pub fn boolean_paths\(a: &VectorPath, b: &VectorPath/);
+ assert.match(source,/selected\[2\*i\]=false; selected\[2\*i\+1\]=false/);
+ assert.equal(byId.get('VEC-012').runtime,undefined);
+});
+test('V04: boolean geometry tests cover operations, holes, provenance and explicit rejection (static check)',()=>{
+ const source=read('engine/crates/flush-geometry/tests/regions.rs');
+ for(const name of ['boolean_union_cancels_internal_edges','boolean_intersection','boolean_difference_is_ordered','boolean_xor_two_lobes','boolean_nested_buckle','boolean_disconnected_and_empty','boolean_winding_operand_hole','boolean_provenance_and_chain','boolean_conversion_ids_and_immutability','boolean_refuses_unsupported_and_budget'])assert.ok(source.includes('fn '+name),name);
+});

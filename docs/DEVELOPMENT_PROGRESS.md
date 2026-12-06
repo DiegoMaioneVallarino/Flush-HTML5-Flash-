@@ -1,8 +1,8 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 19
+DOCUMENTO MAESTRO  /  REVISIÓN 20
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.32
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.33
 
 Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
@@ -31,6 +31,7 @@ Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Pruebas de entrega v0.0.30 | 122/122 Node + 4/4 Python | Nueve nuevas pruebas, dos de manejadores con viewport simulado; smoke nativo ampliado no ejecutado. |
 | Pruebas de entrega v0.0.31 | 124/124 Node + 4/4 Python | Dos comprobaciones estructurales nuevas; 14 pruebas Rust de contactos escritas, no ejecutadas. |
 | Pruebas de entrega v0.0.32 | 126/126 Node + 4/4 Python | Dos comprobaciones estructurales nuevas; 13 pruebas Rust de regiones escritas, no ejecutadas. |
+| Pruebas de entrega v0.0.33 | 128/128 Node + 4/4 Python | Dos comprobaciones estructurales nuevas; 12 pruebas Rust de booleanas escritas, no ejecutadas. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -261,7 +262,7 @@ Evidencia: `python scripts/verificar.py` sin flags: 87/87 Node (82 regresiones y
 
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.33 amplía las mismas rutas de regiones sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
@@ -361,6 +362,14 @@ El mapa planar experimental usa dos semiaristas por arista, orden angular y reco
 
 Evidencia: `python scripts/verificar.py` sin flags: 126/126 Node, dos nuevas comprobaciones estructurales; `python scripts/test-validation.py`: 4/4 Python. Trece pruebas Rust nuevas escritas en el suite existente (cuadrado, líneas abiertas, brecha, divisores, huecos, orientación, componentes, arista colgante, lazo autointersectado poligonal, solape rechazado, presupuestos/identidad, lente curva y cobertura de dos formas solapadas); no ejecutadas por ausencia de Rust. No hay nueva prueba visual ni typecheck integral. A01–V04 abiertos. Cobertura 162/337 (48.1 %), V04 8/27 (29.6 %). Siguiente: v0.0.33 Boolean Operations, sobre la representación derivada y sujeto a robustez/validación.
 
+### v0.0.33 · Boolean Operations (V04)
+
+Extiende `engine/crates/flush-geometry/src/regions.rs` y `engine/crates/flush-geometry/tests/regions.rs`. `boolean_paths(a,b,op,options)` recibe dos paths cerrados inmutables, en coordenadas comunes, y construye un mapa planar derivado con los límites previos (1024 cuerdas, 4096 aristas, tolerancias por defecto 0.05 y 1e-7 unidades locales). Selecciona caras según cobertura EvenOdd/NonZero y tabla lógica de Union, Intersection, Difference (A−B) o Xor. Cancela pares de semiaristas en fronteras internas, recorre anillos restantes y exige cadenas cerradas simples, consumo total y consistencia de áreas orientadas. `BooleanResult` devuelve anillos con área firmada, área total, estado vacío y procedencia de cada arista (GeometryId, SegmentId, intervalo t aproximado, decreciente para recorrido inverso). Los originales se conservan. La salida vacía no es error.
+
+La conversión opcional `to_polygon_path(first_id)` genera un path independiente con winding NonZero y líneas elevadas a cúbicas, no curvas recuperadas. El llamador reserva un bloque global fresco de `required_ids()` IDs, incluyendo geometría y dos IDs por arista. Rechaza overflow, bloque cero y colisión con IDs de geometrías de entrada; no puede comprobar otros IDs del documento fuera de su alcance. No hay integración documental, persistencia de procedencia, VEC-012, undo/redo de booleanas ni estilo resultante. No se añade dependencia, ruta inventariada ni se modifica distribución UI/schema 4. No resuelve solapes colineales, operandos idénticos, tangencias degeneradas ni topología cúbica certificada. ADR-0010 sigue propuesta. V04 no aceptado.
+
+Evidencia: `python scripts/verificar.py` sin flags: 128/128 Node, dos nuevas pruebas estáticas; `python scripts/test-validation.py`: 4/4 Python. Doce pruebas Rust escritas (tabla lógica, cuatro operaciones, hueco de hebilla, componentes separados, vacío, contención, winding, procedencia, conversión/identidad y errores) en el suite existente, no ejecutadas por ausencia de rustc. Sin prueba visual ni typecheck nuevos. Cobertura 162/337 (48.1 %), V04 8/27 (29.6 %). 29 handlers iniciales, VEC-012 sigue planificado. Siguiente propuesta: T19 Fill Tool, sujeto a consolidación y robustez nativa.
+
 ---
 
 ## 06  /  Roadmap y puertas de aceptación
@@ -378,7 +387,8 @@ Plan de 20 entregas acordado desde v0.0.4: 20 entregadas; aceptación nativa pen
 | v0.0.30 | Pencil & Brush (entregado; smoke Rust y gestos reales pendientes). | V04 |
 | v0.0.31 | Curve Intersections: candidatos y división de pares (entregado; Rust pendiente). | V04 |
 | v0.0.32 | Region Engine: mapa planar poligonal experimental y clasificación de caras (entregado; Rust pendiente). | V04 |
-| v0.0.33 (propuesta) | Boolean Operations: unión, diferencia, intersección y XOR. | V04 |
+| v0.0.33 | Boolean Operations: resultados derivados y conversión poligonal (entregado; Rust pendiente). | V04 |
+| v0.0.34 (propuesta) | Fill Tool T19: consulta y aplicación de relleno en una región; sujeto a validación. | V04 |
 
 ### Puertas que todavía no están cerradas
 
@@ -401,7 +411,7 @@ Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha ca
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
 ```
 
-Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.32; aún no hay resultados del núcleo de v0.0.15–v0.0.32. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.33; aún no hay resultados del núcleo de v0.0.15–v0.0.33. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
 
 ```cmd
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
@@ -484,3 +494,5 @@ El smoke crea un documento temporal independiente, verifica claves y proyección
 21. ZIP Loosh_Animator_0.0.30_Pencil_Brush.zip, código v0.0.31, inventario cotejado (162/337), verificador Node (124 aprobadas) y Python (4 aprobadas). Rust no disponible; nuevas pruebas de intersecciones pendientes.
 
 22. ZIP Loosh_Animator_0.0.31_Curve_Intersections.zip, fuentes v0.0.32, inventario cotejado (162/337), 126 Node y 4 Python aprobadas. Rust ausente; 13 pruebas nuevas de regiones no ejecutadas.
+
+23. ZIP Loosh_Animator_0.0.32_Region_Engine.zip, fuentes v0.0.33, inventario cotejado (162/337), 128 Node y 4 Python aprobadas. Rust ausente; 12 pruebas nuevas de booleanas no ejecutadas.

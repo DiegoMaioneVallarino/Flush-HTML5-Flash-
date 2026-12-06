@@ -467,3 +467,142 @@ pub fn build_regions(paths:&[&VectorPath],o:RegionOptions)->Result<RegionArrange
     if faces.iter().any(|f|f.area<=0.0 || f.holes.iter().any(|h|ring_winding(h,&vertices,f.sample)!=0)) {return Err(RegionError::AmbiguousTopology);}
     Ok(RegionArrangement{vertices,edges,faces,weld:eps})
 }
+
+// v0.0.33: boolean operations on the derived, polygonal arrangement.
+use std::collections::BTreeMap;
+use crate::{Contour, CubicSegment, Vertex};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BooleanOp { Union, Intersection, Difference, Xor }
+impl BooleanOp {
+    /// Difference is ordered: A minus B.
+    pub fn includes(self, a: bool, b: bool) -> bool {
+        match self { Self::Union => a || b, Self::Intersection => a && b,
+            Self::Difference => a && !b, Self::Xor => a != b }
+    }
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BooleanError { Region(RegionError), OpenOperand, InvalidIdentity, Topology, Path(PathError) }
+impl From<RegionError> for BooleanError { fn from(e: RegionError) -> Self { Self::Region(e) } }
+impl From<PathError> for BooleanError { fn from(e: PathError) -> Self { Self::Path(e) } }
+impl std::fmt::Display for BooleanError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f,"polygon boolean: {self:?}") }
+}
+impl std::error::Error for BooleanError {}
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BooleanEdge {
+    pub from: Vec2, pub to: Vec2,
+    pub geometry: GeometryId, pub segment: SegmentId,
+    /// Approximate source parameters; decreasing when the edge is reversed.
+    pub t0: f64, pub t1: f64,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct BooleanRing {
+    /// Oriented with selected fill on the left, closed without a duplicate end.
+    pub edges: Vec<BooleanEdge>,
+    pub signed_area: f64,
+}
+impl BooleanRing { pub fn is_hole(&self) -> bool { self.signed_area < 0.0 } }
+#[derive(Debug, Clone, PartialEq)]
+pub struct BooleanResult {
+    sources: [GeometryId; 2], rings: Vec<BooleanRing>, area: f64,
+}
+impl BooleanResult {
+    pub fn rings(&self) -> &[BooleanRing] { &self.rings }
+    pub fn area(&self) -> f64 { self.area }
+    pub fn is_empty(&self) -> bool { self.rings.is_empty() }
+    /// Number of fresh IDs for a detached path (one geometry, plus vertex and
+    /// segment per boundary edge). Empty results need no IDs.
+    pub fn required_ids(&self) -> usize {
+        if self.is_empty() { 0 } else { 1 + 2*self.rings.iter().map(|r|r.edges.len()).sum::<usize>() }
+    }
+    /// Explicit, lossy polygon-to-path conversion. Caller reserves a fresh
+    /// contiguous global ID block; the result never modifies source paths.
+    /// Straight segments are degree-elevated to cubics, not recovered curves.
+    pub fn to_polygon_path(&self, first_id: u128) -> Result<Option<VectorPath>, BooleanError> {
+        if self.is_empty() { return Ok(None); }
+        let last = first_id.checked_add((self.required_ids()-1) as u128).ok_or(BooleanError::InvalidIdentity)?;
+        if first_id == 0 || self.sources.iter().any(|id| (first_id..=last).contains(&id.as_u128())) {
+            return Err(BooleanError::InvalidIdentity);
+        }
+        let id = GeometryId::from_u128(first_id).map_err(|_|BooleanError::InvalidIdentity)?;
+        let mut next = first_id;
+        let mut cs = Vec::new();
+        for r in &self.rings {
+            let mut vertices = Vec::new();
+            for e in &r.edges {
+                next += 1;
+                vertices.push(Vertex { id: VertexId::from_u128(next).map_err(|_|BooleanError::InvalidIdentity)?, position:e.from });
+            }
+            let mut segments = Vec::new();
+            for i in 0..vertices.len() {
+                next += 1;
+                segments.push(CubicSegment::line(SegmentId::from_u128(next).map_err(|_|BooleanError::InvalidIdentity)?,vertices[i],vertices[(i+1)%vertices.len()]));
+            }
+            cs.push(Contour { closed:true, vertices, segments });
+        }
+        Ok(Some(VectorPath::new(id,WindingRule::NonZero,cs)?))
+    }
+}
+
+/// Derive the filled boundary of two closed operands in a common coordinate
+/// system. Inherits all arrangement tolerances, budgets and overlap refusal.
+/// No style, transform, document identity, or persistent data is changed.
+/// Empty results are successful; open operands are explicitly rejected.
+pub fn boolean_paths(a: &VectorPath, b: &VectorPath, op: BooleanOp, options: RegionOptions) -> Result<BooleanResult, BooleanError> {
+    if a.contours().iter().chain(b.contours()).any(|c|!c.closed) { return Err(BooleanError::OpenOperand); }
+    let map = build_regions(&[a,b], options)?;
+    let mut index = BTreeMap::new();
+    for (i,e) in map.edges.iter().enumerate() {
+        index.insert((e.from,e.to),2*i); index.insert((e.to,e.from),2*i+1);
+    }
+    let mut selected = vec![false;2*map.edges.len()];
+    let mut area = 0.0;
+    for f in &map.faces {
+        if !op.includes(f.coverage[0].filled,f.coverage[1].filled) { continue; }
+        area += f.area;
+        for ring in std::iter::once(&f.outer).chain(f.holes.iter()) {
+            for i in 0..ring.len() {
+                let h = *index.get(&(ring[i],ring[(i+1)%ring.len()])).ok_or(BooleanError::Topology)?;
+                if selected[h] { return Err(BooleanError::Topology); }
+                selected[h] = true;
+            }
+        }
+    }
+    // Shared edges between two selected faces cancel. Retain exactly the
+    // orientation having selected fill on its left.
+    let mut active = vec![false;map.edges.len()];
+    for i in 0..active.len() {
+        if selected[2*i] && selected[2*i+1] { selected[2*i]=false; selected[2*i+1]=false; }
+        active[i]=selected[2*i] || selected[2*i+1];
+    }
+    let (cycles,_) = walks(&map.vertices,&map.edges,&active)?;
+    let mut rings = Vec::new();
+    let mut consumed = 0usize;
+    let mut perimeter = 0.0;
+    for cycle in cycles {
+        if !cycle.iter().any(|h|selected[*h]) { continue; }
+        if !cycle.iter().all(|h|selected[*h]) { return Err(BooleanError::Topology); }
+        let vertices:Vec<_> = cycle.iter().map(|h|endpoints(&map.edges,*h).0).collect();
+        if vertices.len()<3 || !simple(&vertices) { return Err(BooleanError::Topology); }
+        let signed_area = ring_area(&vertices,&map.vertices);
+        let mut edges = Vec::new();
+        let mut length = 0.0;
+        for h in cycle {
+            let e=map.edges[h/2]; let (from,to)=endpoints(&map.edges,h);
+            let (t0,t1)=if h%2==0 {(e.t0,e.t1)} else {(e.t1,e.t0)};
+            let (from,to)=(map.vertices[from],map.vertices[to]);
+            length += norm(diff(to,from));
+            edges.push(BooleanEdge{from,to,geometry:e.geometry,segment:e.segment,t0,t1});
+        }
+        if signed_area.abs()<=map.weld*length { return Err(BooleanError::Topology); }
+        perimeter+=length; consumed+=edges.len();
+        rings.push(BooleanRing{edges,signed_area});
+    }
+    let signed_sum=rings.iter().map(|r|r.signed_area).sum::<f64>();
+    // Numerical consistency check, not a certified topology proof.
+    let tolerance=8.0*map.weld*perimeter + 1e-10*area.abs();
+    if consumed!=selected.iter().filter(|x|**x).count() || (signed_sum-area).abs()>tolerance
+        || (rings.is_empty() != (area==0.0)) { return Err(BooleanError::Topology); }
+    Ok(BooleanResult{sources:[a.id(),b.id()],rings,area})
+}

@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.32 — Region Engine (V04)
+# Loosh Animator · v0.0.33 — Boolean Operations (V04)
+
+### v0.0.33
+
+`flush-geometry/src/regions.rs`: booleanas experimentales sobre arreglo poligonal derivado. `boolean_paths(a,b,op,options)` exige dos paths cerrados en coordenadas comunes; respeta winding por operando, cancela fronteras interiores, recorre anillos orientados y conserva procedencia por arista. Unión, intersección, diferencia ordenada A−B y XOR. `BooleanResult` devuelve área, anillos y resultado vacío válido; `to_polygon_path(first_id)` es conversión explícita a líneas elevadas a cúbicas, no recuperación de curvas originales. El llamador debe reservar `required_ids()` IDs globales frescos; no se mutan los operandos. Sin integración VEC-012, UI, historial, estilos, transformaciones o guardado. Rechaza solapamientos colineales y casos ambiguos detectados; hereda tolerancias y presupuestos de v0.0.32. 128 Node (dos nuevas comprobaciones estáticas) y 4 Python aprobadas; 12 pruebas Rust nuevas escritas, no ejecutadas. Validar `python scripts/verificar.py --core` antes de extender el motor. V04 sigue abierto; propuesta siguiente: T19 Fill Tool.
 
 ### v0.0.32
 
