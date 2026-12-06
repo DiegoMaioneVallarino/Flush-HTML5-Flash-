@@ -1,4 +1,9 @@
-# Loosh Animator · v0.0.22 — Timeline Engine (V03 parcial)
+# Loosh Animator · v0.0.23 — First Animation (V03 parcial)
+
+### v0.0.23
+
+P10/P12 conectados a tracks confirmados en modo Rust; edición numérica de claves, curvas lineal/step, seek y reproducción consultiva con salto de frames si el host tarda. Volver a editar sale de la vista temporal. `flush-export` genera PNG RGBA8 desde la primera composición de un archivo guardado, con límites y carpeta nueva. Ver `tests/aceptacion/v03-dos-claves.md`. No es el backend GPU definitivo; compilación Rust y pruebas de UI nativa pendientes. El fixture se genera después de validar el smoke, no se distribuye un binario no comprobado.
+
 
 **Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra y modo optativo de lienzo Rust de prueba con T14, T01, selección, movimiento y undo/redo; nuevo núcleo pendiente de validación nativa. A01 permanece abierto.
 

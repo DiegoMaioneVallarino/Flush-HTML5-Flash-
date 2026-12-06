@@ -64,3 +64,7 @@ TIM-013: `action` create con entity/channel o remove con track. ANI-001: composi
 Time: `{numerator:number,denominator:number}` reducido, no negativo, ambos <= 10^12. Los IDs permanecen hex de 128 bits. El intervalo de escena es [0,duración). `tracks` consulta por composición con offset/limit (1–2 tracks por página); `geometry_at` requiere composition/time y devuelve `kind:geometry` con la revisión sin modificar. `geometry` sigue proyectando constantes de edición; no sustituir la proyección de edición por la evaluada hasta diseñar auto-key y playback. Antes y después de claves se conserva el valor extremo; un track vacío usa la constante.
 
 Validación nativa: `node scripts/test-animation-native.mjs target/debug/examples/bridge_host.exe` tras compilar el host. P10/P12 no conectados aún.
+
+## v0.0.23 — EXP-002 (trabajo externo, experimental)
+
+La UI usa `tracks` y `geometry_at` para seek/play y los comandos TIM/ANI previos para editar claves. La vista temporal es de solo lectura geométrica y no altera la revisión. Exportación local, no admitida por HTTP: `cargo run -p flush-engine --features wire --example export_png -- prueba.flush salida_png 0 24`. Se toma la primera composición guardada, no el estado sin guardar de la interfaz; la carpeta debe no existir. Admisión de rango en `flush-commands/src/exp.rs`, renderer de secuencia en `flush-export`. No añade historial. Ver aceptación V03 y límites de README. Compilación nativa pendiente.

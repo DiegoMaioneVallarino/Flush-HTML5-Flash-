@@ -25,12 +25,18 @@ pub fn render_rgba(plan:&RenderPlan)->Result<Vec<u8>,RenderError> {
 /// Encode an independent PNG, not a screenshot of the GUI.
 pub fn write_png<W:Write>(plan:&RenderPlan,out:W)->Result<(),RenderError> {
     let pixels=render_rgba(plan)?;
-    let mut encoder=png::Encoder::new(out,plan.width,plan.height);
+    write_rgba_png(plan.width,plan.height,&pixels,out)
+}
+
+/// Encode a checked RGBA8 buffer, including transparent pixels.
+pub fn write_rgba_png<W:Write>(width:u32,height:u32,pixels:&[u8],out:W)->Result<(),RenderError>{
+    let count=u64::from(width)*u64::from(height);if count==0||count>crate::MAX_PIXELS||pixels.len() as u64!=count*4{return Err(RenderError::Invalid("RGBA dimensions"));}
+    let mut encoder=png::Encoder::new(out,width,height);
     encoder.set_color(png::ColorType::Rgba);
     encoder.set_depth(png::BitDepth::Eight);
     encoder.set_source_srgb(png::SrgbRenderingIntent::Perceptual);
     let mut writer=encoder.write_header().map_err(|e|RenderError::Png(e.to_string()))?;
-    writer.write_image_data(&pixels).map_err(|e|RenderError::Png(e.to_string()))?;
+    writer.write_image_data(pixels).map_err(|e|RenderError::Png(e.to_string()))?;
     writer.finish().map_err(|e|RenderError::Png(e.to_string()))
 }
 

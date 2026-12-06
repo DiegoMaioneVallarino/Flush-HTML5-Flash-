@@ -1,6 +1,7 @@
 //! Synchronous document command kernel. The future engine session owns this dispatcher.
 #![forbid(unsafe_code)]
 mod app;
+pub mod exp;
 mod tim;
 mod ani;
 mod vec;

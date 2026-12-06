@@ -4,5 +4,7 @@ pub mod session;
 pub mod query;
 #[cfg(feature="wire")]
 pub mod wire;
+#[cfg(feature="wire")]
+pub mod export;
 pub use session::*;
 pub use query::*;
