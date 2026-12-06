@@ -1,12 +1,16 @@
-# Loosh Animator · v0.0.17 — First Geometry (V01 parcial)
+# Loosh Animator · v0.0.18 — Selection & Movement (V01 parcial)
 
-**Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra y modo optativo de lienzo Rust de prueba con T14, creación y undo/redo; nuevo núcleo pendiente de validación nativa. A01 permanece abierto.
+**Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra y modo optativo de lienzo Rust de prueba con T14, T01, selección, movimiento y undo/redo; nuevo núcleo pendiente de validación nativa. A01 permanece abierto.
 
 - `npm run dev`: interfaz sin instalación npm.
 - `python scripts/verificar.py --core`: regresiones Node y compilación directa del núcleo Rust (incluidos comandos), sin dependencias externas.
 - `python scripts/verificar.py --native`: también Cargo, JSON y comparación PNG Rust; requiere dependencias.
 
-### v0.0.17
+### v0.0.18
+
+T01 selecciona rectángulos raíz visibles y no bloqueados en el orden inverso de pintura. El relleno respeta radios normalizados y matriz afín; el contorno usa SVG `isPointInStroke`. Ctrl/Cmd/Shift + clic alternan selección, arrastrar en vacío o modo Área usa intersección de límites geométricos en escena. Ctrl/Cmd+A y Escape actúan con foco en el lienzo. El arrastre de una selección genera preview local y un único TRF-001 al soltar, con revisión esperada; Escape cancela. P01 muestra propiedades confirmadas de lectura, P03 lista rectángulos visibles por capa raíz, P24 muestra el historial confirmado y permite undo/redo. No se edita la jerarquía ni propiedades directamente. El host de prueba ahora acepta TRF-001 además de creación y undo/redo, solo con escritura optativa. Recompilar `bridge_host` para la proyección ampliada; el cliente rechaza filas del host antiguo. 70/70 pruebas Node; prueba de interfaz en Chromium con una proyección simulada, no con Rust; validación nativa pendiente. No hay snapping de objetos ni persistencia todavía. A01 permanece abierto.
+
+### v0.0.17 (histórico)
 
 `flush-geometry` introduce rectángulo paramétrico (ancho, alto, cuatro radios), componente documental opcional, VEC-003, parche estructural con identidad y orden conservados al rehacer, consulta de contornos/matrices/apariencia, herramienta T14 y preview no persistente. Se mantienen el diseño y arranque offline. 63 pruebas Node pasan; 5 nuevas pruebas Rust y smoke nativo pendientes.
 
@@ -26,7 +30,7 @@ Detener el servidor previo y arrancar modo de escritura de la fixture:
 npm run dev -- --engine target/debug/examples/bridge_host.exe --engine-write
 ```
 
-Abrir `http://127.0.0.1:5173/?engine=write`. Seleccionar T14 (Rectángulo), arrastrar y soltar; Shift o Proporción para cuadrado. P02 controla radio, fill/stroke con colores fijos. Escape cancela antes de soltar; Edit → Undo/Redo opera sobre la fixture. SVG presenta únicamente geometría confirmada por Rust. Los paneles y pestañas siguen siendo mockups; no hay selección, movimiento ni guardado real. No se ha validado el flujo en Chromium ni compilado Rust en el entorno de entrega. No exponer el host de desarrollo a la red.
+Abrir `http://127.0.0.1:5173/?engine=write`. Seleccionar T14 (Rectángulo), arrastrar y soltar; Shift o Proporción para cuadrado. P02 controla radio, fill/stroke con colores fijos. Escape cancela antes de soltar; Edit → Undo/Redo opera sobre la fixture. SVG presenta únicamente geometría confirmada por Rust. En la v0.0.17 los paneles y pestañas eran mockups; a partir de v0.0.18 se conectan P01/P03/P24 y T01. No hay guardado real. No se ha compilado Rust en el entorno de entrega. No exponer el host de desarrollo a la red.
 
 ### v0.0.16 (histórico)
 

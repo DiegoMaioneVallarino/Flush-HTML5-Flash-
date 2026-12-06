@@ -1,8 +1,8 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 04
+DOCUMENTO MAESTRO  /  REVISIÓN 05
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.17
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.18
 
 Corte: 3 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
@@ -10,12 +10,13 @@ Corte: 3 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 
 | Indicador | Resultado | Interpretación |
 | --- | --- | --- |
-| Entregas del plan de 20 | 14/20 (70 %) | v0.0.4–v0.0.17; no es avance total del producto. |
-| Rutas del inventario presentes | 118/337 (35.0 %) | Presencia de archivo, no implementación completa. |
+| Entregas del plan de 20 | 15/20 (75 %) | v0.0.4–v0.0.18; no es avance total del producto. |
+| Rutas del inventario presentes | 119/337 (35.3 %) | Presencia de archivo, no implementación completa. |
 | Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
 | Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
 | Pruebas de entrega v0.0.16 | 58/58 Node | 5 nuevas pruebas Rust escritas; wire nativo pendiente. |
 | Pruebas de entrega v0.0.17 | 63/63 Node | 5 pruebas Rust nuevas escritas; smoke nativo y gestos en navegador pendientes. |
+| Pruebas de entrega v0.0.18 | 70/70 Node | Chromium aislado con proyección simulada; Rust/wire pendientes. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -160,6 +161,14 @@ Sexta consulta `geometry` retorna contornos, matriz afín y apariencia confirmad
 
 Alcance / pendiente: 63 pruebas Node ejecutadas (5 nuevas); cinco pruebas Rust escritas (2 primitiva, 2 transacción, 1 proyección). Se amplió smoke test de bridge nativo para crear/undo/redo y verificar proyección exacta. Rust no disponible en el entorno de entrega; no se han ejecutado pruebas nativas, JSON, ni prueba de gestos en Chromium. No se afirma que el flujo V01 haya superado aceptación. Backend gráfico y benchmark A01 abiertos.
 
+### v0.0.18 · Selection & Movement
+
+Nueva ruta V01: `apps/editor/src/tools/T01-selection.ts`. Se amplían `Viewport.tsx`, `App.tsx`, `Workspace.tsx`, P01, P02, P03 y P24, así como `flush-engine/src/{query,wire}.rs`, los contratos generados y el bridge local. T01 selecciona por clic en orden inverso de pintura, usando la inversa de la matriz afín, arcos de esquina normalizados para relleno y `isPointInStroke` SVG para contorno. Excluye objetos bloqueados, ocultos y sin pintura visible. Admite Ctrl/Cmd/Shift + clic (alternar), Ctrl/Cmd+A y Escape con foco en el lienzo, y marquee (intersección de AABB geométricos en coordenadas de escena, no píxeles exactos). P02 modo Área y multiselección conectados. Selección de sesión UI, no mutación documental ni handler SEL Rust; `sel.rs` queda pendiente. Las cajas y sus esquinas son indicadores, no manipuladores de escala todavía.
+
+El arrastre de la selección usa preview local sin modificar Rust; al soltar se envía un único TRF-001 con todos los targets y la revisión esperada. Escape restaura la selección previa y cancela la previsualización; revisiones obsoletas o desconexiones no se reintentan automáticamente. El traslado es en coordenadas de escena y pasa por la transacción reversible existente. La consulta geometry añade nombre, capa, bloqueo, dimensiones, radios efectivos y posición local. Se requiere recompilar bridge_host; el cliente detecta filas antiguas. En modo nativo P01 muestra datos confirmados de solo lectura (incluidos valores mixtos), P03 lista por capa los rectángulos visibles y permite seleccionar, P24 muestra transacciones reales y ejecuta undo/redo también desde los botones superiores. La UI offline conserva mocks. El host solo admite escrituras VEC-003, TRF-001 y EDT-001/002 cuando se activa explícitamente --engine-write. Las demás operaciones y seguridad del endpoint se conservan.
+
+Límites: raíz de una fixture efímera, no anidación, no reparenting, no edición directa de propiedades, no snapping de objetos, no selección persistente ni guardado. Las pestañas y otros paneles siguen siendo de muestra; SVG provisional. La conexión nativa aún requiere compilación/validación del host. A01 y V01 no cerrados.
+
 ### Mapa de responsabilidades
 
 | Crate / ruta bajo engine/crates | Responsabilidad | Estado |
@@ -204,20 +213,24 @@ Verificador sin flags, Node v22.16.0: 26 UI + 15 contratos + 5 laboratorio + 5 r
 
 Verificador sin flags en Node v22.16.0: 26 UI + 15 contratos + 5 lab + 5 render + 7 bridge + 5 geometría = 63/63, 0 fallos. Las nuevas comprobaciones cubren normalización del arrastre, proporción, rechazo de entradas inválidas, permisos HTTP con doble Node y rutas/transpilación sintáctica TS/TSX. Se escribieron 5 nuevas pruebas Rust; se esperan 56 pruebas Rust del núcleo, sin afirmar ejecución. `--core` incluye flush-geometry y el test de transacción estructural; el smoke nativo sigue requiriendo Cargo con feature wire. No hay typecheck integral, navegador interactivo ni compilación Rust de esta entrega. La última validación Rust comprobada sigue siendo el resultado CMD de v0.0.14.
 
+### Validación de entrega v0.0.18
+
+Verificador sin flags en Node v22.16.0: 26 UI + 15 contratos + 5 lab + 5 render + 8 bridge + 5 geometría + 6 selección = 70/70, cero fallos. Se añadieron seis tests T01 (pintura superior, bloqueo y visibilidad, esquinas, transformación inversa, trazo, límites/multiselección, comando TRF y transpilación) y uno de rechazo de filas de host antiguo; se amplió la prueba de lista permitida HTTP. En Chromium local aislado, usando Workspace y una proyección simulada, se verificó selección por clic, arrastre sin confirmaciones intermedias, una llamada de traslado al soltar, cancelación mediante Escape y refresco de posición en P01. Captura `loosh_v018_selection_preview.png` corresponde a dicha prueba, no a una ejecución Rust. Se amplió la prueba Rust existente de geometry para verificar metadatos y el smoke nativo para comprobar traslado múltiple y undo/redo exactos; no se ejecutaron porque no hay compilador en el entorno. Se mantienen 56 tests Rust de núcleo esperados, no certificados. No se hizo typecheck integral ni prueba Windows nueva.
+
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
 | A00 | 19 | 19 | Propuestas; aprobación pendiente |
 | A01 | 38 | 36 | Sin Cargo.lock ni shader productivo |
-| V01 | 83 | 57 | Documento, comandos, bridge y geometría parcial; UI mixta |
+| V01 | 83 | 58 | Documento, comandos, bridge, geometría y selección parcial; UI mixta |
 | V02 | 15 | 3 | Solo UI |
 | V03 | 18 | 2 | Solo UI |
 | V06 | 7 | 1 | Biblioteca mock |
 | V04–V05, V07–V18 | 157 | 0 | Futuros |
-| Total | 337 | 118 | 35.0 % presencia, no avance funcional |
+| Total | 337 | 119 | 35.3 % presencia, no avance funcional |
 
 Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
 
@@ -226,11 +239,10 @@ Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0
 
 ## 06  /  Roadmap y puertas de aceptación
 
-Plan de 20 entregas acordado desde v0.0.4: 14 entregadas y 6 previstas. Las microversiones no equivalen a los hitos verticales de producto.
+Plan de 20 entregas acordado desde v0.0.4: 15 entregadas y 5 previstas. Las microversiones no equivalen a los hitos verticales de producto.
 
 | Próxima versión | Alcance previsto | Hito |
 | --- | --- | --- |
-| 0.0.18 | Selection & Movement: selección, movimiento y navegación. | V01 |
 | 0.0.19 | Persistence: guardar/reabrir, integridad y aceptación V01. | V01 |
 | 0.0.20 | Nested Editing: capas, grupos, entrar/salir, reparent. | V02 |
 | 0.0.21 | Transformation Engine: pivote, escala, rotación, snap y alineación. | V02 |
@@ -258,7 +270,7 @@ Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha ca
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
 ```
 
-Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.17; aún no hay resultados del núcleo de v0.0.15–v0.0.17. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.18; aún no hay resultados del núcleo de v0.0.15–v0.0.18. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
 
 ```cmd
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
@@ -278,7 +290,7 @@ Para el modo optativo de lectura de fixture, detener el servidor anterior y ejec
 npm run dev -- --engine target/debug/examples/bridge_host.exe --engine-write
 ```
 
-Abrir `http://127.0.0.1:5173/?engine=write`, elegir T14, arrastrar sobre la escena y soltar, probar Undo/Redo. Es una fixture local efímera y compartida; los paneles siguen de muestra. No guardar ni abrir proyectos reales. Sin flag, editor offline sin motor. No exponer el servidor a otras redes.
+Abrir `http://127.0.0.1:5173/?engine=write`, elegir T14, dibujar dos rectángulos; cambiar a T01 (V), seleccionar, arrastrar, probar multiselección y Undo/Redo. Verificar P01/P03/P24. Es una fixture local efímera y compartida; otros paneles siguen de muestra. No guardar ni abrir proyectos reales. Sin flag, editor offline sin motor. No exponer el servidor a otras redes.
 
 ### Protocolo de mantenimiento del documento
 
@@ -293,3 +305,5 @@ Formato para futuras entradas: versión / fecha / hito / archivo o módulo / cam
 6. ZIP Loosh_Animator_0.0.15_Command_Engine.zip, código v0.0.16, resultados del verificador Node y comprobación HTTP de esta entrega. Sin compilación Rust.
 
 7. ZIP Loosh_Animator_0.0.16_Engine_Bridge.zip, fuentes de v0.0.17, inventario cotejado en el directorio de entrega y salida de scripts/verificar.py sin flags. Pruebas nativas pendientes.
+
+8. ZIP Loosh_Animator_0.0.17_First_Geometry.zip, fuentes v0.0.18, auditoría de 337 rutas, verificador Node y prueba Chromium aislada con proyección simulada. Sin resultados de Rust nativo nuevos.

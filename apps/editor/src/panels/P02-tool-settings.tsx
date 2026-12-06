@@ -17,6 +17,7 @@ type Values=Record<string,string|number|boolean>;
 const defaults=(tool:string):Values=>Object.fromEntries((schemas[tool]||[]).map(f=>[f.id,f.initial]));
 export class ToolSettings extends React.Component<{tool:string;expanded:boolean;onExpanded:(v:boolean)=>void;view:ViewMock;onViewChange:(v:ViewMock)=>void},{settings:Record<string,Values>;presets:Record<string,string>}>{
  state={settings:{},presets:{}} as {settings:Record<string,Values>;presets:Record<string,string>};
+ selectionOptions=()=>{const v={...defaults("T01"),...this.state.settings["T01"]};return {area:v.mode==="Área",multi:Boolean(v.multi)};};
  rectangleOptions=()=>{const v={...defaults("T14"),...this.state.settings["T14"]};return {radius:Number(v.radius),ratio:Boolean(v.ratio),fill:Boolean(v.fill),stroke:Boolean(v.stroke)};};
  viewFields=():Values=>{const {tool,view:v}=this.props;return {...((schemas[tool]||[]).some(f=>f.id==='snap')?{snap:v.snap}:{}),...(tool==='T33'?{anchor:v.anchor,step:v.step}:tool==='T34'?{angle:v.angle}:tool==='T36'?{axis:v.guideAxis==='x'?'Vertical':'Horizontal'}:{})}};
  updateView=(id:string,value:string|number|boolean)=>{const {view:v,tool,onViewChange}=this.props;if(id==='snap')onViewChange({...v,snap:Boolean(value)});else if(tool==='T33'&&id==='anchor')onViewChange({...v,anchor:value as ViewMock['anchor']});else if(tool==='T33'&&id==='step')onViewChange({...v,step:Number(value)});else if(tool==='T34'&&id==='angle')onViewChange({...v,angle:Number(value)});else if(tool==='T36'&&id==='axis')onViewChange({...v,guideAxis:value==='Vertical'?'x':'y'})};

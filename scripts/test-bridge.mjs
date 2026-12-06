@@ -33,3 +33,4 @@ test('process adapter and loopback HTTP read-only boundary with test double',asy
   assert.equal((await fetch(base)).status,403);
  }finally{child.close();if(server)await new Promise(r=>server.close(r));fs.rmSync(dir,{recursive:true,force:true});}
 });
+test('geometry projection rejects obsolete host row without selection metadata',async()=>{const b=new EngineBridge(async q=>q.body.op==='hello'?hello(q):response(q,{kind:'projection',projection:{project,revision:'0',data:{kind:'geometry',rows:[{id:project,path:'M 0 0',matrix:[1,0,0,1,0,0],appearance:{}}]}}}));await b.connect();await assert.rejects(b.query({kind:'geometry',composition:project}),{code:'invalid_reply'});assert.equal(b.connected,false);});

@@ -47,7 +47,7 @@ impl WireCommand {
 fn outcome(o:&Outcome)->Value{json!({"command_id":o.command_id,"revision":o.revision.to_string(),"kind":format!("{:?}",o.kind),"history_cursor":o.history_cursor,"changes":{"compositions":o.changes.compositions,"entities":o.changes.entities,"invalidations":o.changes.invalidations.iter().map(|i|format!("{i:?}")).collect::<Vec<_>>()}})}
 fn row(e:&EntityRow)->Value{json!({"id":e.id,"name":e.name,"kind":e.kind,"layer":e.layer,"parent":e.parent,"locked":e.locked,"visible":e.visible,"sibling_index":e.sibling_index})}
 fn projection(p:Projection)->Value{let data=match p.data{
-    Data::Geometry{rows}=>json!({"kind":"geometry","rows":rows.iter().map(|r|json!({"id":r.id,"path":r.path,"matrix":r.matrix,"appearance":r.appearance})).collect::<Vec<_>>()}),
+    Data::Geometry{rows}=>json!({"kind":"geometry","rows":rows.iter().map(|r|json!({"id":r.id,"name":r.name,"layer":r.layer,"locked":r.locked,"width":r.width,"height":r.height,"radii":r.radii,"position":r.position,"path":r.path,"matrix":r.matrix,"appearance":r.appearance})).collect::<Vec<_>>()}),
     Data::Summary{name,scenes}=>json!({"kind":"summary","name":name,"scenes":scenes.iter().map(|s|json!({"id":s.id,"name":s.name,"settings":s.settings})).collect::<Vec<_>>()}),
     Data::Layers{total,rows}=>json!({"kind":"layers","total":total,"rows":rows.iter().map(|l|json!({"id":l.id,"name":l.name,"kind":l.kind,"parent":l.parent,"visible":l.visible,"locked":l.locked,"solo":l.solo,"sibling_index":l.sibling_index})).collect::<Vec<_>>()}),
     Data::Entities{total,rows}=>json!({"kind":"entities","total":total,"rows":rows.iter().map(row).collect::<Vec<_>>()}),
@@ -107,7 +107,7 @@ export type SceneRow = {id:Id;name:string;settings:Settings};
 export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera';parent:Id|null;visible:boolean;locked:boolean;solo:boolean;sibling_index:number};
 export type EntityRow = {id:Id;name:string;kind:'Object'|'Group';layer:Id;parent:Id|null;visible:boolean;locked:boolean;sibling_index:number};
 export type HistoryRow = {id:Revision;label:string;commands:string[];patch_count:number};
-export type GeometryRow = {id:Id;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
+export type GeometryRow = {id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
 export type ProjectionData = {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};

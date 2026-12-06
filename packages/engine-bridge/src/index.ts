@@ -5,6 +5,9 @@ export class BridgeError extends Error {constructor(public readonly code:string,
 const object=(x:unknown):x is Record<string,unknown>=>typeof x==='object'&&x!==null&&!Array.isArray(x);
 const id=(x:unknown):x is Id=>typeof x==='string'&&/^[0-9a-f]{32}$/.test(x)&&!/^[0]+$/.test(x);
 const revision=(x:unknown):x is Revision=>typeof x==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(x)&&BigInt(x)<=18446744073709551615n;
+const finite=(x:unknown):x is number=>typeof x==='number'&&Number.isFinite(x);
+const finiteArray=(x:unknown,n:number)=>Array.isArray(x)&&x.length===n&&x.every(finite);
+const geometryRow=(r:unknown)=>object(r)&&id(r.id)&&id(r.layer)&&typeof r.name==='string'&&typeof r.locked==='boolean'&&finite(r.width)&&r.width>0&&finite(r.height)&&r.height>0&&finiteArray(r.radii,4)&&finiteArray(r.matrix,6)&&object(r.position)&&finite(r.position.x)&&finite(r.position.y)&&typeof r.path==='string'&&object(r.appearance);
 const invalid=()=>new BridgeError('invalid_reply','Respuesta incompatible del motor');
 function parseReply(raw:unknown,request:Request):Reply {
  if(!object(raw)||raw.protocol!==PROTOCOL||raw.request_id!==request.request_id||!id(raw.session)||!revision(raw.revision)||typeof raw.ok!=='boolean')throw invalid();
@@ -12,7 +15,7 @@ function parseReply(raw:unknown,request:Request):Reply {
  if(!object(raw.result)||typeof raw.result.kind!=='string')throw invalid();
  const r=raw.result;switch(r.kind){
   case 'hello':if(!id(r.project)||r.revision!==raw.revision)throw invalid();break;
-  case 'projection':if(!object(r.projection)||!id(r.projection.project)||r.projection.revision!==raw.revision||!object(r.projection.data)||typeof r.projection.data.kind!=='string')throw invalid();break;
+  case 'projection':if(!object(r.projection)||!id(r.projection.project)||r.projection.revision!==raw.revision||!object(r.projection.data)||typeof r.projection.data.kind!=='string')throw invalid();if(r.projection.data.kind==='geometry'&&(!Array.isArray(r.projection.data.rows)||!r.projection.data.rows.every(geometryRow)))throw invalid();break;
   case 'outcome':if(!object(r.outcome)||r.outcome.revision!==raw.revision||typeof r.outcome.command_id!=='string'||!['Committed','NoChange','Validated','HistoryMoved'].includes(String(r.outcome.kind))||!object(r.outcome.changes))throw invalid();break;
   case 'events':if(r.revision!==raw.revision||!Array.isArray(r.events)||!r.events.every(e=>object(e)&&revision(e.revision)))throw invalid();break;
   case 'resync':if(r.revision!==raw.revision)throw invalid();break;

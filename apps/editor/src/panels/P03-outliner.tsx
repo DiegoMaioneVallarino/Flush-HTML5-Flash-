@@ -29,3 +29,12 @@ export class Outliner extends React.Component<Props,State>{
  <div className="outliner-footer"><span>{h.selected.length} seleccionados · {rows.length} visibles</span>{h.solo&&<Button title="Quitar solo" onClick={()=>this.apply(x=>toggleTreeSolo(x,x.solo!),'Solo desactivado',true)}>Quitar solo</Button>}<Button disabled={!h.selected.length} icon="close" iconOnly title="Deseleccionar todo" onClick={()=>this.apply(x=>({...x,selected:[],anchor:null}),'Selección vacía')}/></div>
  </div>}
 }
+
+import type {NativeScene} from '../app/App.tsx';
+import type {Id} from '../../../../packages/contracts/src/generated.ts';
+import {selectable,selectionChange} from '../tools/T01-selection.ts';
+/** Root geometry projection only; nested hierarchy editing is V02. */
+export class NativeOutliner extends React.Component<{native:NativeScene;onSelect?:(ids:Id[])=>void},{filter:string}>{
+ state={filter:''};
+ render(){const {native:n,onSelect}=this.props,q=this.state.filter.trim().toLowerCase();return <div className="outliner-panel native-outliner"><div className="property-group-title">P03 · Documento Rust <span>{n.selected.length} sel.</span></div><div className="outliner-search"><Icon name="zoom" size={17}/><input aria-label="Buscar rectángulo Rust" placeholder="Buscar rectángulo o capa" value={this.state.filter} onChange={e=>this.setState({filter:e.target.value})}/></div><div className="native-tree" role="tree" aria-label="Rectángulos raíz" aria-multiselectable="true">{n.layers.filter(l=>!l.parent).sort((a,b)=>a.sibling_index-b.sibling_index).map(l=>{const rows=n.rows.filter(r=>r.layer===l.id&&(!q||r.name.toLowerCase().includes(q)||l.name.toLowerCase().includes(q)));if(q&&!rows.length&&!l.name.toLowerCase().includes(q))return null;return <div key={l.id}><div className="property-group-title">{l.name}{l.locked?' · Bloqueada':''}</div>{rows.map(r=><button key={r.id} role="treeitem" aria-selected={n.selected.includes(r.id)} disabled={!selectable(r)} className={'native-tree-row '+(n.selected.includes(r.id)?'native-tree-selected':'')} onClick={e=>onSelect?.(selectionChange(n.selected,[r.id],e.ctrlKey||e.metaKey||e.shiftKey?'toggle':'replace'))}><Icon name="rectangle" size={16}/><span>{r.name}</span>{r.locked&&<small>Bloqueado</small>}</button>)}</div>})}</div><p className="source-hint">Proyección de rectángulos visibles. Selección sincronizada; capas, grupos y orden aún no editables.</p></div>}
+}
