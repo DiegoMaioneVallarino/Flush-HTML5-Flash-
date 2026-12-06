@@ -1,0 +1,8 @@
+[package]
+name = "flush-types"
+version = "0.0.13"
+edition = "2021"
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
+[features]
+serde = ["dep:serde"]

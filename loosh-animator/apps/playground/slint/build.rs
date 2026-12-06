@@ -1,0 +1,1 @@
+fn main(){slint_build::compile("ui/lab.slint").expect("compile lab UI");}

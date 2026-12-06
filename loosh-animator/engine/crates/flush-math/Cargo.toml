@@ -1,0 +1,9 @@
+[package]
+name = "flush-math"
+version = "0.0.13"
+edition = "2021"
+[dependencies]
+flush-types = { path = "../flush-types" }
+serde = { version = "1", features = ["derive"], optional = true }
+[features]
+serde = ["dep:serde", "flush-types/serde"]

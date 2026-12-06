@@ -1,0 +1,30 @@
+import { Button, CheckBox, LineEdit, ComboBox } from "std-widgets.slint";
+export struct LabRect { x: length, y: length, w: length, h: length, tint: color }
+export component Lab inherits Window {
+ title: "FLUSH LAB · Slint / FemtoVG";
+ width: 1100px; height: 760px;
+ in property <[LabRect]> shapes;
+ in property <length> scene-width: 960px;
+ in property <length> scene-height: 540px;
+ in property <color> scene-background: #191919;
+ in property <[string]> counts;
+ in property <int> initial-index: 1;
+ in-out property <bool> running: false;
+ in-out property <string> result: "";
+ callback measure(int,bool);
+ callback cancel();
+ VerticalLayout { padding: 8px; spacing: 6px;
+  HorizontalLayout { alignment: start; spacing: 8px;
+   Text { text: "FLUSH LAB · Slint / FemtoVG"; vertical-alignment: center; }
+   choices := ComboBox { model: root.counts; current-index: root.initial-index; enabled: !root.running; }
+   anim := CheckBox { text: "Animado"; enabled: !root.running; }
+   Button { text: "Medir"; enabled: !root.running; clicked => { root.measure(choices.current-index, anim.checked); } }
+   Button { text: "Cancelar"; clicked => { root.cancel(); } }
+  }
+  LineEdit { placeholder-text: "Entrada de texto / IME"; }
+  Rectangle { width: root.scene-width; height: root.scene-height; horizontal-stretch: 0; vertical-stretch: 0; background: root.scene-background; clip: true;
+   for shape in root.shapes: Rectangle { x: shape.x; y: shape.y; width: shape.w; height: shape.h; background: shape.tint; }
+  }
+  Text { text: root.result; wrap: word-wrap; }
+ }
+}

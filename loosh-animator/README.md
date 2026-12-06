@@ -1,0 +1,128 @@
+# Loosh Animator · v0.0.16 — Engine Bridge (V01 parcial)
+
+**Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra; núcleo de comandos y sesión Rust escritos, pendientes de validación nativa. A01 permanece abierto.
+
+- `npm run dev`: interfaz sin instalación npm.
+- `python scripts/verificar.py --core`: regresiones Node y compilación directa del núcleo Rust (incluidos comandos), sin dependencias externas.
+- `python scripts/verificar.py --native`: también Cargo, JSON y comparación PNG Rust; requiere dependencias.
+
+### v0.0.16
+
+Sesión Rust, consultas de resumen/capas/entidades/inspector/historial y polling de eventos versionados. Contratos TS generados por extracción, adaptador de comunicación y host JSON experimental con fixture. `npm run test:bridge` ejecuta siete pruebas Node (incluye transporte con doble). El host real necesita `cargo build -p flush-engine --features wire --example bridge_host`; comprobar con `node scripts/test-bridge-native.mjs target/debug/examples/bridge_host.exe` en Windows. Editor optativo de lectura: `npm run dev -- --engine target/debug/examples/bridge_host.exe` y abrir `http://127.0.0.1:5173/?engine=1`. El canvas y los paneles siguen siendo mockups; solo se informa la conexión de la fixture. Ver [API de comandos](docs/api/commands.md). 58/58 pruebas Node pasaron; cinco pruebas Rust nuevas y smoke nativo pendientes. No hay nuevo backend definitivo.
+
+### v0.0.15 (histórico)
+Dispatcher sin mutación pública del proyecto, revisión esperada, permisos y contexto proporcionados por host; seis operaciones documentales tipadas, validación DOC-009 y tres operaciones de historial EDT. Parches de propiedades/ajustes, transacción atómica mediante copia de trabajo temporal, historial lineal de 128 entradas con hasta 1024 parches por transacción, preview aislada y revisión monotónica incluso en undo/redo. IDs originales en catálogo, sin declarar aceptación final. La sesión y wire protocol son de v0.0.16. No se implementan aún parches estructurales, journal, geometría ni puente.
+
+**Evidencia:** 51 comprobaciones Node superadas en entorno de entrega; 34 pruebas Rust anteriores superadas por el usuario en Windows en v0.0.14. 12 nuevas pruebas Rust escritas, pendientes de ejecución.
+
+---
+
+## Historial anterior (conservar como referencia)
+
+### FLUSH · v0.0.13 — Types & Math Engine (V01 parcial)
+
+**Versión actual:** `flush-types` y `flush-math` implementados en código; compilación y pruebas Rust pendientes en este entorno. A01 pendiente de mediciones y aprobación. La interfaz permanece como mockup offline.
+
+## Arranque y revisión
+
+- `npm run test:contracts`: comprobación estática de inventario, catálogo y ADR.
+- `npm run test:ui`: regresión de interfaz.
+- `npm run dev`: editor offline, sin npm install.
+
+Documentos de entrada: [producto](docs/specs/producto.md), [modelo inicial](docs/specs/documento-inicial.md), [catálogo](docs/specs/comandos.json), [flujo V01](docs/flows/v01-rectangulo.md), [equipo](docs/specs/equipo.md), [distribución](docs/specs/distribucion.md), [fixtures](fixtures/README.md), [inventario](docs/PROJECT_STRUCTURE.md). Las 11 ADR de A00 están en `docs/adr/`.
+
+Los 255 comandos son contratos propuestos, no handlers. Los tipos de dominio diferidos y asignaciones individuales deben revisarse antes de implementación; el backend sigue abierto a A01, y no hay evidencia de rendimiento real. El schema Rust y la generación de contratos UI se implementarán después. Próxima iteración: v0.0.14, Document Engine; condicionada a validar los contratos y pruebas del núcleo. A01 aún requiere pruebas y aprobación.
+
+## Historial: v0.0.2 — UI Foundation
+
+Prototipo visual. Ejecutar `npm run dev` sin instalar paquetes. Abrir http://127.0.0.1:5173; recargar tras cambios. Node 20.19+.
+
+Se conserva React 16.0 y TypeScript local, no Vite. ADR-0001 sigue abierta. No hay documento, dibujo, animación, GPU, comandos ni Rust. Valores del inspector, filas y selección son muestras visuales. Las pestañas de workspace muestran estilos; reproducir, crear y borrar capas están deshabilitados. El lienzo vacío es intencional. Sin scroll global; en alturas menores de 920px se pliegan categorías para preservar botones. Destinado a escritorio, zoom de navegador 100%, desde 1024×700.
+
+Rutas del inventario: `apps/editor/src/app/App.tsx`, `layout/Workspace.tsx`, `interaction/Viewport.tsx`, `registries/tools.ts`, `panels/P01-properties.tsx`, `P05-library.tsx`, `P10-timeline.tsx`, `styles/editor.css`, `packages/editor-ui/src/NumberField.tsx`. Los demás controles y ToolBar son subdivisiones propuestas de presentación. No agregan dominios de producto. `docs/PROJECT_STRUCTURE.md` conserva el inventario; `docs/ENGINEERING_SPEC_REVISED.docx` la especificación revisada.
+
+No tratar el estado mock como modelo del documento. El bridge futuro suministrará proyecciones y comandos. `npm run enable:vite` no es necesario ni se ha validado con dependencias descargadas.
+
+## v0.0.3 — V01 mockup de interfaz
+
+Se amplía la presentación, no el motor. Menús File/Edit/Object/Draw/Animation/Rig/Graph/View/Window/Help, pestañas de documentos de muestra, barra contextual P02 con valores por herramienta, P24 historial simulado y barra de estado. P01 incluye transformación, apariencia, selección múltiple y fuentes de propiedad. Las acciones de archivo y de historial solo simulan la interacción; no guardan documentos ni ejecutan comandos reales. Las opciones se mantienen en memoria durante la sesión de navegador. El registro de paneles conserva IDs del inventario. MenuBar, DocumentTabs y StatusBar son subdivisiones de layout, no nuevos motores. La interfaz conserva las dependencias offline de 0.0.2. No ejecutar npm install.
+
+## v0.0.4 — Dock Management (mockup)
+
+Arrastra los tres separadores o enfócalos con Tab y usa las flechas (Mayús: paso mayor; Inicio/Fin: límites). Doble clic restablece el tamaño del separador; Escape cancela el arrastre. Los paneles laterales e inferior se pliegan con sus botones y se restauran desde sus rieles. Las pestañas de cada dock se seleccionan, cierran y reordenan por arrastre o Alt+flechas. Window permite reabrirlas y restablecer la distribución. El botón de enfoque maximiza el lienzo temporalmente sin cambiar preferencias. Los tamaños, pestañas abiertas/orden/selección y plegado se guardan en localStorage (`flush.ui.docks.v1`) por origen del navegador; los datos de documentos no se guardan. Los tamaños se limitan al viewport sin sobrescribir la preferencia cuando cambia la ventana. No hay docking entre regiones ni ventanas flotantes todavía; workspaces siguen siendo muestras y no se guardan por separado hasta v0.0.9. No se ha implementado ningún motor ni añadido dependencias.
+
+Verificación reproducible: `npm run test:ui` ejecuta cinco pruebas de preferencias, tamaños, pestañas y almacenamiento con Node local. Se comprobó además la UI en Chromium con un bundle local aislado (el navegador de pruebas bloquea la navegación HTTP; se usó un sustituto de localStorage para simular la recarga). Resoluciones: 1920×1080, 1648×928, 1440×900, 1366×768 y 1024×700. Arrastre de tres separadores, cancelación, teclado, plegado/restauración, enfoque, reordenación y reapertura de pestañas sin errores JS observados. El servidor offline se comprobó por HTTP por separado; no se hizo typecheck integral ni se probó en Windows.
+
+## v0.0.5 — Scenes & Diagnostics (mockup)
+
+Rutas exactas de V01 en `docs/PROJECT_STRUCTURE.md`: `apps/editor/src/panels/P06-scenes.tsx`, `P26-diagnostics.tsx` y `apps/editor/src/dialogs/ProjectDialog.tsx`. Los paneles se registran y abren mediante Window (también Help > Diagnóstico). P06 está en el dock derecho; P26 en el inferior. Las distribuciones v0.0.4 se mantienen: si los paneles nuevos no aparecen en una distribución guardada, ábrelos desde Window. P06 permite crear, configurar, renombrar, duplicar, ordenar, seleccionar y borrar escenas de ejemplo (no se permite borrar la última). La escena activa se refleja en el breadcrumb; sus datos se separan por pestaña y se pierden al recargar. El diálogo de File > Nuevo / Configuración del proyecto y el botón + de documentos permite introducir nombre, dimensiones, FPS y duración, con presets y validación. En configuración del proyecto, las dimensiones, FPS y duración se aplican a la escena activa. No hay escritura de `.flush` ni conexión con el canvas o la timeline de muestra. El estado de docks sigue siendo la única persistencia local de esta entrega.
+
+P26 presenta FPS, percentiles CPU/GPU, latencia, RAM, caché y logs explícitamente simulados; VRAM real no disponible; dimensiones de docks medidas desde el layout. Gráfica y filtro de logs interactivos. No se ha implementado ningún motor de diagnóstico. El estilo y controles existentes se conservan, sin scroll general; si hace falta, el contenido interno de cada dock se desplaza.
+
+Pruebas: `npm run test:ui` (8 pruebas). Interacciones comprobadas en Chromium con bundle local aislado y localStorage simulado (la navegación HTTP del navegador de prueba está bloqueada), en cinco tamaños de pantalla. Se comprobaron por separado el servidor HTTP y la transpilación de módulos. No se hizo typecheck integral ni se probó en Windows. No instalar dependencias.
+
+## v0.0.6 — Outliner & Hierarchy UI (mockup)
+
+P03 (`apps/editor/src/panels/P03-outliner.tsx`), registrado en el dock derecho y Window → Jerarquía. Árbol de capas, grupos y objetos de ejemplo por documento/escena; filtro por nombre, expandir/plegar, selección Ctrl/Cmd y Mayús, renombrar (F2), visibilidad, bloqueo y solo de capa, orden y reparent con arrastre individual (centro del contenedor = entrar; borde = antes/después). Doble clic en un contenedor para navegar; Escape desde el árbol, flecha superior y breadcrumb para salir. No se permiten ciclos, capas dentro de objetos, objetos en raíz ni mover elementos bloqueados. Las preferencias de docks de versiones anteriores siguen siendo válidas; abrir P03 desde Window si no aparece en el layout guardado.
+
+La jerarquía es una fixture de presentación y solo se conserva durante la sesión. No cambia la geometría, las transformaciones globales, el inspector de propiedades de muestra ni la timeline. El canvas sigue vacío; el breadcrumb y el conteo reflejan la navegación de P03. Las operaciones de contenido marcan el documento de muestra como modificado; no generan transacciones de historial real. V02 del inventario implementará `hierarchy.rs` y `hie.rs` con los contratos definitivos del motor. Sin dependencias adicionales.
+
+## v0.0.7 — Navigator & Alignment (mockup)
+
+Rutas del inventario V02: `apps/editor/src/panels/P09-align-distribute.tsx` y `P25-navigator.tsx`. Se reutilizan Workspace, Viewport, P02, session y registro de paneles. Abrir desde Window → Alinear y distribuir / Navegador. P09 opera sobre tres rectángulos de prueba aislados: seis alineaciones, referencia selección/escena/objeto clave, distribución por eje, distancia automática o fija y orden espacial/inverso. Distribuir con objeto clave se deshabilita; no modifica contenido ni historial.
+
+P25, P02, barra de estado y viewport comparten la vista por documento/escena (solo memoria de sesión). 100 % significa encuadre inicial, no escala física 1:1; zoom 10–400 %, rueda con anclaje al cursor o centro, Mano/arrastre o botón medio, Space+arrastre con foco en lienzo, Rotar vista/arrastre horizontal o campo de ángulo, botón Encuadrar para restaurar zoom, giro y centro sin borrar guías. Miniatura: clic/arrastre y flechas para desplazar el centro, polígono del área visible. Reglas, cuadrícula y guías se alternan en el viewport, P25 o View. Las reglas no tienen graduación durante giro. Guía: arrastra desde una regla, utiliza T36, arrastra una guía existente o crea/edita/elimina guías desde P25. Escape cancela un gesto en el viewport o miniatura. Snapping de guías a cuadrícula visible y otras guías visibles, con tolerancia en píxeles de pantalla; el ajuste de objetos, vértices, ángulos y pivotes sigue pendiente. La cuadrícula visual reduce densidad cuando no cabe el paso indicado. El viewport refleja la relación de aspecto de la escena, sigue vacío y usa solo SVG de presentación; no es el backend gráfico definitivo. No se crea un motor ni se escriben archivos .flush. No hay persistencia documental ni nuevas dependencias. La inercia de Mano sigue siendo una opción de muestra. Las guías y vista se pierden al recargar; las preferencias de docks anteriores se conservan.
+
+Pruebas: `npm run test:ui` (18 pruebas); se comprobaron transpilación de 30 módulos, interacciones de vista, guías, zoom, paneo, cancelación, separación por documento y alineación en Chromium mediante un bundle local aislado y almacenamiento simulado. Cinco resoluciones sin scroll general, desde 1024×700 hasta 1920×1080. El contenido de paneles puede desplazarse internamente. No se realizó un typecheck integral ni pruebas directas en Windows.
+
+## v0.0.8 — Timeline & Graph Editor (mockup)
+
+Rutas del inventario V03: `apps/editor/src/panels/P10-timeline.tsx` y `apps/editor/src/panels/P12-graph-editor.tsx`. Se amplía `stores/session.ts` con fixtures temporales de presentación aisladas por escena y documento. P10 y P12 comparten playhead, track activo, claves seleccionadas y valores de muestra. Abre P12 desde Window > Editor de curvas o el botón de curvas de la timeline. Los docks guardados anteriormente pueden requerir abrir P12 manualmente.
+
+P10: tracks desplegables, clic para seleccionar, Ctrl/Cmd para alternar claves, Shift para rangos, arrastre del ruler (Shift arrastra un intervalo), doble clic para insertar clave de ejemplo, menú contextual, Supr, playback de muestra, rango, loop, zoom temporal y FPS de escena. Los frames se presentan en bloques de hasta 120 para evitar crear 100000 celdas; cambia bloque con las flechas o el campo de fotograma. Auto-key y onion skin son indicadores, no efectos reales. P11 continúa como placeholder.
+
+P12: selección de propiedad, curvas de ejemplo lineales/step/Bézier, edición de tiempo y valor de claves, puntos y tangentes arrastrables (Escape cancela), escalado, encuadre y desplazamiento de la gráfica. Las curvas superpuestas usan sus valores numéricos de muestra, no una escala física común. Las claves no afectan al canvas, al inspector documental ni al historial. Los cambios temporales no se guardan al recargar; no se implementa el motor de animación, evaluación racional ni exportación. El arrastre usa eventos de ratón por compatibilidad con la edición offline. Sin dependencias adicionales.
+
+Validación: `npm run test:ui` (22 pruebas) y comprobación de la UI compilada de forma aislada en Chromium a cinco resoluciones. No es una prueba de rendimiento del motor, un typecheck integral ni una validación directa en Windows.
+
+## v0.0.9 — Workspace & Interaction Foundation (mockup)
+
+Seis espacios (Dibujo, Animación, Rig, Composición, Escena y Scripting); los dos últimos están en el menú superior de más espacios. Cada uno tiene orden de grupos de herramientas, pestañas activas/abiertas, tamaños y plegado propios. Window permite abrir los paneles ya implementados, muestra los pendientes de cada espacio y restablece únicamente la distribución activa. Las preferencias se conservan en `flush.ui.workspaces.v1`; la distribución anterior se migra al espacio Animación. Los documentos y escenas de muestra no se serializan. El modo enfoque sigue siendo temporal.
+
+Edit > Preferencias / Atajos: escala de controles 90/100/110%, densidad compacta/cómoda, atajos globales activables y resaltado de región enfocada. El cambio se aplica y guarda inmediatamente; Restablecer restaura preferencias visuales, no documentos ni layouts. La escala afecta controles principales, no es un zoom global ni modifica las coordenadas del canvas. Atajos Ctrl/Cmd+N/S/Z/Y, Ctrl/Cmd+Shift+Z/F; en lienzo/herramientas: V/A/Q/R/L/P/N/B/E/O/T/H/Z y 0 (encuadrar). Los campos editables y diálogos se excluyen del despacho global; los paneles conservan sus atajos locales. Clic derecho en lienzo abre opciones de navegación. Los atajos aún no son reasignables individualmente. La barra de estado muestra la región enfocada en pantallas amplias. Los atajos de archivo/historial operan solo sobre muestras; los paneles futuros quedan deshabilitados.
+
+Rutas: `apps/editor/src/layout/Workspace.tsx`, `stores/session.ts`, `styles/editor.css`, las subdivisiones existentes `MenuBar.tsx`, `ToolBar.tsx`, `StatusBar.tsx` y `interaction/Viewport.tsx`. Sin rutas arquitectónicas nuevas ni dependencias. EXP-007/008/009 son referencias del inventario; no son comandos implementados del motor. A00/A01 siguen pendientes.
+
+Validación: `npm run test:ui` (26 pruebas). Prueba de seis layouts independientes, preferencias, migración y teclas; Chromium con bundle local aislado, almacenamiento simulado y cinco tamaños de pantalla sin scroll general. No typecheck integral ni Windows. No ejecutar npm install. La interfaz sigue siendo un prototipo offline, no el backend definitivo.
+
+## v0.0.11 — Technology Lab (A01, preparación)
+
+El editor offline permanece intacto: `npm run dev` no requiere instalar nada. `npm run test:lab` verifica fixture, generador, percentiles y contrato Canvas2D; `python scripts/verificar.py` ejecuta regresiones disponibles. Los cuatro prototipos viven en `apps/playground/` y requieren sus propias dependencias, por separado. Ver `benchmarks/lab/protocolo.md` y las instrucciones de cada candidato. Las versiones de dependencias son propuestas; Cargo.lock y lockfiles npm se generan cuando se resuelve la instalación. No hay mediciones de rendimiento reales ni elección de backend. El renderer headless, PNG de referencia revisado y cierre de ADR-0001 pertenecen a v0.0.12. Los auxiliares common, build.rs, main.tsx, index.html, vite.config.ts y configuración de host son archivos necesarios para los laboratorios, no nuevas capas de producción.
+
+Validación de esta entrega: 26 pruebas UI, 9 contratos y 5 laboratorio superadas; transpilación sintáctica de 8 archivos TS/TSX de laboratorio y HTTP del editor. No se compiló Rust, Tauri, Electron ni el bundle Vite completo; no hay Cargo.lock generado ni lockfiles npm de los candidatos. No se mide la GTX 1050 desde este entorno. El motor y la interfaz offline siguen independientes.
+
+## v0.0.12 — Render Foundation (A01, parcial)
+El editor offline permanece como mockup. Se incorpora `engine/crates/flush-render` al workspace Rust: `plan.rs` valida y representa una lista ordenada de rectángulos opacos alineados a píxel; `headless.rs` implementa clipping, rasterización CPU RGBA8 y PNG sRGB sin GUI, y `examples/headless.rs` es el ejecutable de laboratorio. Este es un subconjunto de referencia, no el renderer interactivo final. La implementación Rust requiere toolchain y dependencias serde/serde_json/png; todavía no se compiló en el entorno de entrega. No se ha generado Cargo.lock.
+
+- `npm run test:render`: verifica la imagen baseline y el generador/comparador independiente Node. `npm run render:reference`: compara baseline contra el fixture sin reescribirlo.
+- `cargo test -p flush-render`: pruebas Rust pendientes de ejecución. `cargo run -p flush-render --example headless -- fixtures/lab/escena-base.json target/escena-base.png 1000 0 static`: exporta PNG; requiere una ruta de salida nueva. `node scripts/render-reference.mjs --compare target/escena-base.png`: compara píxeles contra la referencia. `python scripts/verificar.py --native` integra tres comparaciones Rust y pruebas nativas. Cargo puede resolver dependencias de todo el workspace.
+- ADR 0010, 0012, 0014, 0016, 0019, 0024 y 0025 redactadas como propuestas; ADR 0001 actualizada sin elección definitiva. `resultados.csv` sin datos inventados. Shader WGSL productivo condicionado a selección del backend. A01 sigue abierto; no es una certificación de rendimiento.
+- Los auxiliares `examples/headless.rs`, `scripts/render-reference.mjs` y `scripts/test-render.mjs` son entradas de laboratorio/pruebas, no nuevos dominios de producto. No se modificó lógica de interfaz; se actualizó indicador de versión. No requiere npm install para ejecutar editor o pruebas Node.
+
+
+## v0.0.13 — Types & Math Engine (V01 parcial)
+Ocho rutas previstas por el inventario. `flush-types`: IDs de 128 bits separados por tipo, hexadecimal canónico de 32 caracteres (nil rechazado), direcciones de entidad/instancia/propiedad, identificadores nominales validados, handle generacional transitorio, 15 esquemas V01 con tipos, defaults, unidades, rangos, flags, invalidaciones, fuentes y modos. `flush-math`: vectores f64, matriz afín de seis coeficientes `[a,b,c,d,tx,ty]`, orden `T(pos) T(pivot) R Ky Kx S T(-pivot)`, inversa normalizada, preservación del pivote y reparent de matrices sin descomposición, bounds AABB, conversión vista/escena, zoom anclado y DPR. Eje Y abajo; grados solo en UI futura. Singularidad/casi singularidad de inversa por determinante normalizado <= 1e-12; tolerancia inicial de prueba 1e-9 relativa; propuestas sujetas a revisión. Se permite escala cero como dato de matriz directa pero no invertirla. `depth` se conserva como dato finito, no proyección 3D. Bounds geométricos no incluyen stroke, curvas, máscaras ni efectos. No se implementa asignación de IDs, persistencia/serde, registro de extensiones, resolución de referencias, evaluator, fuentes avanzadas, ni bridge generado. Los operadores de propiedades describen capacidades futuras, no son ejecutores; Paint admite None/Solid inicialmente. El formato definitivo y validación de relaciones corresponden a v0.0.14 y ADR-0007/0019. No se modifica la interfaz salvo etiqueta de versión.
+
+- `npm run test:contracts` incluye dos comprobaciones estáticas adicionales de rutas/IDs de propiedades. `python scripts/verificar.py` ejecuta todas las pruebas Node disponibles.
+- `npm run test:core` o `python scripts/verificar.py --core` ejecuta las regresiones Node y compila/prueba ambos crates mediante `rustc` sin resolver dependencias externas del workspace. Requiere Python y Rust 1.90.0 instalado según rust-toolchain.toml. `cargo test -p flush-types -p flush-math` es otra opción, pero Cargo puede resolver dependencias del workspace. El modo `--native` ejecuta también las pruebas del núcleo.
+- Se incluyen 20 casos unitarios Rust (6 tipos, 14 matemáticas), incluido un barrido determinista de 512 transformaciones. No ejecutados en el entorno de entrega por falta de rustc. No confundir con las pruebas Node. No se genera Cargo.lock artificialmente. A01 y ADR pendientes permanecen abiertos; el código no se conecta al editor de muestra.
+- Próxima versión: v0.0.14 — Document Engine. No iniciar integración productiva sin validar este núcleo.
+
+## v0.0.14 — Document Engine (V01 parcial)
+
+Siete rutas del inventario: `flush-document` (Cargo.toml, lib.rs, project.rs, entity.rs) y `flush-assets` (Cargo.toml, lib.rs, registry.rs). Modelo autoritativo Rust con proyecto, composición, capa, entidad, componentes nativos Transform/Appearance, referencias a recursos y extensiones opacas. IDs monotónicos por proyecto, FPS/duración racionales, orden explícito, validación iterativa de jerarquía, rechazo de referencias ausentes y bloqueo heredado. Las operaciones iniciales crean escenas, capas y entidades, registran recursos y editan propiedades soportadas. No hay dispatch, historial, geometría, tracks, símbolos, operaciones de anidación ni bridge. La UI sigue siendo mockup. `ProjectSnapshot` es una copia separada; `snapshot-json` habilita serde/serde_json y un round-trip de desarrollo (no el contenedor .flush ni una garantía de migración).
+
+- `npm run test:core`: regresiones Node y pruebas Rust sin resolución de paquetes externos mediante rustc, excluyendo JSON. Requiere Python, Rust 1.90.0 y linker del host. `npm run test:document` es un alias.
+- `cargo test -p flush-document -p flush-assets`: comprueba también JSON con el feature por defecto; Cargo puede resolver dependencias del workspace y requiere acceso a crates.io.
+- `python scripts/verificar.py --native`: también comprueba renderer y candidatos nativos y compara PNG. Ejecutar los cuatro candidatos en el hardware real según sus README; guardar resultados de tres repeticiones de cada configuración en benchmarks/lab. A01 sigue abierto.
+- No se requiere npm install para el editor. Compilación Rust y pruebas nativas no ejecutadas en el entorno de entrega; no se genera Cargo.lock artificialmente.

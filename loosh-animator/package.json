@@ -1,0 +1,24 @@
+{
+  "name": "flush",
+  "version": "0.0.16",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "enable:vite": "node scripts/enable-vite.mjs",
+    "test:ui": "node --test scripts/test-docks.mjs",
+    "test:contracts": "node --test scripts/test-contracts.mjs",
+    "test:lab": "node --test scripts/test-lab.mjs",
+    "test:render": "node --test scripts/test-render.mjs",
+    "render:reference": "node scripts/render-reference.mjs",
+    "test:core": "python scripts/verificar.py --core",
+    "test:document": "python scripts/verificar.py --core",
+    "test:commands": "python scripts/verificar.py --core",
+    "test:bridge": "node --test scripts/test-bridge.mjs",
+    "generate:contracts": "node scripts/generate-contracts.mjs",
+    "test:bridge:native": "node scripts/test-bridge-native.mjs"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
