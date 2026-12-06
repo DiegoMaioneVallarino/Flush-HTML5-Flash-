@@ -1,8 +1,8 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 06
+DOCUMENTO MAESTRO  /  REVISIÓN 07
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.19
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.20
 
 Corte: 3 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
@@ -10,14 +10,15 @@ Corte: 3 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 
 | Indicador | Resultado | Interpretación |
 | --- | --- | --- |
-| Entregas del plan de 20 | 16/20 (80 %) | v0.0.4–v0.0.19; no es avance total del producto. |
-| Rutas del inventario presentes | 127/337 (37.7 %) | Presencia de archivo, no implementación completa. |
+| Entregas del plan de 20 | 17/20 (85 %) | v0.0.4–v0.0.20; no es avance total del producto. |
+| Rutas del inventario presentes | 131/337 (38.9 %) | Presencia de archivo, no implementación completa. |
 | Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
 | Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
 | Pruebas de entrega v0.0.16 | 58/58 Node | 5 nuevas pruebas Rust escritas; wire nativo pendiente. |
 | Pruebas de entrega v0.0.17 | 63/63 Node | 5 pruebas Rust nuevas escritas; smoke nativo y gestos en navegador pendientes. |
 | Pruebas de entrega v0.0.18 | 70/70 Node | Chromium aislado con proyección simulada; Rust/wire pendientes. |
 | Pruebas de entrega v0.0.19 | 73/73 Node | Seis pruebas Rust escritas y smoke de persistencia pendientes. |
+| Pruebas de entrega v0.0.20 | 76/76 Node | Cuatro nuevas pruebas Rust y smoke de jerarquía escritos, no ejecutados. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -226,20 +227,26 @@ Validación: 73/73 Node (26 UI, 15 contratos, 5 lab, 5 render, 8 bridge, 5 geome
 
 Verificador sin flags en Node v22.16.0: 26 UI + 15 contratos + 5 lab + 5 render + 8 bridge + 5 geometría + 6 selección = 70/70, cero fallos. Se añadieron seis tests T01 (pintura superior, bloqueo y visibilidad, esquinas, transformación inversa, trazo, límites/multiselección, comando TRF y transpilación) y uno de rechazo de filas de host antiguo; se amplió la prueba de lista permitida HTTP. En Chromium local aislado, usando Workspace y una proyección simulada, se verificó selección por clic, arrastre sin confirmaciones intermedias, una llamada de traslado al soltar, cancelación mediante Escape y refresco de posición en P01. Captura `loosh_v018_selection_preview.png` corresponde a dicha prueba, no a una ejecución Rust. Se amplió la prueba Rust existente de geometry para verificar metadatos y el smoke nativo para comprobar traslado múltiple y undo/redo exactos; no se ejecutaron porque no hay compilador en el entorno. Se mantienen 56 tests Rust de núcleo esperados, no certificados. No se hizo typecheck integral ni prueba Windows nueva.
 
+### v0.0.20 · Nested Editing (V02 inicial)
+
+Nuevas rutas del inventario: `engine/crates/flush-document/src/hierarchy.rs`, `engine/crates/flush-commands/src/hie.rs`, `engine/crates/flush-engine/tests/anidacion.rs`, `tests/aceptacion/v02-anidacion.md`. HIE-002 (agrupar), HIE-003 (desagrupar) y TRF-011 (cambiar padre) registrados como código pendiente de prueba nativa. Agrupación limitada a 2–128 hermanos contiguos, misma capa; grupo neutro con matriz identidad. Reparent de una entidad en la misma capa, destino grupo o raíz, al final del orden del destino, preservación de matriz global mediante inversa y descomposición canónica QR con escala firmada y sesgo X. Se rechazan ciclos, singularidades, pérdida numérica excesiva, bloqueos y grupos con apariencia/recursos/extensiones al desagrupar. Los parches estructurales almacenan los registros cambiados (máximo 256 y estimación de 1 MiB, un parche jerárquico por transacción), restauran exactamente valores e IDs al deshacer/rehacer y conservan contador monotónico. Proyección de geometría recorre capas y grupos, matrices globales, visibilidad/bloqueo heredados. P03 consume entidades reales paginadas, permite entrar/salir, seleccionar grupos y ejecutar comandos; T01 solo selecciona y mueve hojas inmediatas del contexto. T14 solo crea en raíz; P01 sigue lectura de hojas. Los grupos no se mueven desde canvas. Sin edición de capas, T02, drag/drop nativo, transformadores ni composición de apariencia de grupos. Diseño general intacto. Persistencia usa el modelo existente; no certificada con jerarquías todavía.
+
+Validación de entrega: 76/76 Node (26 UI, 15 contratos, 5 lab, 5 render, 8 bridge, 5 geometry, 9 selection, 3 persistence), cero fallos. Tres pruebas nuevas: contexto, comandos y rutas; prueba HTTP ampliada para permitir solo comandos explícitos de jerarquía. Cuatro pruebas nativas escritas en anidacion.rs: agrupación/ID/orden/undo, reparent afín con reflexión y sesgo/desagrupación, ciclo/bloqueo/no contigüidad/singularidad y proyección heredada. Se amplió el smoke de bridge para agrupar, reparent, desagrupar y undo/redo. Servidor offline: ocho recursos HTTP respondieron 200. Sin rustc, sin typecheck integral y sin prueba de interacción del navegador en esta entrega. No se han validado V01, V02 ni A01. La primera ejecución Rust en Windows v0.0.14 sigue siendo la última evidencia nativa disponible.
+
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
 | A00 | 19 | 19 | Propuestas; aprobación pendiente |
 | A01 | 38 | 36 | Sin Cargo.lock ni shader productivo |
 | V01 | 83 | 66 | Documento, comandos, bridge, geometría, selección y persistencia parcial; UI mixta |
-| V02 | 15 | 3 | Solo UI |
+| V02 | 15 | 7 | UI y jerarquía inicial; nativo pendiente |
 | V03 | 18 | 2 | Solo UI |
 | V06 | 7 | 1 | Biblioteca mock |
 | V04–V05, V07–V18 | 157 | 0 | Futuros |
-| Total | 337 | 127 | 37.7 % presencia, no avance funcional |
+| Total | 337 | 131 | 38.9 % presencia, no avance funcional |
 
 Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
 
@@ -248,18 +255,17 @@ Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0
 
 ## 06  /  Roadmap y puertas de aceptación
 
-Plan de 20 entregas acordado desde v0.0.4: 16 entregadas y 4 previstas. Las microversiones no equivalen a los hitos verticales de producto.
+Plan de 20 entregas acordado desde v0.0.4: 17 entregadas y 3 previstas. Las microversiones no equivalen a los hitos verticales de producto.
 
 | Próxima versión | Alcance previsto | Hito |
 | --- | --- | --- |
-| 0.0.20 | Nested Editing: capas, grupos, entrar/salir, reparent. | V02 |
 | 0.0.21 | Transformation Engine: pivote, escala, rotación, snap y alineación. | V02 |
 | 0.0.22 | Timeline Engine: tiempo, tracks y evaluación inicial. | V03 |
 | 0.0.23 | First Animation: dos claves, play/seek, secuencia PNG. | V03 |
 
 ### Puertas que todavía no están cerradas
 
-A00: revisión y aprobación de alcance, contratos y ADR críticos. A01: ejecutar hosts, medir en hardware real, verificar PNG Rust, seleccionar backend y fallback. V01: crear rectángulo, seleccionar/mover, undo/redo, guardar y reabrir desde el editor; código de guardado/reapertura por host incorporado, falta validación nativa del flujo completo y selector de archivos. V02/V03: solo adelantos visuales y base matemática; no declarar completados.
+A00: revisión y aprobación de alcance, contratos y ADR críticos. A01: ejecutar hosts, medir en hardware real, verificar PNG Rust, seleccionar backend y fallback. V01: crear rectángulo, seleccionar/mover, undo/redo, guardar y reabrir desde el editor; código de guardado/reapertura por host incorporado, falta validación nativa del flujo completo y selector de archivos. V02: jerarquía inicial escrita, falta validación nativa y completar herramientas/edición de capas. V03: adelantos visuales y base matemática; no declarar completados.
 
 ### Horizonte posterior a v0.0.23
 
@@ -278,7 +284,7 @@ Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha ca
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
 ```
 
-Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.19; aún no hay resultados del núcleo de v0.0.15–v0.0.19. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.20; aún no hay resultados del núcleo de v0.0.15–v0.0.20. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
 
 ```cmd
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
@@ -325,3 +331,5 @@ Formato para futuras entradas: versión / fecha / hito / archivo o módulo / cam
 8. ZIP Loosh_Animator_0.0.17_First_Geometry.zip, fuentes v0.0.18, auditoría de 337 rutas, verificador Node y prueba Chromium aislada con proyección simulada. Sin resultados de Rust nativo nuevos.
 
 9. ZIP Loosh_Animator_0.0.18_Selection_Movement.zip, código v0.0.19, auditoría de 337 rutas y salida del verificador Node. Rust, smoke nativo y pruebas físicas pendientes.
+
+10. ZIP Loosh_Animator_0.0.19_Persistence.zip, fuentes de v0.0.20, inventario cotejado y verificador Node sin flags. Rust y aceptación visual pendientes.

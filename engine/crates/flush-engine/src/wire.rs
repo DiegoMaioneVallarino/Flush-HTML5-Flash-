@@ -21,6 +21,9 @@ fn targets(t:Vec<Target>)->Vec<EntityAddress>{t.into_iter().map(|t|EntityAddress
 #[derive(Deserialize)]#[serde(rename_all="snake_case")]enum WireSpace{Scene,Parent,Local}
 #[derive(Deserialize)]#[serde(tag="id",deny_unknown_fields)]
 enum WireCommand {
+    #[serde(rename="HIE-002")] Group{targets:Vec<Target>,name:String},
+    #[serde(rename="HIE-003")] Ungroup{targets:Vec<Target>},
+    #[serde(rename="TRF-011")] Reparent{targets:Vec<Target>,parent:Option<Target>,#[serde(rename="preserveWorld")] preserve_world:bool},
     #[serde(rename="VEC-003")] Rectangle{composition:CompositionId,layer:flush_types::LayerId,origin:Vec2,width:f64,height:f64,radii:[f64;4],appearance:flush_document::Appearance},
     #[serde(rename="DOC-008")] Configure{composition:CompositionId,width:u32,height:u32,fps_n:String,fps_d:String,frames:String},
     #[serde(rename="DOC-009")] Validate,
@@ -37,6 +40,9 @@ fn decimal(s:&str)->Result<u64,SessionError>{if s.is_empty()||s.len()>20||!s.byt
 fn hex(s:&str)->Option<u128>{if s.len()!=32||!s.bytes().all(|c|c.is_ascii_hexdigit()){return None;}u128::from_str_radix(s,16).ok().filter(|x|*x!=0)}
 impl WireCommand {
     fn convert(self,project:ProjectId)->Result<Command,SessionError>{Ok(match self{
+        Self::Group{targets:t,name}=>Command::Edit(Edit::Group{targets:targets(t),name}),
+        Self::Ungroup{targets:t}=>Command::Edit(Edit::Ungroup{targets:targets(t)}),
+        Self::Reparent{targets:t,parent,preserve_world}=>{if !preserve_world{return Err(CommandError::Unsupported.into())}Command::Edit(Edit::Reparent{targets:targets(t),parent:parent.map(|a|EntityAddress{root:a.root,entity:a.entity,instance_path:a.instance_path})})},
         Self::Rectangle{composition,layer,origin,width,height,radii,appearance}=>Command::Edit(Edit::CreateRectangle{composition,layer,origin,rectangle:flush_geometry::Rectangle{width,height,radii},appearance}),
         Self::Configure{composition,width,height,fps_n,fps_d,frames}=>{let fps=PositiveRational::new(decimal(&fps_n)?,decimal(&fps_d)?).map_err(CommandError::Document)?;let settings=SceneSettings::from_frames(width,height,fps,decimal(&frames)?).map_err(CommandError::Document)?;Command::Edit(Edit::Configure{composition,settings})},
         Self::Validate=>Command::Validate{project_id:project},Self::Undo=>Command::Undo,Self::Redo=>Command::Redo,Self::Navigate{entry_id}=>Command::NavigateHistory{entry_id:decimal(&entry_id)?},
@@ -102,6 +108,9 @@ export type Transform = {position:Vec2;depth:number;pivot:Vec2;rotation:number;s
 export type Appearance = {fill:Paint;stroke:Stroke;opacity:number;blend_mode:BlendMode;visible:boolean};
 export type Target = {root:Id;entity:Id;instance_path:Id[]};
 export type Command =
+ | {id:'HIE-002';targets:Target[];name:string}
+ | {id:'HIE-003';targets:Target[]}
+ | {id:'TRF-011';targets:Target[];parent:Target|null;preserveWorld:true}
  | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];appearance:Appearance}
  | {id:'DOC-008';composition:Id;width:number;height:number;fps_n:string;fps_d:string;frames:string}
  | {id:'DOC-009'|'EDT-001'|'EDT-002'}

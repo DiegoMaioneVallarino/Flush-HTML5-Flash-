@@ -1,10 +1,14 @@
-# Loosh Animator · v0.0.19 — Persistence (V01 parcial)
+# Loosh Animator · v0.0.20 — Nested Editing (V02 parcial)
 
 **Estado actual:** [Documento maestro de avance](docs/DEVELOPMENT_PROGRESS.md). Interfaz offline de muestra y modo optativo de lienzo Rust de prueba con T14, T01, selección, movimiento y undo/redo; nuevo núcleo pendiente de validación nativa. A01 permanece abierto.
 
 - `npm run dev`: interfaz sin instalación npm.
 - `python scripts/verificar.py --core`: regresiones Node y compilación directa del núcleo Rust (incluidos comandos), sin dependencias externas.
 - `python scripts/verificar.py --native`: también Cargo, JSON y comparación PNG Rust; requiere dependencias.
+
+### v0.0.20
+
+`flush-document/hierarchy.rs` y `flush-commands/hie.rs`: HIE-002 agrupa hermanos contiguos, HIE-003 desagrupa un grupo neutro, TRF-011 cambia el padre de una entidad en la misma capa preservando su matriz global. Se usa descomposición afín canónica con comprobación relativa de error; se rechazan matrices singulares o mal condicionadas. Parches retienen registros cambiados, no snapshots completos permanentes (máximo estimado 1 MiB y 256 registros, un parche de jerarquía por transacción). El contador de IDs nunca retrocede. Proyección geométrica recorre grupos y capas, compone matrices e incorpora bloqueo/visibilidad heredados. P03 muestra hijos del contexto, permite entrar/salir y ejecutar los tres comandos; T01 selecciona/mueve hojas inmediatas. T14 crea solo en raíz. Sin cambios de layout general ni dependencias npm/Rust nuevas. Límites: no edición de capas, no arrastre de grupos desde lienzo ni reparent por drag/drop, no T02 ni nueva geometría, P01 lectura. Ver `tests/aceptacion/v02-anidacion.md`. 76/76 pruebas Node; cuatro pruebas Rust nuevas y smoke de wire escritos, pendientes de ejecución. No se certifica V01/V02/A01.
 
 ### v0.0.19
 

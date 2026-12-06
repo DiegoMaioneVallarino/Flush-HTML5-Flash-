@@ -1,7 +1,7 @@
 use crate::{CommandError,transaction::{Patch,replay,changes,ChangeSet}};
 use flush_document::Project;
-/// A bounded, in-memory linear history. Patch payloads are fixed-sized authored
-/// values; no complete project snapshots retained here.
+/// A bounded, in-memory linear history. Patches retain authored values and bounded changed hierarchy records;
+/// no complete project snapshots retained here.
 pub const MAX_HISTORY:usize=128;
 #[derive(Debug,Clone)]
 pub struct HistoryEntry { pub id:u64,pub label:String,pub command_ids:Vec<&'static str>,pub patch_count:usize,pub(crate) patches:Vec<Patch> }

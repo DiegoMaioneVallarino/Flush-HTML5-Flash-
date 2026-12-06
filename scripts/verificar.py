@@ -40,6 +40,10 @@ def verify_core():
   subprocess.run([str(work/('geometry_command_test'+suffix))],cwd=ROOT,check=True)
   compile('--crate-name','flush_engine','--test','engine/crates/flush-engine/src/lib.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',work/('engine_test'+suffix))
   subprocess.run([str(work/('engine_test'+suffix))],cwd=ROOT,check=True)
+  englib=work/'libflush_engine.rlib'
+  compile('--crate-name','flush_engine','--crate-type','rlib','engine/crates/flush-engine/src/lib.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',englib)
+  compile('--crate-name','nesting_test','--test','engine/crates/flush-engine/tests/anidacion.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','--extern',f'flush_engine={englib}','-o',work/('nesting_test'+suffix))
+  subprocess.run([str(work/('nesting_test'+suffix))],cwd=ROOT,check=True)
  print('PASS: core Rust tests (types, math, assets, geometry, document, commands, engine), no external package resolution. JSON/wire features excluded.')
 
 def main():

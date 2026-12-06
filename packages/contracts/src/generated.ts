@@ -14,6 +14,9 @@ export type Transform = {position:Vec2;depth:number;pivot:Vec2;rotation:number;s
 export type Appearance = {fill:Paint;stroke:Stroke;opacity:number;blend_mode:BlendMode;visible:boolean};
 export type Target = {root:Id;entity:Id;instance_path:Id[]};
 export type Command =
+ | {id:'HIE-002';targets:Target[];name:string}
+ | {id:'HIE-003';targets:Target[]}
+ | {id:'TRF-011';targets:Target[];parent:Target|null;preserveWorld:true}
  | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];appearance:Appearance}
  | {id:'DOC-008';composition:Id;width:number;height:number;fps_n:string;fps_d:string;frames:string}
  | {id:'DOC-009'|'EDT-001'|'EDT-002'}

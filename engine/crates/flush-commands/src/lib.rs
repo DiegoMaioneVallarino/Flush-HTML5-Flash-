@@ -5,6 +5,7 @@ mod vec;
 mod doc;
 mod edt;
 mod trf;
+mod hie;
 mod transaction;
 mod history;
 mod dispatch;

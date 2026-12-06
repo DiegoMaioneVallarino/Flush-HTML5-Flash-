@@ -14,3 +14,11 @@ export function marquee(rows:GeometryRow[],b:Box):Id[]{return rows.filter(r=>{if
 export function selectionChange(previous:Id[],ids:Id[],mode:'replace'|'toggle'|'add'):Id[]{if(mode==='replace')return [...new Set(ids)];const out=new Set(previous);for(const id of ids){if(mode==='toggle'&&out.has(id))out.delete(id);else out.add(id);}return [...out];}
 export function pruneSelection(rows:GeometryRow[],ids:Id[]):Id[]{const valid=new Set(rows.filter(selectable).map(r=>r.id));return [...new Set(ids)].filter(id=>valid.has(id));}
 export function moveCommand(composition:Id,ids:Id[],delta:Vec2):Command|null{if(!ids.length||!Number.isFinite(delta.x)||!Number.isFinite(delta.y)||(!delta.x&&!delta.y))return null;return {id:'TRF-001',targets:[...new Set(ids)].map(entity=>({root:composition,entity,instance_path:[]})),delta,space:'scene'};}
+
+// Context is session-only. Geometry stays visible globally, but only immediate children are selectable.
+import type {EntityRow} from '../../../../packages/contracts/src/generated.ts';
+type ContextProjection={rows:GeometryRow[];entities?:EntityRow[];context?:Id|null};
+export function validContext(entities:EntityRow[],id:Id|null|undefined):Id|null{return id&&entities.some(e=>e.id===id&&e.kind==='Group')?id:null;}
+export function contextRows(n:ContextProjection):GeometryRow[]{if(!n.entities)return n.rows;const ids=new Set(n.entities.filter(e=>e.parent===(n.context??null)).map(e=>e.id));return n.rows.filter(r=>ids.has(r.id));}
+export function contextSelection(n:ContextProjection,ids:Id[]):Id[]{const result=pruneSelection(contextRows(n),ids);if(n.entities){const groups=new Set(n.entities.filter(e=>e.kind==='Group'&&e.parent===(n.context??null)&&!e.locked&&e.visible).map(e=>e.id));for(const id of ids)if(groups.has(id)&&!result.includes(id))result.push(id);}return result;}
+export function hierarchyCommand(scene:Id,ids:Id[],kind:'group'|'ungroup'|'reparent',parent:Id|null=null):Command|null{const targets=[...new Set(ids)].map(entity=>({root:scene,entity,instance_path:[]}));if(kind==='group')return targets.length>=2?{id:'HIE-002',targets,name:'Grupo'}:null;if(targets.length!==1)return null;return kind==='ungroup'?{id:'HIE-003',targets}:{id:'TRF-011',targets,parent:parent?{root:scene,entity:parent,instance_path:[]}:null,preserveWorld:true};}

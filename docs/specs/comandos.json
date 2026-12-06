@@ -3047,8 +3047,14 @@
         "testId": "TRF-011.acceptance",
         "status": "planned"
       },
-      "notes": "Rechazar ciclo e inversa singular; conservar mundo si solicitado.",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "notes": "Rechazar ciclo e inversa singular; conservar mundo si solicitado. V02 inicial: una capa, grupo de hermanos contiguos, desagrupar/cambiar padre de una entidad, preserveWorld=true; validación nativa pendiente.",
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "status": "code-pending-native-test",
+        "version": "0.0.20",
+        "handler": "engine/crates/flush-commands/src/hie.rs",
+        "scope": "same-layer hierarchy; structural patches; native tests pending"
+      }
     },
     {
       "id": "TRF-012",
@@ -3238,8 +3244,14 @@
         "testId": "HIE-002.acceptance",
         "status": "planned"
       },
-      "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "notes": " V02 inicial: una capa, grupo de hermanos contiguos, desagrupar/cambiar padre de una entidad, preserveWorld=true; validación nativa pendiente.",
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "status": "code-pending-native-test",
+        "version": "0.0.20",
+        "handler": "engine/crates/flush-commands/src/hie.rs",
+        "scope": "same-layer hierarchy; structural patches; native tests pending"
+      }
     },
     {
       "id": "HIE-003",
@@ -3288,8 +3300,14 @@
         "testId": "HIE-003.acceptance",
         "status": "planned"
       },
-      "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "notes": " V02 inicial: una capa, grupo de hermanos contiguos, desagrupar/cambiar padre de una entidad, preserveWorld=true; validación nativa pendiente.",
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "status": "code-pending-native-test",
+        "version": "0.0.20",
+        "handler": "engine/crates/flush-commands/src/hie.rs",
+        "scope": "same-layer hierarchy; structural patches; native tests pending"
+      }
     },
     {
       "id": "HIE-004",
