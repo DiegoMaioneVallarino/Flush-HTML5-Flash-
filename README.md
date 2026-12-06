@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.36 — Vector Eraser (V04)
+# Loosh Animator · v0.0.37 — Line Tool (V04)
+
+### v0.0.37
+
+T13 Line Tool: arrastra en el lienzo de escritura Rust para crear un trazado abierto de dos anclas mediante VEC-001. P02: grosor 0.1–100 y base angular. Shift ajusta dirección a múltiplos de 45° relativos a esa base; sin Shift se ajustan los extremos a guías/cuadrícula visibles cuando el ajuste esté activo y dentro de tolerancia. Con Shift prevalece el ángulo en el extremo final. El color oscuro es provisional; no hay snap a otras geometrías. Un gesto, una operación; Escape cancela. `npm run test:line`: siete pruebas Node. Rust y navegador pendientes, sin cambios de formato o dependencias. A01–V04 abiertos.
 
 ### v0.0.36
 
