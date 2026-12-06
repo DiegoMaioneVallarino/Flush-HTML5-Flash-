@@ -4801,7 +4801,11 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "status": "code-pending-native-test",
+        "scope": "Experimental wire variant: composition, entity, scene-space start/end; one interior transverse contact on open stroke-only root path. Original target/parameter contract remains proposed."
+      }
     },
     {
       "id": "VEC-010",

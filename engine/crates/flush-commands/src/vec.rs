@@ -136,3 +136,49 @@ pub(crate) fn fill_region(p:&mut Project,patches:&mut Vec<Patch>,composition:Com
  if order.pop()!=Some(id){return Err(CommandError::InvalidPayload)}order.insert(index,id);*p=Project::from_snapshot(snapshot)?;
  patches.push(Patch::InsertRoot{composition,entity:p.entity(composition,id)?.clone(),index});Ok(())
 }
+
+/// Experimental straight knife: cut one open stroke at a single interior
+/// transverse candidate. Both resulting contours retain the entity and style.
+/// No flattening or snapping of the authored cubic; no closed-shape cutting.
+pub(crate) fn knife_cut(p:&mut Project,patches:&mut Vec<Patch>,composition:CompositionId,entity:flush_types::EntityId,start:Vec2,end:Vec2)->Result<(),CommandError>{
+ use flush_geometry::{CubicBezier,VectorPath,Contour,IntersectionOptions,CurveContacts,ContactKind,intersect_cubics};
+ use flush_types::{Paint,VertexId,SegmentId};
+ let bad=|_:flush_geometry::PathError|CommandError::InvalidPayload;
+ if patches.len()>=MAX_PATCHES{return Err(CommandError::BudgetExceeded)}
+ if !start.is_finite()||!end.is_finite()||(end.x-start.x).hypot(end.y-start.y)<1e-6{return Err(CommandError::InvalidPayload)}
+ let c=p.composition(composition)?;if !c.tracks.is_empty(){return Err(CommandError::Unsupported)}
+ flush_document::hierarchy::editable(c,entity)?;
+ let before=p.entity(composition,entity)?.clone();let mut after=before.clone();
+ let a=before.components.appearance.ok_or(CommandError::InvalidPayload)?;
+ if !a.visible||a.opacity<=0.||a.fill!=Paint::None||a.stroke.width<=0.||!matches!(a.stroke.paint,Paint::Solid(color) if color.a>0.)||before.components.primitive.is_some(){return Err(CommandError::Unsupported)}
+ let layer=c.layers.get(&before.layer_id).ok_or(DocumentError::MissingLayer)?;
+ if !layer.ordered_root_entities.contains(&entity)||!layer.visible||layer.locked||layer.parent_layer.is_some()||layer.kind!=flush_document::LayerKind::Drawing||(c.layers.values().any(|v|v.solo)&&!layer.solo){return Err(CommandError::Unsupported)}
+ let path=before.components.vector_path.as_ref().ok_or(CommandError::InvalidPayload)?;
+ if path.contours().iter().any(|v|v.closed){return Err(CommandError::Unsupported)}
+ let total=path.contours().iter().map(|v|v.segments.len()).sum::<usize>();if total>128{return Err(CommandError::BudgetExceeded)}
+ let world=flush_document::hierarchy::world(c,entity)?;
+ let mix=|t:f64|Vec2::new(start.x+(end.x-start.x)*t,start.y+(end.y-start.y)*t);
+ let blade=CubicBezier::new([start,mix(1./3.),mix(2./3.),end]).map_err(bad)?;
+ let opts=IntersectionOptions{max_visits:8192,..Default::default()};let mut hit=None;
+ for (ci,contour) in path.contours().iter().enumerate(){for (si,s) in contour.segments.iter().enumerate(){
+  let local=path.curve(s.id).map_err(bad)?.points();let mut pts=local;
+  for v in &mut pts{*v=world.transform_point(*v).map_err(|_|CommandError::InvalidPayload)?;}
+  let curve=CubicBezier::new(pts).map_err(bad)?;
+  let contacts=intersect_cubics(curve,blade,opts).map_err(|e|match e{flush_geometry::IntersectionError::BudgetExceeded=>CommandError::BudgetExceeded,_=>CommandError::InvalidPayload})?;
+  let CurveContacts::Candidates(contacts)=contacts else{return Err(CommandError::Unsupported)};
+  for h in contacts{if !h.within_tolerance||h.kind!=ContactKind::TransverseCandidate||h.t<=1e-5||h.t>=1.-1e-5||h.u<=1e-5||h.u>=1.-1e-5||hit.is_some(){return Err(CommandError::Unsupported)}hit=Some((ci,si,s.id,h.t));}
+ }}
+ let Some((ci,si,segment,t))=hit else{return Ok(())};
+ let count:usize=c.entities.values().filter_map(|e|e.components.vector_path.as_ref()).flat_map(|p|p.contours()).map(|v|v.segments.len()).sum();if count>=8192{return Err(CommandError::BudgetExceeded)}
+ let base=p.reserve_geometry_ids(3)?;
+ let first=VertexId::from_u128(base).map_err(|_|CommandError::InvalidPayload)?;let second=VertexId::from_u128(base+1).map_err(|_|CommandError::InvalidPayload)?;let new_seg=SegmentId::from_u128(base+2).map_err(|_|CommandError::InvalidPayload)?;
+ let mut split=path.clone();split.split_segment(segment,t,first,new_seg).map_err(bad)?;
+ let mut contours=split.contours().to_vec();let original=contours.remove(ci);let mid=si+1;
+ let left=Contour{closed:false,vertices:original.vertices[..=mid].to_vec(),segments:original.segments[..mid].to_vec()};
+ let mut right=Contour{closed:false,vertices:original.vertices[mid..].to_vec(),segments:original.segments[mid..].to_vec()};
+ right.vertices[0].id=second;right.segments[0].from=second;
+ contours.insert(ci,left);contours.insert(ci+1,right);
+ after.components.vector_path=Some(VectorPath::new(path.id(),path.winding(),contours).map_err(bad)?);
+ let mut snapshot=p.snapshot();snapshot.compositions.get_mut(&composition).ok_or(DocumentError::MissingComposition)?.entities.insert(entity,after.clone());*p=Project::from_snapshot(snapshot)?;
+ patches.push(Patch::Hierarchy{composition,entities:vec![(entity,Some(before),Some(after))],layers:vec![]});Ok(())
+}

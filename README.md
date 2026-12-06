@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.34 — Fill Tool (V04)
+# Loosh Animator · v0.0.35 — Knife Tool (V04)
+
+### v0.0.35
+
+T18 + VEC-009 experimental: selecciona un trazado abierto sin relleno y arrastra un corte recto. Un único contacto transversal interior permite dividir la cúbica local en dos contornos con extremos independientes dentro de la misma entidad. Conserva estilo, IDs existentes y primer segmento; reserva tres nuevos IDs. No-op si no hay contacto; rechaza ambiguos, tangencias, extremos, múltiples contactos, grupos, primitivos y composiciones animadas. P02 solo ofrece Recto; libre, snap y corte de figuras cerradas pendientes. Formato 4 sin cambios. `npm run test:knife` verifica integración simulada y permisos; cuatro pruebas Rust escritas pero no ejecutadas. `python scripts/validate-native.py` para la consolidación. A01–V04 siguen abiertos.
 
 ### v0.0.34
 

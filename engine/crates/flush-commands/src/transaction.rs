@@ -28,6 +28,7 @@ pub enum Edit {
     MoveTangent {composition:CompositionId,entity:EntityId,vertex:flush_types::VertexId,outgoing:bool,position:Vec2,smooth:bool},
     CreatePath {composition:CompositionId,layer:LayerId,anchors:Vec<crate::PenAnchor>,closed:bool,appearance:Appearance},
     CreatePrimitive {composition:CompositionId,layer:LayerId,origin:Vec2,primitive:flush_geometry::ParametricShape,appearance:Appearance},
+    KnifeCut {composition:CompositionId,entity:EntityId,start:Vec2,end:Vec2},
     FillRegion {composition:CompositionId,layer:LayerId,point:Vec2,fill:Paint,gap_tolerance:f64},
     ConvertPrimitive {composition:CompositionId,entity:EntityId},
     CreateRectangle {composition:CompositionId,layer:LayerId,origin:Vec2,rectangle:Rectangle,appearance:Appearance},
@@ -43,7 +44,7 @@ pub enum Edit {
     Blending { targets:Vec<EntityAddress>, mode:BlendMode },
 }
 impl Edit {
-    pub fn id(&self)->&'static str { match self { Self::CreateTrack{..}|Self::RemoveTrack{..}=>"TIM-013",Self::CreateKey{..}=>"ANI-001",Self::RemoveKey{..}=>"ANI-002",Self::MoveKey{..}=>"ANI-003",Self::KeyValue{..}=>"ANI-004",Self::KeyInterpolation{..}=>"ANI-007",Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::SplitPath{..}=>"VEC-004",Self::MoveVertex{..}=>"VEC-006",Self::MoveTangent{..}=>"VEC-007",Self::CreatePath{..}=>"VEC-001",Self::CreateRectangle{..}|Self::CreatePrimitive{..}=>"VEC-003",Self::FillRegion{..}=>"VEC-016",Self::ConvertPrimitive{..}=>"VEC-017", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Rotate{..}=>"TRF-002",Self::Scale{..}=>"TRF-003",Self::Skew{..}=>"TRF-004",Self::Pivot{..}=>"TRF-005",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
+    pub fn id(&self)->&'static str { match self { Self::CreateTrack{..}|Self::RemoveTrack{..}=>"TIM-013",Self::CreateKey{..}=>"ANI-001",Self::RemoveKey{..}=>"ANI-002",Self::MoveKey{..}=>"ANI-003",Self::KeyValue{..}=>"ANI-004",Self::KeyInterpolation{..}=>"ANI-007",Self::Group{..}=>"HIE-002",Self::Ungroup{..}=>"HIE-003",Self::Reparent{..}=>"TRF-011",Self::SplitPath{..}=>"VEC-004",Self::MoveVertex{..}=>"VEC-006",Self::MoveTangent{..}=>"VEC-007",Self::CreatePath{..}=>"VEC-001",Self::CreateRectangle{..}|Self::CreatePrimitive{..}=>"VEC-003",Self::KnifeCut{..}=>"VEC-009",Self::FillRegion{..}=>"VEC-016",Self::ConvertPrimitive{..}=>"VEC-017", Self::Configure{..}=>"DOC-008",Self::Translate{..}=>"TRF-001",Self::Rotate{..}=>"TRF-002",Self::Scale{..}=>"TRF-003",Self::Skew{..}=>"TRF-004",Self::Pivot{..}=>"TRF-005",Self::Fill{..}=>"APP-001",Self::Stroke{..}=>"APP-002",Self::Opacity{..}=>"APP-005",Self::Blending{..}=>"APP-006" } }
 }
 #[derive(Debug,Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Invalidation { Composition, WorldBounds, Material, GeometryMaterial }
@@ -104,6 +105,7 @@ pub(crate) fn stage(project:&Project,edits:&[Edit])->Result<(Project,Vec<Patch>)
             Edit::SplitPath{..}|Edit::MoveVertex{..}|Edit::MoveTangent{..}=>crate::vec::edit_path(&mut candidate,&mut patches,edit)?,
             Edit::CreatePath{composition,layer,anchors,closed,appearance}=>crate::vec::create_path(&mut candidate,&mut patches,*composition,*layer,anchors,*closed,*appearance)?,
             Edit::CreatePrimitive{composition,layer,origin,primitive,appearance}=>crate::vec::create_primitive(&mut candidate,&mut patches,*composition,*layer,*origin,*primitive,*appearance)?,
+            Edit::KnifeCut{composition,entity,start,end}=>crate::vec::knife_cut(&mut candidate,&mut patches,*composition,*entity,*start,*end)?,
             Edit::FillRegion{composition,layer,point,fill,gap_tolerance}=>crate::vec::fill_region(&mut candidate,&mut patches,*composition,*layer,*point,*fill,*gap_tolerance)?,
             Edit::ConvertPrimitive{composition,entity}=>crate::vec::convert_primitive(&mut candidate,&mut patches,*composition,*entity)?,
             Edit::CreateRectangle{composition,layer,origin,rectangle,appearance}=>crate::vec::create(&mut candidate,&mut patches,*composition,*layer,*origin,*rectangle,*appearance)?,

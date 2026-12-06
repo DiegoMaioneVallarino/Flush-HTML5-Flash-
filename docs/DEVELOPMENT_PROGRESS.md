@@ -1,17 +1,17 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 21
+DOCUMENTO MAESTRO  /  REVISIÓN 22
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.34
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.35
 
-Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
+Corte: 5 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
 ### Estado en este corte
 
 | Indicador | Resultado | Interpretación |
 | --- | --- | --- |
 | Entregas del plan de 20 | 20/20 (100 %) | v0.0.4–v0.0.23; no es avance total del producto. |
-| Rutas del inventario presentes | 163/337 (48.4 %) | Presencia de archivo, no implementación completa. |
+| Rutas del inventario presentes | 164/337 (48.7 %) | Presencia de archivo, no implementación completa. |
 | Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
 | Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
 | Pruebas de entrega v0.0.16 | 58/58 Node | 5 nuevas pruebas Rust escritas; wire nativo pendiente. |
@@ -33,6 +33,7 @@ Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Pruebas de entrega v0.0.32 | 126/126 Node + 4/4 Python | Dos comprobaciones estructurales nuevas; 13 pruebas Rust de regiones escritas, no ejecutadas. |
 | Pruebas de entrega v0.0.33 | 128/128 Node + 4/4 Python | Dos comprobaciones estructurales nuevas; 12 pruebas Rust de booleanas escritas, no ejecutadas. |
 | Pruebas de entrega v0.0.34 | 134/134 Node + 4/4 Python | Seis nuevas pruebas Node; cuatro pruebas Rust de relleno escritas, no ejecutadas. |
+| Pruebas de entrega v0.0.35 | 140/140 Node + 4/4 Python | Seis nuevas pruebas Node; cuatro pruebas Rust de corte escritas, no ejecutadas. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -263,7 +264,7 @@ Evidencia: `python scripts/verificar.py` sin flags: 87/87 Node (82 regresiones y
 
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.33 amplía las mismas rutas de regiones sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.34 añade T19-fill.ts (163 presentes, 174 ausentes; V04 9/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.33 amplía las mismas rutas de regiones sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.34 añade T19-fill.ts (163 presentes, 174 ausentes; V04 9/27). v0.0.35 añade T18-knife.ts (164 presentes, 173 ausentes; V04 10/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
@@ -273,9 +274,9 @@ Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de
 | V02 | 15 | 13 | UI, jerarquía y transformaciones iniciales; nativo pendiente |
 | V03 | 18 | 17 | UI temporal conectada, exportación escrita; fixture y validación nativa pendientes |
 | V06 | 7 | 1 | Biblioteca mock |
-| V04 | 27 | 9 | Paths, Pluma, elipse, polígono, lápiz, pincel, contactos/mapa planar y T19 experimental; robustez y otras herramientas pendientes |
+| V04 | 27 | 10 | Paths, Pluma, elipse, polígono, lápiz, pincel, contactos/mapa planar y T19/T18 experimentales; robustez y otras herramientas pendientes |
 | V05, V07–V18 | 130 | 0 | Futuros |
-| Total | 337 | 163 | 48.4 % presencia, no avance funcional |
+| Total | 337 | 164 | 48.7 % presencia, no avance funcional |
 
 Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
 
@@ -381,6 +382,14 @@ Evidencia: 134 Node (128 regresiones anteriores y seis de T19: contrato, rechazo
 
 
 
+### v0.0.35 · Knife Tool T18 (V04)
+
+Nueva ruta `apps/editor/src/tools/T18-knife.ts`. Primer corte recto sobre un trazado abierto, raíz, visible, editable, sin relleno ni componente paramétrico, de la capa Drawing activa. T18 exige una entidad seleccionada; arrastra una línea provisional amarilla en escena y confirma un único comando al soltar. Escape, cambios de revisión/vista y modo de solo lectura no confirman. P02 solo ofrece Recto (Libre y snap pendientes). `VEC-009` utiliza una variante wire experimental (`composition`, `entity`, `start`, `end`); el contrato original `target`/`parameter` permanece propuesto. Contexto Object, revisión esperada y permisos del puente. El motor transforma controles a escena, intersecta una cúbica con la recta elevada a cúbica y acepta un solo candidato transversal interior con residual dentro de tolerancia. Sin contacto: no-op. Contacto ambiguo, extremo, tangencia, múltiples cruces, coincidencia, composición animada o entidad no compatible: rechazo. Presupuestos provisionales: 128 segmentos por entidad examinada y 8192 visitas por par; límite de 8192 segmentos documentales. No certifica raíces.
+
+La subdivisión De Casteljau se realiza sobre la curva local sin aproximarla a polígono. Conserva el ID de la entidad, geometría, anclas existentes y primer segmento; reserva tres IDs frescos (dos extremos independientes y segundo segmento). Los dos contornos resultantes quedan dentro de la misma entidad y conservan su apariencia. Una transacción Hierarchy permite undo/redo con IDs estables. No separa objetos, no corta contornos cerrados ni añade una arista de corte, no permite gesto libre, corte de múltiples contactos, selección de varias entidades ni snapping. T02 permite manipular los extremos, pero la resolución de controles coincidentes sigue pendiente. Formato 4 sin cambios; sin dependencias externas ni redistribución de interfaz. 31 handlers iniciales escritos. Las limitaciones de intersecciones de v0.0.31 permanecen.
+
+Evidencia: `python scripts/verificar.py` sin flags: 140/140 Node (134 regresiones + seis nuevas: comando, elegibilidad, gesto único, cancelación/permisos UI, transpilación, permisos HTTP); `python scripts/test-validation.py`: 4/4 Python. Cuatro pruebas Rust escritas en `flush-commands/tests/geometry.rs`: identidad y undo/redo, ausencia de contacto/extremo, rechazo de cerrado/bloqueado, contactos múltiples. No ejecutadas (rustc/Cargo ausentes); no typecheck integral ni navegador real. Cobertura 164/337 (48.7 %), V04 10/27 (37.0 %). A01–V04 abiertos. Siguiente: v0.0.36 Vector Eraser (T12).
+
 ---
 
 ## 06  /  Roadmap y puertas de aceptación
@@ -400,7 +409,8 @@ Plan de 20 entregas acordado desde v0.0.4: 20 entregadas; aceptación nativa pen
 | v0.0.32 | Region Engine: mapa planar poligonal experimental y clasificación de caras (entregado; Rust pendiente). | V04 |
 | v0.0.33 | Boolean Operations: resultados derivados y conversión poligonal (entregado; Rust pendiente). | V04 |
 | v0.0.34 | T19 Fill Tool: VEC-016, materialización de cara y patch reversible (entregado; Rust y navegador pendientes). | V04 |
-| v0.0.35 (propuesta) | Knife Tool T18: cortes de trazados, sujeto a validación. | V04 |
+| v0.0.35 | Knife Tool T18: corte recto en trazado abierto (entregado; Rust y navegador pendientes). | V04 |
+| v0.0.36 (propuesta) | Vector Eraser T12: borrado y fragmentación geométrica. | V04 |
 
 ### Puertas que todavía no están cerradas
 
@@ -423,7 +433,7 @@ Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha ca
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
 ```
 
-Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.34; aún no hay resultados del núcleo de v0.0.15–v0.0.34. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.35; aún no hay resultados del núcleo de v0.0.15–v0.0.35. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
 
 ```cmd
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
@@ -509,4 +519,6 @@ El smoke crea un documento temporal independiente, verifica claves y proyección
 
 23. ZIP Loosh_Animator_0.0.32_Region_Engine.zip, fuentes v0.0.33, inventario cotejado (162/337), 128 Node y 4 Python aprobadas. Rust ausente; 12 pruebas nuevas de booleanas no ejecutadas.
 
-24. ZIP Loosh_Animator_0.0.33_Boolean_Operations.zip, fuentes v0.0.34, inventario cotejado (163/337); 134 Node y 4 Python aprobadas; cuatro pruebas Rust de relleno pendientes.
+24. ZIP Loosh_Animator_0.0.34_Fill_Tool.zip, fuentes v0.0.34, inventario cotejado (163/337); 134 Node y 4 Python aprobadas; cuatro pruebas Rust de relleno pendientes.
+
+25. ZIP Loosh_Animator_0.0.35_Knife_Tool.zip, fuentes v0.0.35, inventario cotejado (164/337); 140 Node y 4 Python aprobadas; cuatro pruebas Rust de corte pendientes.
