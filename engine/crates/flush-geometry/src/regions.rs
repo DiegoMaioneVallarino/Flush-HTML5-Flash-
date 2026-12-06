@@ -1,4 +1,4 @@
-//! V04 experiment: pairwise cubic contact candidates, not a planar arrangement.
+//! V04 experiments: pairwise cubic contact candidates and a derived polygonal arrangement.
 //! All coordinates must be expressed in the same coordinate system. The search
 //! uses convex-hull rejection and bounded parameter subdivision in f64; it is
 //! not a certified root isolator. Candidate boxes can include near misses.
@@ -203,4 +203,267 @@ pub fn split_transverse_pair(a:&mut VectorPath,b:&mut VectorPath,sa:SegmentSplit
     let ra=aa.split_segment(sa.segment,sa.parameter,sa.new_vertex,sa.new_segment)?;
     let rb=bb.split_segment(sb.segment,sb.parameter,sb.new_vertex,sb.new_segment)?;
     *a=aa;*b=bb;Ok((ra,rb))
+}
+
+// V04 experimental polygonal arrangement. This intentionally does not consume
+// unverified cubic-contact candidates or modify authored paths. IDs below are
+// indices in one derived arrangement, invalidated by rebuilding it.
+use crate::WindingRule;
+use flush_types::GeometryId;
+use std::collections::BTreeSet;
+
+const MAX_REGION_INPUT: usize = 1024;
+const MAX_REGION_EDGES: usize = 4096;
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RegionOptions {
+    /// Local-space chord approximation tolerance, not a topology guarantee.
+    pub flatten_tolerance: f64,
+    /// Explicit local-space node welding tolerance; not a gap closing tool.
+    pub weld_tolerance: f64,
+    pub max_edges: usize,
+}
+impl Default for RegionOptions {
+    fn default() -> Self { Self { flatten_tolerance: 0.05, weld_tolerance: 1e-7, max_edges: MAX_REGION_EDGES } }
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RegionError {
+    InvalidOptions, DuplicateGeometry, BudgetExceeded, PrecisionLimit,
+    DegenerateEdge, OverlappingEdges, AmbiguousTopology, Path(PathError),
+}
+impl From<PathError> for RegionError { fn from(e:PathError)->Self { Self::Path(e) } }
+impl std::fmt::Display for RegionError {
+    fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result { write!(f,"region arrangement: {self:?}") }
+}
+impl std::error::Error for RegionError {}
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RegionEdge {
+    pub from: usize, pub to: usize,
+    pub geometry: GeometryId, pub segment: SegmentId,
+    /// Interval on the source cubic (linear interpolation within each chord).
+    pub t0: f64, pub t1: f64,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct RegionCoverage { pub geometry: GeometryId, pub winding: i32, pub filled: bool }
+#[derive(Debug, Clone, PartialEq)]
+pub struct RegionFace {
+    /// Vertex indices, implicitly closed; positive signed area in numeric XY.
+    pub outer: Vec<usize>,
+    /// Negative signed area rings; no repeated closing vertex.
+    pub holes: Vec<Vec<usize>>,
+    pub area: f64, pub sample: Vec2,
+    /// One entry per source path. Open contours contribute no winding.
+    pub coverage: Vec<RegionCoverage>,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct RegionArrangement {
+    vertices: Vec<Vec2>, edges: Vec<RegionEdge>, faces: Vec<RegionFace>, weld: f64,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RegionLocation { Exterior, Boundary, Face(usize) }
+impl RegionArrangement {
+    pub fn vertices(&self)->&[Vec2] { &self.vertices }
+    pub fn edges(&self)->&[RegionEdge] { &self.edges }
+    pub fn faces(&self)->&[RegionFace] { &self.faces }
+    /// Boundary includes dangling strokes, even if they delimit no face.
+    pub fn locate(&self,p:Vec2)->Result<RegionLocation,RegionError> {
+        if !p.is_finite() { return Err(RegionError::InvalidOptions); }
+        if self.edges.iter().any(|e| distance_to_edge(p,self.vertices[e.from],self.vertices[e.to])<=self.weld) { return Ok(RegionLocation::Boundary); }
+        let mut found=None;
+        for (i,f) in self.faces.iter().enumerate() {
+            if ring_winding(&f.outer,&self.vertices,p)!=0 && f.holes.iter().all(|h|ring_winding(h,&self.vertices,p)==0) {
+                if found.is_some() { return Err(RegionError::AmbiguousTopology); }
+                found=Some(i);
+            }
+        }
+        Ok(found.map_or(RegionLocation::Exterior,RegionLocation::Face))
+    }
+}
+#[derive(Clone, Copy)]
+struct Chord { a:Vec2,b:Vec2,geometry:GeometryId,segment:SegmentId,t0:f64,t1:f64,closed:bool }
+fn at(a:Vec2,b:Vec2,t:f64)->Vec2 { Vec2::new(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t) }
+fn distance_to_edge(p:Vec2,a:Vec2,b:Vec2)->f64 {
+    let d=diff(b,a); let n=dot(d,d);
+    if n==0.0 {return norm(diff(p,a));}
+    norm(diff(p,at(a,b,(dot(diff(p,a),d)/n).clamp(0.0,1.0))))
+}
+fn boxes_near(a:Chord,b:Chord,e:f64)->bool {
+    a.a.x.min(a.b.x)<=b.a.x.max(b.b.x)+e && b.a.x.min(b.b.x)<=a.a.x.max(a.b.x)+e
+    && a.a.y.min(a.b.y)<=b.a.y.max(b.b.y)+e && b.a.y.min(b.b.y)<=a.a.y.max(a.b.y)+e
+}
+// Return parameters for a single chord contact. Collinear overlaps and
+// nearly parallel ambiguous intersections fail instead of inventing edges.
+fn chord_contact(a:Chord,b:Chord,e:f64)->Result<Option<(f64,f64)>,RegionError> {
+    if !boxes_near(a,b,e) {return Ok(None);}
+    let r=diff(a.b,a.a);let s=diff(b.b,b.a);let q=diff(b.a,a.a);
+    let lr=norm(r);let ls=norm(s);let den=cross(r,s);
+    if den.abs()<=1e-12*lr*ls {
+        let da=cross(q,r).abs()/lr;let db=cross(diff(b.b,a.a),r).abs()/lr;
+        if da<=e && db<=e {
+            let x=dot(q,r)/dot(r,r);let y=dot(diff(b.b,a.a),r)/dot(r,r);
+            let overlap=(x.max(y).min(1.0)-x.min(y).max(0.0))*lr;
+            if overlap>e {return Err(RegionError::OverlappingEdges);}
+            // A single endpoint already gets welded by node interning.
+            return Ok(None);
+        }
+        if den==0.0 {return Ok(None);}
+        return Err(RegionError::AmbiguousTopology);
+    }
+    let t=cross(q,s)/den;let u=cross(q,r)/den;
+    if t < -e/lr || t > 1.0+e/lr || u < -e/ls || u > 1.0+e/ls {return Ok(None);}
+    let (t,u)=(t.clamp(0.0,1.0),u.clamp(0.0,1.0));
+    if norm(diff(at(a.a,a.b,t),at(b.a,b.b,u)))>e {return Err(RegionError::AmbiguousTopology);}
+    Ok(Some((t,u)))
+}
+fn intern(v:&mut Vec<Vec2>,p:Vec2,e:f64)->Result<usize,RegionError> {
+    let mut found=None;
+    for (i,q) in v.iter().enumerate() {if norm(diff(p,*q))<=e {
+        if found.is_some() {return Err(RegionError::AmbiguousTopology);} found=Some(i);
+    }}
+    if let Some(i)=found {return Ok(i);}
+    if v.len()>=2*MAX_REGION_EDGES {return Err(RegionError::BudgetExceeded);}
+    v.push(p);Ok(v.len()-1)
+}
+fn winding_edge(a:Vec2,b:Vec2,p:Vec2)->i32 {
+    let side=cross(diff(b,a),diff(p,a));
+    if a.y<=p.y && b.y>p.y && side>0.0 {1}
+    else if a.y>p.y && b.y<=p.y && side<0.0 {-1} else {0}
+}
+fn ring_winding(r:&[usize],v:&[Vec2],p:Vec2)->i32 {
+    (0..r.len()).map(|i|winding_edge(v[r[i]],v[r[(i+1)%r.len()]],p)).sum()
+}
+fn ring_area(r:&[usize],v:&[Vec2])->f64 {
+    let origin=v[r[0]];
+    (0..r.len()).map(|i|cross(diff(v[r[i]],origin),diff(v[r[(i+1)%r.len()]],origin))).sum::<f64>()*0.5
+}
+fn endpoints(edges:&[RegionEdge],h:usize)->(usize,usize) {
+    let e=edges[h/2];if h%2==0 {(e.from,e.to)} else {(e.to,e.from)}
+}
+// Sort outgoing half-edges CCW. Predecessor of the twin keeps the walked
+// face on the left. Bridge half-edges initially appear in the same walk.
+fn walks(v:&[Vec2],edges:&[RegionEdge],active:&[bool])->Result<(Vec<Vec<usize>>,Vec<usize>),RegionError> {
+    let mut out=vec![Vec::<usize>::new();v.len()];
+    for (i,on) in active.iter().enumerate() {if *on {out[edges[i].from].push(2*i);out[edges[i].to].push(2*i+1);}}
+    for list in &mut out {
+        let angle=|h:usize| {let (a,b)=endpoints(edges,h);let d=diff(v[b],v[a]);d.y.atan2(d.x)};
+        list.sort_by(|a,b|angle(*a).total_cmp(&angle(*b)).then(a.cmp(b)));
+        if list.len()>1 {for j in 0..list.len() {
+            let (a,b)=endpoints(edges,list[j]);let (_,c)=endpoints(edges,list[(j+1)%list.len()]);
+            let x=diff(v[b],v[a]);let y=diff(v[c],v[a]);
+            if dot(x,y)>0.0 && normalized_cross(x,y)<=1e-12 {return Err(RegionError::AmbiguousTopology);}
+        }}
+    }
+    let mut next=vec![usize::MAX;2*edges.len()];
+    for list in &out {for j in 0..list.len() {next[list[j]^1]=list[(j+list.len()-1)%list.len()];}}
+    let mut owner=vec![usize::MAX;next.len()];let mut cycles=Vec::new();
+    for start in 0..next.len() {
+        if next[start]==usize::MAX || owner[start]!=usize::MAX {continue;}
+        let mut h=start;let mut ring=Vec::new();
+        loop {
+            if h>=next.len() || next[h]==usize::MAX || owner[h]!=usize::MAX {return Err(RegionError::AmbiguousTopology);}
+            owner[h]=cycles.len();ring.push(h);h=next[h];if h==start {break;}
+        }
+        cycles.push(ring);
+    }
+    Ok((cycles,owner))
+}
+fn face_sample(h:usize,v:&[Vec2],edges:&[RegionEdge],eps:f64)->Result<Vec2,RegionError> {
+    let (a,b)=endpoints(edges,h);let (a,b)=(v[a],v[b]);let d=diff(b,a);let n=norm(d);let mid=at(a,b,0.5);
+    let mut clearance=n/2.0;
+    for (i,e) in edges.iter().enumerate() {if i!=h/2 {clearance=clearance.min(distance_to_edge(mid,v[e.from],v[e.to]));}}
+    let offset=clearance*0.25;
+    if offset<=4.0*eps {return Err(RegionError::PrecisionLimit);}
+    Ok(Vec2::new(mid.x-d.y/n*offset,mid.y+d.x/n*offset))
+}
+fn simple(r:&[usize])->bool {r.iter().copied().collect::<BTreeSet<_>>().len()==r.len()}
+
+/// Build an experimental planar arrangement of flattened authored curves in
+/// one common coordinate system. Open contours form boundaries but do not
+/// contribute source fill. Curved topology may differ from the exact curves;
+/// no authored path, transform, history or persistent identity is changed.
+/// Work is bounded by input chords and derived edges; any error returns no map.
+pub fn build_regions(paths:&[&VectorPath],o:RegionOptions)->Result<RegionArrangement,RegionError> {
+    if !o.flatten_tolerance.is_finite() || !o.weld_tolerance.is_finite() || o.weld_tolerance<=0.0
+        || o.flatten_tolerance<8.0*o.weld_tolerance || o.max_edges==0 || o.max_edges>MAX_REGION_EDGES || paths.len()>MAX_REGION_INPUT {return Err(RegionError::InvalidOptions);}
+    let eps=o.weld_tolerance;let mut ids=BTreeSet::new();let mut chords=Vec::new();
+    for path in paths {
+        path.validate()?;if !ids.insert(path.id()) {return Err(RegionError::DuplicateGeometry);}
+        for contour in path.contours() {for s in &contour.segments {
+            let c=path.curve(s.id)?;
+            let scale=c.points().iter().fold(1.0_f64,|z,p|z.max(p.x.abs()).max(p.y.abs()));
+            if eps<=256.0*f64::EPSILON*scale {return Err(RegionError::PrecisionLimit);}
+            let budget=MAX_REGION_INPUT.min(o.max_edges).saturating_sub(chords.len());
+            if budget==0 {return Err(RegionError::BudgetExceeded);}
+            for pair in c.flatten(o.flatten_tolerance,budget)?.windows(2) {
+                if norm(diff(pair[1].position,pair[0].position))<=8.0*eps {return Err(RegionError::DegenerateEdge);}
+                chords.push(Chord{a:pair[0].position,b:pair[1].position,geometry:path.id(),segment:s.id,t0:pair[0].t,t1:pair[1].t,closed:contour.closed});
+            }
+        }}
+    }
+    let mut cuts=vec![vec![0.0_f64,1.0];chords.len()];let mut contacts=0;
+    for i in 0..chords.len() {for j in i+1..chords.len() {
+        if let Some((t,u))=chord_contact(chords[i],chords[j],eps)? {
+            contacts+=1;if contacts>4*o.max_edges {return Err(RegionError::BudgetExceeded);}
+            cuts[i].push(t);cuts[j].push(u);
+        }
+    }}
+    let mut vertices=Vec::new();let mut edges=Vec::new();let mut pairs=BTreeSet::new();
+    for (c,ts) in chords.iter().zip(cuts.iter_mut()) {
+        let len=norm(diff(c.b,c.a));ts.sort_by(f64::total_cmp);
+        ts.dedup_by(|a,b|(*a-*b).abs()*len<=eps);
+        // Preserve both source endpoints, even when a cut was within eps.
+        if let Some(last)=ts.last_mut(){*last=1.0;}
+        for w in ts.windows(2) {
+            if (w[1]-w[0])*len<=8.0*eps {return Err(RegionError::PrecisionLimit);}
+            let from=intern(&mut vertices,at(c.a,c.b,w[0]),eps)?;
+            let to=intern(&mut vertices,at(c.a,c.b,w[1]),eps)?;
+            if from==to || !pairs.insert((from.min(to),from.max(to))) {return Err(RegionError::OverlappingEdges);}
+            if edges.len()>=o.max_edges {return Err(RegionError::BudgetExceeded);}
+            edges.push(RegionEdge{from,to,geometry:c.geometry,segment:c.segment,t0:c.t0+(c.t1-c.t0)*w[0],t1:c.t0+(c.t1-c.t0)*w[1]});
+        }
+    }
+    // Verify the welded straight graph: no remaining interior contacts or
+    // overlapping edges. This catches inconsistent rounding/welding.
+    for i in 0..edges.len(){for j in i+1..edges.len(){
+        let (a,b)=(edges[i],edges[j]);
+        let chord=|e:RegionEdge|Chord{a:vertices[e.from],b:vertices[e.to],geometry:e.geometry,segment:e.segment,t0:e.t0,t1:e.t1,closed:false};
+        if let Some((t,u))=chord_contact(chord(a),chord(b),eps)? {
+            let shared=a.from==b.from||a.from==b.to||a.to==b.from||a.to==b.to;
+            let near_end=|x:f64,l:f64|x.min(1.0-x)*l<=eps;
+            if !shared||!near_end(t,norm(diff(vertices[a.to],vertices[a.from])))||!near_end(u,norm(diff(vertices[b.to],vertices[b.from]))) {return Err(RegionError::AmbiguousTopology);}
+        }
+    }}
+    let (_,owner)=walks(&vertices,&edges,&vec![true;edges.len()])?;
+    let active:Vec<bool>=(0..edges.len()).map(|i|owner[2*i]!=owner[2*i+1]).collect();
+    let (cycles,_)=walks(&vertices,&edges,&active)?;
+    let mut faces=Vec::<RegionFace>::new();let mut negatives=Vec::new();
+    for cycle in cycles {
+        let ring:Vec<usize>=cycle.iter().map(|h|endpoints(&edges,*h).0).collect();
+        let area=ring_area(&ring,&vertices);
+        let perimeter:f64=(0..ring.len()).map(|i|norm(diff(vertices[ring[i]],vertices[ring[(i+1)%ring.len()]]))).sum();
+        if area.abs()<=eps*perimeter {return Err(RegionError::PrecisionLimit);}
+        // Choose the first sufficiently separated edge, not necessarily the
+        // first edge of a very short intersection fragment.
+        let sample=cycle.iter().find_map(|h|face_sample(*h,&vertices,&edges,eps).ok()).ok_or(RegionError::PrecisionLimit)?;
+        if area>0.0 {
+            if !simple(&ring) || ring_winding(&ring,&vertices,sample)==0 {return Err(RegionError::AmbiguousTopology);}
+            let coverage=paths.iter().map(|path|{
+                let winding=chords.iter().filter(|c|c.closed&&c.geometry==path.id()).map(|c|winding_edge(c.a,c.b,sample)).sum::<i32>();
+                let filled=match path.winding(){WindingRule::NonZero=>winding!=0,WindingRule::EvenOdd=>winding%2!=0};
+                RegionCoverage{geometry:path.id(),winding,filled}
+            }).collect();
+            faces.push(RegionFace{outer:ring,holes:Vec::new(),area,sample,coverage});
+        }else{negatives.push((ring,area,sample));}
+    }
+    // Negative boundary walks belong to the smallest containing positive
+    // cycle (hole of that bounded face), or the unbounded exterior.
+    for (ring,area,sample) in negatives {
+        let parent=(0..faces.len()).filter(|i|ring_winding(&faces[*i].outer,&vertices,sample)!=0)
+            .min_by(|a,b|ring_area(&faces[*a].outer,&vertices).total_cmp(&ring_area(&faces[*b].outer,&vertices)));
+        if let Some(i)=parent {
+            if !simple(&ring) || ring.iter().any(|n|faces[i].outer.contains(n)) {return Err(RegionError::AmbiguousTopology);}
+            faces[i].holes.push(ring);faces[i].area+=area;
+        }
+    }
+    if faces.iter().any(|f|f.area<=0.0 || f.holes.iter().any(|h|ring_winding(h,&vertices,f.sample)!=0)) {return Err(RegionError::AmbiguousTopology);}
+    Ok(RegionArrangement{vertices,edges,faces,weld:eps})
 }

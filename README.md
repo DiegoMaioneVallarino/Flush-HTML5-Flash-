@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.31 — Curve Intersections (V04)
+# Loosh Animator · v0.0.32 — Region Engine (V04)
+
+### v0.0.32
+
+`flush-geometry/src/regions.rs`: mapa planar experimental derivado de cuerdas adaptativas de curvas cúbicas, en coordenadas comunes. Segmenta cruces poligonales, suelda nodos dentro de tolerancia explícita, conserva GeometryId/SegmentId e intervalo paramétrico aproximado por arista. Recorridos de semiaristas, exclusión de puentes de los límites de caras, caras acotadas y huecos por contención, área, muestra interior, winding EvenOdd/NonZero por path y localización puntual. Las líneas abiertas pueden delimitar caras pero no aportan winding. No consume candidatos cúbicos v0.0.31 ni modifica paths authored. Tolerancias locales provisionales 0.05 (aplanado) y 1e-7 (soldadura); 1024 cuerdas de entrada y 4096 aristas derivadas como máximos; se rechazan solapes colineales, degeneraciones, presupuestos y casos ambiguos detectados. Topología aproximada sin certificación ni cierre configurable de huecos. No se implementan aún booleanas, relleno interactivo T19, cambios UI, documento ni schema. 126 Node (dos nuevas comprobaciones estáticas) y 4 Python aprobadas; 13 pruebas Rust nuevas en `tests/regions.rs`, no ejecutadas. Validar con `python scripts/verificar.py --core`; A01–V04 abiertos.
 
 ### v0.0.31
 

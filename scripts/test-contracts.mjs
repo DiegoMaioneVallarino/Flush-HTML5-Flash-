@@ -56,3 +56,12 @@ test('V04: intersection candidates expose uncertainty, limits and atomic subdivi
  const source=read('engine/crates/flush-geometry/src/regions.rs');for(const n of ['ParameterRange','CurveContacts','Identical','Unresolved','BudgetExceeded','DegenerateCurve','residual','split_transverse_pair'])assert.ok(source.includes(n));
  assert.match(source,/let \(mut aa,mut bb\)=\(a\.clone\(\),b\.clone\(\)\)/);assert.match(source,/\*a=aa;\*b=bb;/);
 });
+
+test('V04: region arrangement remains derived, with source provenance and bounded topology (static check)',()=>{
+ const source=read('engine/crates/flush-geometry/src/regions.rs');for(const n of ['RegionOptions','RegionArrangement','RegionFace','RegionCoverage','build_regions','RegionLocation','OverlappingEdges','AmbiguousTopology','MAX_REGION_INPUT','MAX_REGION_EDGES'])assert.ok(source.includes(n),n);
+ assert.match(source,/pub fn build_regions\(paths:&\[&VectorPath\]/);assert.match(source,/pub geometry: GeometryId, pub segment: SegmentId/);assert.match(source,/pub t0: f64, pub t1: f64/);
+});
+test('V04: region acceptance cases are wired into existing geometry integration suite (static check)',()=>{
+ const source=read('engine/crates/flush-geometry/tests/regions.rs');for(const n of ['region_from_four_open_paths','region_open_gap_no_face','region_crossing_dividers','region_even_odd_hole','region_nonzero_orientation','region_bow_tie','region_overlap_refused','region_curved_lens_provenance'])assert.ok(source.includes('fn '+n),n);
+ assert.match(read('scripts/verificar.py'),/regions_test.*--test.*flush-geometry\/tests\/regions\.rs/);
+});
