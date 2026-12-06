@@ -4360,7 +4360,9 @@
               "rectangle",
               "ellipse",
               "polygon",
-              "line"
+              "line",
+              "arc",
+              "star"
             ]
           },
           {
@@ -4391,7 +4393,9 @@
       "uiAccess": [
         "T14",
         "P02",
-        "Viewport"
+        "Viewport",
+        "T15",
+        "T16"
       ],
       "uiAccessStatus": "proposed-specific",
       "acceptance": {
@@ -4402,13 +4406,13 @@
         "testId": "VEC-003.acceptance",
         "status": "planned"
       },
-      "notes": "V01 admite solo rectangle y estilo solid/none; demás variantes en V04. Bounds con w/h estrictamente positivos para rectángulo.",
+      "notes": "V01 admite solo rectangle y estilo solid/none; demás variantes en V04. Bounds con w/h estrictamente positivos para rectángulo. V04 añade ellipse, arc y polygon (estrella por inner_ratio) con parámetros persistentes.",
       "documentation": "docs/ENGINEERING_SPEC.md",
       "runtime": {
         "status": "code-pending-native-test",
         "version": "0.0.17",
         "handler": "engine/crates/flush-commands/src/vec.rs",
-        "scope": "rectangle, root drawing layer only; experimental wire payload flattened; no final acceptance"
+        "scope": "Rectangle, ellipse, arc, polygon/star"
       }
     },
     {
@@ -5286,7 +5290,11 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "status": "code-pending-native-test",
+        "scope": "Convert new parametric shape to authored path, preserving IDs; legacy rectangle deferred"
+      }
     },
     {
       "id": "VEC-018",

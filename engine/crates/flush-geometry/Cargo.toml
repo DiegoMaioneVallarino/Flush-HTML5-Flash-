@@ -1,6 +1,6 @@
 [package]
 name = "flush-geometry"
-version = "0.0.28"
+version = "0.0.29"
 edition = "2021"
 [dependencies]
 flush-types = { path = "../flush-types" }

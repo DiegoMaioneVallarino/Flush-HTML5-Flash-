@@ -76,3 +76,6 @@ DTO experimental: `id: "VEC-001", composition, layer, anchors: [{position, incom
 ### v0.0.28 — Direct selection (experimental)
 
 `VEC-004 {composition,entity,segment,t}` divide a t interior; `VEC-006 {composition,entity,vertex,position}` mueve un ancla; `VEC-007 {composition,entity,vertex,outgoing,position,smooth}` mueve el control incidente y opcionalmente refleja el opuesto. IDs hex tipados, posición local, contexto Object, revisión esperada y permisos de escritura. GeometryRow.topology expone los contornos authored. El payload no sustituye el contrato propuesto SubelementAddress. Sin nueva versión de archivo.
+
+## v0.0.29 — VEC-003 y VEC-017
+VEC-003 conserva el DTO previo; `shape` opcional es `{kind:"ellipse"}`, `{kind:"arc",start,sweep}` o `{kind:"polygon",sides,inner_ratio,corner_radius}`. `radii` debe ser [0,0,0,0] para estas variantes. Arcos sin fill. VEC-017 experimental: `{id:"VEC-017",composition,entity}` convierte una nueva primitiva, preservando el cache cúbico y sus IDs. Ambos requieren escritura, revisión y contexto objeto. Rectángulos previos no se convierten todavía. P01 muestra parámetros y T02+Enter convierte.

@@ -11,3 +11,6 @@ Reversión: conservar el original y .bak, nunca migrar en sitio. La interfaz off
 
 ### Extensión provisional v0.0.27
 El snapshot y manifiesto se versionan a 3 por `vector_path`. Migración 1/2 únicamente sin paths; escrituras nuevas requieren lector 3. No se certifica la migración ni la reapertura hasta las pruebas nativas.
+
+### Revisión experimental v0.0.29
+Schema 4 incorpora metadatos paramétricos; migra esquemas 1–3 sin esos metadatos. El cache cúbico debe corresponder a los parámetros. No abrir ni reescribir con lectores antiguos. Prueba nativa de reapertura pendiente.

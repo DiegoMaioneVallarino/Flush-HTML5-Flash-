@@ -16,3 +16,6 @@ No se ha elegido DCEL frente a arreglos locales ni validado booleanas, rellenos,
 ## Evidencia incremental · v0.0.26
 
 `paths.rs` añade CubicBezier puro y resolución por SegmentId, derivadas y tangente opcional, límites analíticos (f64) y aplanado adaptativo con parámetros. La cuerda elevada a cúbica permite acotar la desviación paramétrica por la diferencia de controles en aritmética real, incluyendo retroceso colineal. Se reserva margen numérico provisional y se rechazan tolerancia/recursos insuficientes (65 536 aristas, profundidad 32). La tolerancia es local, no de pantalla; falta la conversión dependiente del viewport y validación de robustez. No se certifica una cota de intervalos, intersecciones ni regiones. Doce pruebas Rust escritas, no ejecutadas; dos nuevas comprobaciones estáticas Node pasan. Sin cambios de decisión, se mantiene propuesta y aprobación pendiente.
+
+### Revisión experimental v0.0.29
+ParametricShape conserva dimensiones y parámetros con un cache cúbico validado. Arcos y elipses aproximados; fillets cuadráticos para polígonos. VEC-017 elimina explícitamente metadatos preservando path e IDs; undo los restaura. T02 no edita primitives sin conversión.

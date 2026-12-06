@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.28 — Direct Selection (V02/V04)
+# Loosh Animator · v0.0.29 — Parametric Shapes (V04)
+
+### v0.0.29
+
+T15/T16: elipse, círculo, arco abierto, polígono y estrella; arrastre y Shift, P02 configura ángulos, lados, radio interior y esquinas. VEC-003 conserva parámetros y cache cúbica en schema 4 (lee 1–3); P01 muestra parámetros de solo lectura. T02 + Enter sobre una primitiva nueva ejecuta VEC-017 para convertir a trazado libre y conservar IDs, undo restaura parámetros. No convierte todavía rectángulos antiguos. Edición paramétrica posterior, exportación PNG de paths y gestos nativos sin validar. 113 Node + 4 Python aprobadas; seis pruebas Rust y smoke ampliado escritos, no ejecutados. Ejecutar `python scripts/validate-native.py` antes de usar documentos importantes. Documento maestro actualizado.
 
 ### v0.0.28
 

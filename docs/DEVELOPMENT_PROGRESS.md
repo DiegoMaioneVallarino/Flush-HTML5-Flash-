@@ -1,8 +1,8 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 15
+DOCUMENTO MAESTRO  /  REVISIÓN 16
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.28
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.29
 
 Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
@@ -11,7 +11,7 @@ Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Indicador | Resultado | Interpretación |
 | --- | --- | --- |
 | Entregas del plan de 20 | 20/20 (100 %) | v0.0.4–v0.0.23; no es avance total del producto. |
-| Rutas del inventario presentes | 156/337 (46.3 %) | Presencia de archivo, no implementación completa. |
+| Rutas del inventario presentes | 158/337 (46.9 %) | Presencia de archivo, no implementación completa. |
 | Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
 | Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
 | Pruebas de entrega v0.0.16 | 58/58 Node | 5 nuevas pruebas Rust escritas; wire nativo pendiente. |
@@ -27,6 +27,7 @@ Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Pruebas de entrega v0.0.26 | 96/96 Node + 4/4 Python | Doce pruebas Rust nuevas de Bézier escritas; no ejecutadas. |
 | Pruebas de entrega v0.0.27 | 101/101 Node + 4/4 Python | Tres pruebas Rust nuevas y smoke de reapertura escritos; no ejecutados. |
 | Pruebas de entrega v0.0.28 | 107/107 Node + 4/4 Python | Tres pruebas Rust nuevas y smoke ampliado escritos; no ejecutados. |
+| Pruebas de entrega v0.0.29 | 113/113 Node + 4/4 Python | Seis pruebas Rust nuevas y smoke ampliado escritos, no ejecutados. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -257,19 +258,19 @@ Evidencia: `python scripts/verificar.py` sin flags: 87/87 Node (82 regresiones y
 
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
 | A00 | 19 | 19 | Propuestas; aprobación pendiente |
 | A01 | 38 | 36 | Sin Cargo.lock ni shader productivo |
 | V01 | 83 | 68 | Documento, comandos, bridge, geometría, selección y persistencia parcial; UI mixta |
-| V02 | 15 | 12 | UI, jerarquía y transformaciones iniciales; nativo pendiente |
+| V02 | 15 | 13 | UI, jerarquía y transformaciones iniciales; nativo pendiente |
 | V03 | 18 | 17 | UI temporal conectada, exportación escrita; fixture y validación nativa pendientes |
 | V06 | 7 | 1 | Biblioteca mock |
-| V04 | 27 | 1 | Paths y cálculo Bézier inicial; regiones y herramientas pendientes |
+| V04 | 27 | 4 | Paths, Pluma, elipse y polígono; regiones y otras herramientas pendientes |
 | V05, V07–V18 | 130 | 0 | Futuros |
-| Total | 337 | 154 | 45.7 % presencia, no avance funcional |
+| Total | 337 | 158 | 46.9 % presencia, no avance funcional |
 
 Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
 
@@ -323,7 +324,13 @@ Handlers VEC-004, VEC-006, VEC-007: payload wire experimental local con composic
 
 Evidencia: `python scripts/verificar.py` sin flags, 107/107 Node (6 nuevas pruebas de handles, coordenadas, preview, tangentes, split, transpilación y permisos); `python scripts/test-validation.py`, 4/4 Python. Tres pruebas Rust nuevas en geometry.rs y smoke ampliado en test-pen-native.mjs (etapa 08) escritos, no ejecutados; sin rustc, typecheck integral ni prueba visual de navegador. A01–V04 continúan abiertos. Cobertura 156/337 (46.3 %); V04 2/27 (7.4 %), porque T02 se clasifica en V02. 28 handlers iniciales escritos, no aceptados.
 
-Siguiente propuesta: v0.0.29 Parametric Shapes (elipse, polígono y estrella).
+### v0.0.29 · Parametric Shapes (T15/T16; V04)
+
+Dos nuevas rutas del inventario: `apps/editor/src/tools/T15-ellipse.ts` y `T16-polygon.ts`. Gestos de arrastre en modo Rust de escritura, preview SVG temporal, Shift mantiene proporción, Escape cancela, una transacción VEC-003 al soltar. P02 conecta elipse/círculo/arco, inicio y barrido firmado en grados, lados (3–64), estrella por radio interior (5–100 %), radio de esquina, relleno y trazo. Arcos abiertos sin relleno; barrido absoluto 0.01° a menos de 360°. Elipse y arco aproximados con cúbicas de hasta 90°, polígonos inscritos en el rectángulo arrastrado; redondeo por recorte de aristas (máximo 49 % por extremo) y fillet cuadrático convertido a cúbico, no arco circular exacto. Parámetros se almacenan junto con una proyección cúbica validada, con IDs persistentes; P01 muestra parámetros de solo lectura. Edición paramétrica posterior mediante inspector pendiente.
+
+VEC-017 convierte una primitiva nueva a trazado libre (T02, seleccionar una primitiva y pulsar Enter), conserva IDs de entidad, geometría, vértices y segmentos; deshacer restaura parámetros. T02 no expone manipuladores hasta convertir; el motor rechaza edición de vértices/tangentes/subdivisión mientras haya parámetros. Rectángulo previo mantiene su representación y su conversión queda pendiente. Ambos comandos usan parches reversibles y validación de permisos, bloqueo, presupuesto e identidad. El formato pasa a esquema 4 para impedir que lectores antiguos pierdan parámetros; lee esquemas 1–3 compatibles. El smoke ampliado en `test-pen-native.mjs` comprueba elipse, arco, estrella, conversión, undo y reapertura. Exportación PNG de paths, edición dentro de grupos y snapping avanzado permanecen pendientes. No hay cambios en layout ni dependencias nuevas.
+
+Evidencia: `python scripts/verificar.py` sin flags, 113/113 Node (6 nuevas); `python scripts/test-validation.py`, 4/4 Python. Cuatro pruebas Rust en primitives.rs y dos en geometry.rs escritas, no ejecutadas; sin rustc, wire nativo, typecheck integral o prueba visual de navegador. A01–V04 abiertos. Cobertura 158/337 (46.9 %), V04 4/27 (14.8 %), 29 handlers iniciales escritos. Siguiente: v0.0.30 Pencil & Brush.
 
 ---
 
@@ -338,7 +345,8 @@ Plan de 20 entregas acordado desde v0.0.4: 20 entregadas; aceptación nativa pen
 | v0.0.26 | Bézier Engine: cálculo y aproximación adaptativa (entregado; Rust pendiente). | V04 |
 | v0.0.27 | T09 Pen Tool: integración inicial y persistencia de paths (entregado; validación nativa pendiente). | V04 |
 | v0.0.28 | Direct Selection inicial: anclas, tangentes y subdivisión (entregado; Rust y navegador pendientes). | V02/V04 |
-| v0.0.29 (propuesta) | Parametric Shapes. | V04 |
+| v0.0.29 | Parametric Shapes (entregado; Rust y navegador pendientes). | V04 |
+| v0.0.30 (propuesta) | Pencil & Brush: muestreo, suavizado y trazo libre. | V04 |
 
 ### Puertas que todavía no están cerradas
 
@@ -361,7 +369,7 @@ Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha ca
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
 ```
 
-Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.28; aún no hay resultados del núcleo de v0.0.15–v0.0.28. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.29; aún no hay resultados del núcleo de v0.0.15–v0.0.29. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
 
 ```cmd
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
@@ -435,3 +443,6 @@ El smoke crea un documento temporal independiente, verifica claves y proyección
 17. ZIP Loosh_Animator_0.0.26_Bezier_Engine.zip, código v0.0.27, inventario cotejado (155/337), verificador Node (101 aprobadas) y Python (4 aprobadas). Rust, wire y gestos pendientes.
 
 18. ZIP Loosh_Animator_0.0.27_Pen_Tool.zip, código v0.0.28, inventario cotejado (156/337), verificador Node (107 aprobadas), Python (4 aprobadas). Rust, wire y gestos pendientes.
+
+
+19. ZIP Loosh_Animator_0.0.28_Direct_Selection.zip, fuentes v0.0.29, inventario original cotejado (158/337), verificador Node (113 aprobadas), Python (4 aprobadas). Rust, wire y gestos pendientes.

@@ -33,7 +33,8 @@ export type Command =
  | {id:'VEC-006';composition:Id;entity:Id;vertex:Id;position:Vec2}
  | {id:'VEC-007';composition:Id;entity:Id;vertex:Id;outgoing:boolean;position:Vec2;smooth:boolean}
  | {id:'VEC-001';composition:Id;layer:Id;anchors:{position:Vec2;incoming:Vec2;outgoing:Vec2}[];closed:boolean;appearance:Appearance}
- | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];appearance:Appearance}
+ | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];shape?:ShapeKind;appearance:Appearance}
+ | {id:'VEC-017';composition:Id;entity:Id}
  | {id:'DOC-008';composition:Id;width:number;height:number;fps_n:string;fps_d:string;frames:string}
  | {id:'DOC-009'|'EDT-001'|'EDT-002'}
  | {id:'EDT-010';entry_id:Revision}
@@ -54,7 +55,9 @@ export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera
 export type EntityRow = {id:Id;name:string;kind:'Object'|'Group';layer:Id;parent:Id|null;visible:boolean;locked:boolean;sibling_index:number};
 export type HistoryRow = {id:Revision;label:string;commands:string[];patch_count:number};
 export type PathTopology = {id:Id;winding:"NonZero"|"EvenOdd";contours:{closed:boolean;vertices:{id:Id;position:Vec2}[];segments:{id:Id;from:Id;to:Id;control1:Vec2;control2:Vec2}[]}[]};
-export type GeometryRow = {topology?:PathTopology|null;kind?:'rectangle'|'path';fill_rule?:'nonzero'|'evenodd';bounds_origin?:Vec2;id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
+export type ShapeKind = {kind:'ellipse'}|{kind:'arc';start:number;sweep:number}|{kind:'polygon';sides:number;inner_ratio:number;corner_radius:number};
+export type ParametricShape = {width:number;height:number;shape:ShapeKind};
+export type GeometryRow = {primitive?:ParametricShape|null;topology?:PathTopology|null;kind?:'rectangle'|'path';fill_rule?:'nonzero'|'evenodd';bounds_origin?:Vec2;id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
 export type ProjectionData = {kind:'tracks';total:number;rows:Track[]} | {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};

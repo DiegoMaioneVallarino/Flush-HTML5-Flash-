@@ -15,4 +15,10 @@ try{await start('--new-project');const scene=(await query({kind:'summary'})).sce
  await dispatch({id:'VEC-007',composition:scene,entity:row.id,vertex,outgoing:true,position:{x:150,y:30},smooth:true});const curved=await geom();assert.deepEqual(curved.rows[0].topology.contours[0].segments[0].control2,{x:90,y:-10});
  await dispatch({id:'VEC-004',composition:scene,entity:row.id,segment,t:0.5});const split=await geom();assert.equal(split.rows[0].topology.contours[0].vertices.length,4);assert.equal(split.rows[0].topology.contours[0].segments[0].id,segment);
  await dispatch({id:'EDT-001'});assert.deepEqual(await geom(),curved);await dispatch({id:'EDT-002'});assert.deepEqual(await geom(),split);await save();await start('--project');assert.deepEqual(await geom(),split);console.log('PASS native pen/direct selection: create, vertex, tangent, split, identity, undo/redo and reopen');
+ // Parametric shapes are persisted in schema 4; conversion retains all path IDs.
+ const stroke={...appearance,fill:'None',stroke:{paint:{Solid:{r:0,g:0,b:0,a:1}},width:2,cap:'Butt',join:'Miter'}};
+ for(const shape of [{kind:'ellipse'},{kind:'arc',start:30,sweep:-120},{kind:'polygon',sides:5,inner_ratio:.5,corner_radius:3}]) await dispatch({id:'VEC-003',composition:scene,layer,origin:{x:20,y:30},width:100,height:60,radii:[0,0,0,0],shape,appearance:shape.kind==='arc'?stroke:appearance});
+ const all=await geom();assert.equal(all.rows.length,4);const ellipse=all.rows[1];assert.equal(ellipse.primitive.shape.kind,'ellipse');assert.equal(all.rows[2].topology.contours[0].closed,false);assert.equal(all.rows[3].topology.contours[0].segments.length,20);
+ await dispatch({id:'VEC-017',composition:scene,entity:ellipse.id});const converted=await geom();assert.equal(converted.rows[1].primitive,null);assert.deepEqual(converted.rows[1].topology,ellipse.topology);await dispatch({id:'EDT-001'});assert.deepEqual(await geom(),all);await save();await start('--project');assert.deepEqual(await geom(),all);console.log('PASS native parametric shapes: metadata, arc, rounded star, conversion, undo and reopen');
+
 }finally{bridge?.close();await fs.rm(dir,{recursive:true,force:true});}

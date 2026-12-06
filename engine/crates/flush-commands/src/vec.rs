@@ -40,6 +40,7 @@ pub(crate) fn edit_path(p:&mut Project,patches:&mut Vec<Patch>,edit:&crate::tran
  if patches.len()>=MAX_PATCHES{return Err(CommandError::BudgetExceeded)}
  let c=p.composition(composition)?;flush_document::hierarchy::editable(c,entity)?;
  let before=p.entity(composition,entity)?.clone();let mut after=before.clone();
+ if after.components.primitive.is_some(){return Err(CommandError::InvalidPayload)}
  let path=after.components.vector_path.as_mut().ok_or(CommandError::InvalidPayload)?;
  let bad=|_:flush_geometry::PathError|CommandError::InvalidPayload;
  match edit{
@@ -56,5 +57,27 @@ pub(crate) fn edit_path(p:&mut Project,patches:&mut Vec<Patch>,edit:&crate::tran
   _=>return Err(CommandError::Unsupported),
  }
  if before==after{return Ok(())}let mut snapshot=p.snapshot();snapshot.compositions.get_mut(&composition).ok_or(DocumentError::MissingComposition)?.entities.insert(entity,after.clone());*p=Project::from_snapshot(snapshot)?;
+ patches.push(Patch::Hierarchy{composition,entities:vec![(entity,Some(before),Some(after))],layers:vec![]});Ok(())
+}
+
+/// Create a parametric entity with a validated derived cubic cache.
+pub(crate) fn create_primitive(p:&mut Project,patches:&mut Vec<Patch>,composition:CompositionId,layer:LayerId,origin:Vec2,primitive:flush_geometry::ParametricShape,appearance:Appearance)->Result<(),CommandError>{
+ use flush_types::Paint;
+ if !origin.is_finite()||origin.x.abs()>1e9||origin.y.abs()>1e9||!primitive.valid()||!appearance.valid()||(!primitive.closed()&&appearance.fill!=Paint::None)||(appearance.fill==Paint::None&&(appearance.stroke.paint==Paint::None||appearance.stroke.width<=0.)){return Err(CommandError::InvalidPayload)}
+ if patches.len()>=MAX_PATCHES{return Err(CommandError::BudgetExceeded)}
+ let c=p.composition(composition)?;let l=c.layers.get(&layer).ok_or(DocumentError::MissingLayer)?;
+ if l.parent_layer.is_some()||!l.visible||l.locked{return Err(CommandError::InvalidPayload)}
+ if c.entities.values().filter(|e|e.components.rectangle.is_some()||e.components.vector_path.is_some()).count()>=2048{return Err(CommandError::BudgetExceeded)}
+ let index=l.ordered_root_entities.len();let m=primitive.curves().map_err(|_|CommandError::InvalidPayload)?.len();let existing:usize=c.entities.values().filter_map(|e|e.components.vector_path.as_ref()).flat_map(|p|p.contours()).map(|c|c.segments.len()).sum();if existing.saturating_add(m)>8192{return Err(CommandError::BudgetExceeded)}
+ let base=p.reserve_geometry_ids(primitive.id_count().map_err(|_|CommandError::InvalidPayload)?)?;let path=primitive.to_path(base).map_err(|_|CommandError::InvalidPayload)?;
+ let id=p.create_entity(composition,layer,primitive.name().into(),EntityKind::Object,ComponentMap{transform:flush_math::Transform{position:origin,..Default::default()},appearance:Some(appearance),vector_path:Some(path),primitive:Some(primitive),..Default::default()})?;
+ patches.push(Patch::InsertRoot{composition,entity:p.entity(composition,id)?.clone(),index});Ok(())
+}
+/// Explicit conversion: keep the same geometry and all its IDs. Undo restores parameters.
+pub(crate) fn convert_primitive(p:&mut Project,patches:&mut Vec<Patch>,composition:CompositionId,entity:flush_types::EntityId)->Result<(),CommandError>{
+ if patches.len()>=MAX_PATCHES{return Err(CommandError::BudgetExceeded)}
+ flush_document::hierarchy::editable(p.composition(composition)?,entity)?;
+ let before=p.entity(composition,entity)?.clone();let mut after=before.clone();if after.components.primitive.take().is_none(){return Err(CommandError::InvalidPayload)}
+ let mut snapshot=p.snapshot();snapshot.compositions.get_mut(&composition).ok_or(DocumentError::MissingComposition)?.entities.insert(entity,after.clone());*p=Project::from_snapshot(snapshot)?;
  patches.push(Patch::Hierarchy{composition,entities:vec![(entity,Some(before),Some(after))],layers:vec![]});Ok(())
 }

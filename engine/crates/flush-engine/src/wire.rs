@@ -37,7 +37,8 @@ enum WireCommand {
     #[serde(rename="HIE-002")] Group{targets:Vec<Target>,name:String},
     #[serde(rename="HIE-003")] Ungroup{targets:Vec<Target>},
     #[serde(rename="TRF-011")] Reparent{targets:Vec<Target>,parent:Option<Target>,#[serde(rename="preserveWorld")] preserve_world:bool},
-    #[serde(rename="VEC-003")] Rectangle{composition:CompositionId,layer:flush_types::LayerId,origin:Vec2,width:f64,height:f64,radii:[f64;4],appearance:flush_document::Appearance},
+    #[serde(rename="VEC-003")] Rectangle{composition:CompositionId,layer:flush_types::LayerId,origin:Vec2,width:f64,height:f64,radii:[f64;4],#[serde(default)] shape:Option<flush_geometry::ShapeKind>,appearance:flush_document::Appearance},
+    #[serde(rename="VEC-017")] ConvertPrimitive{composition:CompositionId,entity:EntityId},
     #[serde(rename="DOC-008")] Configure{composition:CompositionId,width:u32,height:u32,fps_n:String,fps_d:String,frames:String},
     #[serde(rename="DOC-009")] Validate,
     #[serde(rename="EDT-001")] Undo,
@@ -73,7 +74,8 @@ impl WireCommand {
         Self::MoveVertex{composition,entity,vertex,position}=>Command::Edit(Edit::MoveVertex{composition,entity,vertex,position}),
         Self::MoveTangent{composition,entity,vertex,outgoing,position,smooth}=>Command::Edit(Edit::MoveTangent{composition,entity,vertex,outgoing,position,smooth}),
         Self::Path{composition,layer,anchors,closed,appearance}=>Command::Edit(Edit::CreatePath{composition,layer,anchors:anchors.into_iter().map(|a|flush_commands::PenAnchor{position:a.position,incoming:a.incoming,outgoing:a.outgoing}).collect(),closed,appearance}),
-        Self::Rectangle{composition,layer,origin,width,height,radii,appearance}=>Command::Edit(Edit::CreateRectangle{composition,layer,origin,rectangle:flush_geometry::Rectangle{width,height,radii},appearance}),
+        Self::Rectangle{composition,layer,origin,width,height,radii,shape,appearance}=>Command::Edit(if let Some(shape)=shape{if radii!=[0.;4]{return Err(CommandError::InvalidPayload.into())}Edit::CreatePrimitive{composition,layer,origin,primitive:flush_geometry::ParametricShape{width,height,shape},appearance}}else{Edit::CreateRectangle{composition,layer,origin,rectangle:flush_geometry::Rectangle{width,height,radii},appearance}}),
+        Self::ConvertPrimitive{composition,entity}=>Command::Edit(Edit::ConvertPrimitive{composition,entity}),
         Self::Configure{composition,width,height,fps_n,fps_d,frames}=>{let fps=PositiveRational::new(decimal(&fps_n)?,decimal(&fps_d)?).map_err(CommandError::Document)?;let settings=SceneSettings::from_frames(width,height,fps,decimal(&frames)?).map_err(CommandError::Document)?;Command::Edit(Edit::Configure{composition,settings})},
         Self::Validate=>Command::Validate{project_id:project},Self::Undo=>Command::Undo,Self::Redo=>Command::Redo,Self::Navigate{entry_id}=>Command::NavigateHistory{entry_id:decimal(&entry_id)?},
         Self::Rotate{targets:t,angle,pivot,space}=>Command::Edit(Edit::Rotate{targets:targets(t),angle,pivot,space:space_value(space)}),
@@ -88,7 +90,7 @@ fn outcome(o:&Outcome)->Value{json!({"command_id":o.command_id,"revision":o.revi
 fn row(e:&EntityRow)->Value{json!({"id":e.id,"name":e.name,"kind":e.kind,"layer":e.layer,"parent":e.parent,"locked":e.locked,"visible":e.visible,"sibling_index":e.sibling_index})}
 fn projection(p:Projection)->Value{let data=match p.data{
     Data::Tracks{total,rows}=>json!({"kind":"tracks","total":total,"rows":rows}),
-    Data::Geometry{rows}=>json!({"kind":"geometry","rows":rows.iter().map(|r|json!({"kind":r.kind,"topology":r.topology,"fill_rule":r.fill_rule,"bounds_origin":r.bounds_origin,"id":r.id,"name":r.name,"layer":r.layer,"locked":r.locked,"width":r.width,"height":r.height,"radii":r.radii,"position":r.position,"pivot":r.pivot,"path":r.path,"matrix":r.matrix,"appearance":r.appearance})).collect::<Vec<_>>()}),
+    Data::Geometry{rows}=>json!({"kind":"geometry","rows":rows.iter().map(|r|json!({"kind":r.kind,"topology":r.topology,"primitive":r.primitive,"fill_rule":r.fill_rule,"bounds_origin":r.bounds_origin,"id":r.id,"name":r.name,"layer":r.layer,"locked":r.locked,"width":r.width,"height":r.height,"radii":r.radii,"position":r.position,"pivot":r.pivot,"path":r.path,"matrix":r.matrix,"appearance":r.appearance})).collect::<Vec<_>>()}),
     Data::Summary{name,scenes}=>json!({"kind":"summary","name":name,"scenes":scenes.iter().map(|s|json!({"id":s.id,"name":s.name,"settings":s.settings})).collect::<Vec<_>>()}),
     Data::Layers{total,rows}=>json!({"kind":"layers","total":total,"rows":rows.iter().map(|l|json!({"id":l.id,"name":l.name,"kind":l.kind,"parent":l.parent,"visible":l.visible,"locked":l.locked,"solo":l.solo,"sibling_index":l.sibling_index})).collect::<Vec<_>>()}),
     Data::Entities{total,rows}=>json!({"kind":"entities","total":total,"rows":rows.iter().map(row).collect::<Vec<_>>()}),
@@ -162,7 +164,8 @@ export type Command =
  | {id:'VEC-006';composition:Id;entity:Id;vertex:Id;position:Vec2}
  | {id:'VEC-007';composition:Id;entity:Id;vertex:Id;outgoing:boolean;position:Vec2;smooth:boolean}
  | {id:'VEC-001';composition:Id;layer:Id;anchors:{position:Vec2;incoming:Vec2;outgoing:Vec2}[];closed:boolean;appearance:Appearance}
- | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];appearance:Appearance}
+ | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];shape?:ShapeKind;appearance:Appearance}
+ | {id:'VEC-017';composition:Id;entity:Id}
  | {id:'DOC-008';composition:Id;width:number;height:number;fps_n:string;fps_d:string;frames:string}
  | {id:'DOC-009'|'EDT-001'|'EDT-002'}
  | {id:'EDT-010';entry_id:Revision}
@@ -183,7 +186,9 @@ export type LayerRow = {id:Id;name:string;kind:'Group'|'Drawing'|'Audio'|'Camera
 export type EntityRow = {id:Id;name:string;kind:'Object'|'Group';layer:Id;parent:Id|null;visible:boolean;locked:boolean;sibling_index:number};
 export type HistoryRow = {id:Revision;label:string;commands:string[];patch_count:number};
 export type PathTopology = {id:Id;winding:"NonZero"|"EvenOdd";contours:{closed:boolean;vertices:{id:Id;position:Vec2}[];segments:{id:Id;from:Id;to:Id;control1:Vec2;control2:Vec2}[]}[]};
-export type GeometryRow = {topology?:PathTopology|null;kind?:'rectangle'|'path';fill_rule?:'nonzero'|'evenodd';bounds_origin?:Vec2;id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
+export type ShapeKind = {kind:'ellipse'}|{kind:'arc';start:number;sweep:number}|{kind:'polygon';sides:number;inner_ratio:number;corner_radius:number};
+export type ParametricShape = {width:number;height:number;shape:ShapeKind};
+export type GeometryRow = {primitive?:ParametricShape|null;topology?:PathTopology|null;kind?:'rectangle'|'path';fill_rule?:'nonzero'|'evenodd';bounds_origin?:Vec2;id:Id;name:string;layer:Id;locked:boolean;width:number;height:number;radii:[number,number,number,number];position:Vec2;pivot:Vec2;path:string;matrix:[number,number,number,number,number,number];appearance:Appearance};
 export type ProjectionData = {kind:'tracks';total:number;rows:Track[]} | {kind:'geometry';rows:GeometryRow[]} | {kind:'summary';name:string;scenes:SceneRow[]} | {kind:'layers';total:number;rows:LayerRow[]} | {kind:'entities';total:number;rows:EntityRow[]} | {kind:'inspector';row:EntityRow;transform:Transform;appearance:Appearance|null} | {kind:'history';cursor:number;rows:HistoryRow[]};
 export type Projection = {project:Id;revision:Revision;data:ProjectionData};
 export type Outcome = {command_id:string;revision:Revision;kind:'Committed'|'NoChange'|'Validated'|'HistoryMoved';history_cursor:number;changes:{compositions:Id[];entities:[Id,Id][];invalidations:('Composition'|'WorldBounds'|'Material'|'GeometryMaterial')[]}};
