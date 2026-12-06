@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.33 — Boolean Operations (V04)
+# Loosh Animator · v0.0.34 — Fill Tool (V04)
+
+### v0.0.34
+
+T19 + VEC-016 experimental: clic en una cara acotada del arreglo poligonal derivado de paths raíz visibles con trazo y sin relleno, de la capa Drawing activa; transformaciones a escena, anillo exterior y huecos, nueva entidad Region Fill detrás de los trazos, IDs nuevos y un patch InsertRoot. No modifica las fuentes ni las vuelve dependencias vivas. Exterior/borde son no-op; rechaza capas no editables, composiciones animadas, solapes/ambigüedades y cierre de huecos distinto de cero. P02 ofrece cinco colores provisionales; raster y cierre automático no implementados. Rectángulos legacy, pinceladas rellenas, grupos y otras capas no son fronteras. Repetir clic crea otra entidad, no recolorea la anterior. Formato 4 sin cambios. `npm run test:fill` verifica comandos, gestos simulados y permisos HTTP; `python scripts/verificar.py --core` incluye cuatro nuevas pruebas Rust de integración aún no ejecutadas. A01–V04 siguen abiertos.
 
 ### v0.0.33
 

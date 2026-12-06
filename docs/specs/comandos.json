@@ -5239,7 +5239,11 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "status": "code-pending-native-test",
+        "scope": "Detached polygon face fill, visible stroke-only root paths on active drawing layer; no gap closing, no animation"
+      }
     },
     {
       "id": "VEC-017",

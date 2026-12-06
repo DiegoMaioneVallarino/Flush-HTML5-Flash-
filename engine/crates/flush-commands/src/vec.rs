@@ -81,3 +81,58 @@ pub(crate) fn convert_primitive(p:&mut Project,patches:&mut Vec<Patch>,compositi
  let mut snapshot=p.snapshot();snapshot.compositions.get_mut(&composition).ok_or(DocumentError::MissingComposition)?.entities.insert(entity,after.clone());*p=Project::from_snapshot(snapshot)?;
  patches.push(Patch::Hierarchy{composition,entities:vec![(entity,Some(before),Some(after))],layers:vec![]});Ok(())
 }
+
+/// Experimental detached face fill. Source paths remain authored and unchanged.
+/// Only visible, stroke-only root vector paths in the active drawing layer
+/// participate. No gap closing, animated scenes or cross-layer inference.
+pub(crate) fn fill_region(p:&mut Project,patches:&mut Vec<Patch>,composition:CompositionId,layer:LayerId,point:Vec2,fill:flush_types::Paint,gap_tolerance:f64)->Result<(),CommandError>{
+ use flush_geometry::{VectorPath,Contour,Vertex,CubicSegment,WindingRule,RegionOptions,RegionLocation,build_regions};
+ use flush_types::{Paint,GeometryId,VertexId,SegmentId};
+ if !point.is_finite()||!matches!(fill,Paint::Solid(c) if c.is_valid() && c.a>0.)||gap_tolerance!=0. {return Err(CommandError::InvalidPayload)}
+ if patches.len()>=MAX_PATCHES{return Err(CommandError::BudgetExceeded)}
+ let c=p.composition(composition)?;
+ if !c.tracks.is_empty(){return Err(CommandError::Unsupported)}
+ if point.x<0.||point.y<0.||point.x>c.settings.width as f64||point.y>c.settings.height as f64{return Err(CommandError::InvalidPayload)}
+ let l=c.layers.get(&layer).ok_or(DocumentError::MissingLayer)?;
+ if l.parent_layer.is_some()||!l.visible||l.locked||l.kind!=flush_document::LayerKind::Drawing||(c.layers.values().any(|v|v.solo)&&!l.solo){return Err(CommandError::InvalidPayload)}
+ if c.entities.values().filter(|e|e.components.rectangle.is_some()||e.components.vector_path.is_some()).count()>=2048{return Err(CommandError::BudgetExceeded)}
+ let mut paths=Vec::new();let mut first=None;let mut input_segments=0usize;
+ for (index,id) in l.ordered_root_entities.iter().enumerate(){
+  let e=p.entity(composition,*id)?;
+  let Some(a)=e.components.appearance else{continue};
+  if !a.visible||a.opacity<=0.||a.fill!=Paint::None||a.stroke.width<=0.||!matches!(a.stroke.paint,Paint::Solid(color) if color.a>0.){continue}
+  let Some(path)=e.components.vector_path.as_ref() else{continue};
+  let m=flush_document::hierarchy::world(c,*id)?;
+  let map=|v|m.transform_point(v).map_err(|_|CommandError::InvalidPayload);
+  let mut contours=path.contours().to_vec();
+  for contour in &mut contours{
+   input_segments=input_segments.saturating_add(contour.segments.len());if input_segments>1024{return Err(CommandError::BudgetExceeded)}
+   for v in &mut contour.vertices{v.position=map(v.position)?;}
+   for s in &mut contour.segments{s.control1=map(s.control1)?;s.control2=map(s.control2)?;}
+  }
+  paths.push(VectorPath::new(path.id(),path.winding(),contours).map_err(|_|CommandError::InvalidPayload)?);first.get_or_insert(index);
+ }
+ let Some(index)=first else{return Ok(())};
+ let refs=paths.iter().collect::<Vec<_>>();
+ let arrangement=build_regions(&refs,RegionOptions::default()).map_err(|e|match e{flush_geometry::RegionError::BudgetExceeded=>CommandError::BudgetExceeded,_=>CommandError::InvalidPayload})?;
+ let RegionLocation::Face(face)=arrangement.locate(point).map_err(|_|CommandError::InvalidPayload)? else{return Ok(())};
+ let f=&arrangement.faces()[face];let rings=std::iter::once(&f.outer).chain(f.holes.iter()).collect::<Vec<_>>();
+ let count=rings.iter().map(|r|r.len()).sum::<usize>();
+ let existing:usize=c.entities.values().filter_map(|e|e.components.vector_path.as_ref()).flat_map(|p|p.contours()).map(|c|c.segments.len()).sum();
+ if count>1024||existing.saturating_add(count)>8192{return Err(CommandError::BudgetExceeded)}
+ let base=p.reserve_geometry_ids((1+2*count) as u128)?;let mut next=base;
+ let bad=|_|CommandError::InvalidPayload;
+ let mut contours=Vec::new();
+ for ring in rings{
+  if ring.len()<3{return Err(CommandError::InvalidPayload)}
+  let mut vertices=Vec::new();for &v in ring{next+=1;vertices.push(Vertex{id:VertexId::from_u128(next).map_err(bad)?,position:arrangement.vertices()[v]});}
+  let mut segments=Vec::new();for i in 0..vertices.len(){next+=1;segments.push(CubicSegment::line(SegmentId::from_u128(next).map_err(bad)?,vertices[i],vertices[(i+1)%vertices.len()]));}
+  contours.push(Contour{closed:true,vertices,segments});
+ }
+ let path=VectorPath::new(GeometryId::from_u128(base).map_err(bad)?,WindingRule::NonZero,contours).map_err(|_|CommandError::InvalidPayload)?;
+ let id=p.create_entity(composition,layer,"Region Fill".into(),EntityKind::Object,ComponentMap{appearance:Some(Appearance{fill,..Default::default()}),vector_path:Some(path),..Default::default()})?;
+ // Insert beneath the first source stroke, above prior fills at that position.
+ let mut snapshot=p.snapshot();let order=&mut snapshot.compositions.get_mut(&composition).ok_or(DocumentError::MissingComposition)?.layers.get_mut(&layer).ok_or(DocumentError::MissingLayer)?.ordered_root_entities;
+ if order.pop()!=Some(id){return Err(CommandError::InvalidPayload)}order.insert(index,id);*p=Project::from_snapshot(snapshot)?;
+ patches.push(Patch::InsertRoot{composition,entity:p.entity(composition,id)?.clone(),index});Ok(())
+}

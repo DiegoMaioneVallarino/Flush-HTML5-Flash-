@@ -30,3 +30,22 @@ fn path_command(c:flush_types::CompositionId,l:flush_types::LayerId,closed:bool)
  send(&mut d,Command::Edit(Edit::ConvertPrimitive{composition:c,entity:id})).unwrap();let converted=d.project().entity(c,id).unwrap().clone();assert_eq!(converted.components.primitive,None);assert_eq!(converted.components.vector_path,original.components.vector_path);send(&mut d,Command::Undo).unwrap();assert_eq!(d.project().entity(c,id).unwrap(),&original);send(&mut d,Command::Redo).unwrap();assert_eq!(d.project().entity(c,id).unwrap(),&converted);send(&mut d,Command::Edit(Edit::MoveVertex{composition:c,entity:id,vertex,position:Vec2::new(2.,3.)})).unwrap();
 }
 #[test]fn malformed_primitive_rejected_atomically(){let(mut d,c,l)=fixture();let before=d.project().clone();let primitive=flush_geometry::ParametricShape{width:100.,height:60.,shape:flush_geometry::ShapeKind::Polygon{sides:2,inner_ratio:0.5,corner_radius:0.}};assert!(send(&mut d,Command::Edit(Edit::CreatePrimitive{composition:c,layer:l,origin:Vec2::ZERO,primitive,appearance:Appearance::default()})).is_err());assert_eq!(d.project(),&before);assert_eq!(d.revision(),0);}
+
+fn region_line(c:flush_types::CompositionId,l:flush_types::LayerId,a:Vec2,b:Vec2)->Command{
+ let anchors=[a,b].into_iter().map(|p|PenAnchor{position:p,incoming:p,outgoing:p}).collect();
+ let mut appearance=Appearance::default();appearance.stroke.paint=flush_types::Paint::Solid(flush_types::Color::BLACK);appearance.stroke.width=2.;
+ Command::Edit(Edit::CreatePath{composition:c,layer:l,anchors,closed:false,appearance})
+}
+fn region_square(d:&mut Dispatcher,c:flush_types::CompositionId,l:flush_types::LayerId,x:f64,y:f64,w:f64){
+ let v=[Vec2::new(x,y),Vec2::new(x+w,y),Vec2::new(x+w,y+w),Vec2::new(x,y+w)];for i in 0..4{send(d,region_line(c,l,v[i],v[(i+1)%4])).unwrap();}
+}
+fn region_fill(c:flush_types::CompositionId,l:flush_types::LayerId,point:Vec2)->Command{Command::Edit(Edit::FillRegion{composition:c,layer:l,point,fill:flush_types::Paint::Solid(flush_types::Color{r:1.,g:0.5,b:0.,a:1.}),gap_tolerance:0.})}
+#[test]fn region_fill_preserves_sources_order_and_identity(){
+ let(mut d,c,l)=fixture();region_square(&mut d,c,l,20.,20.,100.);let before=d.project().composition(c).unwrap().clone();
+ send(&mut d,region_fill(c,l,Vec2::new(70.,70.))).unwrap();let after=d.project().composition(c).unwrap().clone();let id=after.layers[&l].ordered_root_entities[0];assert_eq!(after.layers[&l].ordered_root_entities[1..],before.layers[&l].ordered_root_entities[..]);for (id,e) in &before.entities{assert_eq!(&after.entities[id],e);}
+ let e=&after.entities[&id];let path=e.components.vector_path.as_ref().unwrap();assert_eq!(path.contours().len(),1);assert_eq!(e.components.appearance.unwrap().stroke.paint,flush_types::Paint::None);assert_eq!(path.bounds().unwrap().min,Vec2::new(20.,20.));
+ send(&mut d,Command::Undo).unwrap();assert_eq!(d.project().composition(c).unwrap(),&before);send(&mut d,Command::Redo).unwrap();assert_eq!(d.project().composition(c).unwrap(),&after);
+}
+#[test]fn region_fill_preserves_nested_hole(){let(mut d,c,l)=fixture();region_square(&mut d,c,l,20.,20.,200.);region_square(&mut d,c,l,80.,80.,60.);send(&mut d,region_fill(c,l,Vec2::new(40.,40.))).unwrap();let comp=d.project().composition(c).unwrap();let path=comp.entities[&comp.layers[&l].ordered_root_entities[0]].components.vector_path.as_ref().unwrap();assert_eq!(path.contours().len(),2);assert_eq!(path.winding(),flush_geometry::WindingRule::NonZero);}
+#[test]fn region_fill_exterior_boundary_and_gap_are_noops(){let(mut d,c,l)=fixture();region_square(&mut d,c,l,20.,20.,100.);let before=d.project().clone();let rev=d.revision();for point in [Vec2::new(5.,5.),Vec2::new(20.,50.)]{send(&mut d,region_fill(c,l,point)).unwrap();assert_eq!(d.project(),&before);assert_eq!(d.revision(),rev);}let Command::Edit(Edit::FillRegion{composition,layer,point,fill,..})=region_fill(c,l,Vec2::new(50.,50.))else{panic!()};assert!(send(&mut d,Command::Edit(Edit::FillRegion{composition,layer,point,fill,gap_tolerance:1.})).is_err());assert_eq!(d.project(),&before);assert_eq!(d.revision(),rev);}
+#[test]fn region_fill_rejects_overlaps_atomically(){let(mut d,c,l)=fixture();region_square(&mut d,c,l,20.,20.,100.);send(&mut d,region_line(c,l,Vec2::new(30.,20.),Vec2::new(90.,20.))).unwrap();let before=d.project().clone();let rev=d.revision();assert!(send(&mut d,region_fill(c,l,Vec2::new(50.,50.))).is_err());assert_eq!(d.project(),&before);assert_eq!(d.revision(),rev);}

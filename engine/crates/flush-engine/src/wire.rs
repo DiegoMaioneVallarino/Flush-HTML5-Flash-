@@ -38,6 +38,7 @@ enum WireCommand {
     #[serde(rename="HIE-003")] Ungroup{targets:Vec<Target>},
     #[serde(rename="TRF-011")] Reparent{targets:Vec<Target>,parent:Option<Target>,#[serde(rename="preserveWorld")] preserve_world:bool},
     #[serde(rename="VEC-003")] Rectangle{composition:CompositionId,layer:flush_types::LayerId,origin:Vec2,width:f64,height:f64,radii:[f64;4],#[serde(default)] shape:Option<flush_geometry::ShapeKind>,appearance:flush_document::Appearance},
+    #[serde(rename="VEC-016")] FillRegion{composition:CompositionId,layer:flush_types::LayerId,point:Vec2,fill:flush_types::Paint,gap_tolerance:f64},
     #[serde(rename="VEC-017")] ConvertPrimitive{composition:CompositionId,entity:EntityId},
     #[serde(rename="DOC-008")] Configure{composition:CompositionId,width:u32,height:u32,fps_n:String,fps_d:String,frames:String},
     #[serde(rename="DOC-009")] Validate,
@@ -75,6 +76,7 @@ impl WireCommand {
         Self::MoveTangent{composition,entity,vertex,outgoing,position,smooth}=>Command::Edit(Edit::MoveTangent{composition,entity,vertex,outgoing,position,smooth}),
         Self::Path{composition,layer,anchors,closed,appearance}=>Command::Edit(Edit::CreatePath{composition,layer,anchors:anchors.into_iter().map(|a|flush_commands::PenAnchor{position:a.position,incoming:a.incoming,outgoing:a.outgoing}).collect(),closed,appearance}),
         Self::Rectangle{composition,layer,origin,width,height,radii,shape,appearance}=>Command::Edit(if let Some(shape)=shape{if radii!=[0.;4]{return Err(CommandError::InvalidPayload.into())}Edit::CreatePrimitive{composition,layer,origin,primitive:flush_geometry::ParametricShape{width,height,shape},appearance}}else{Edit::CreateRectangle{composition,layer,origin,rectangle:flush_geometry::Rectangle{width,height,radii},appearance}}),
+        Self::FillRegion{composition,layer,point,fill,gap_tolerance}=>Command::Edit(Edit::FillRegion{composition,layer,point,fill,gap_tolerance}),
         Self::ConvertPrimitive{composition,entity}=>Command::Edit(Edit::ConvertPrimitive{composition,entity}),
         Self::Configure{composition,width,height,fps_n,fps_d,frames}=>{let fps=PositiveRational::new(decimal(&fps_n)?,decimal(&fps_d)?).map_err(CommandError::Document)?;let settings=SceneSettings::from_frames(width,height,fps,decimal(&frames)?).map_err(CommandError::Document)?;Command::Edit(Edit::Configure{composition,settings})},
         Self::Validate=>Command::Validate{project_id:project},Self::Undo=>Command::Undo,Self::Redo=>Command::Redo,Self::Navigate{entry_id}=>Command::NavigateHistory{entry_id:decimal(&entry_id)?},
@@ -165,6 +167,7 @@ export type Command =
  | {id:'VEC-007';composition:Id;entity:Id;vertex:Id;outgoing:boolean;position:Vec2;smooth:boolean}
  | {id:'VEC-001';composition:Id;layer:Id;anchors:{position:Vec2;incoming:Vec2;outgoing:Vec2}[];closed:boolean;appearance:Appearance}
  | {id:'VEC-003';composition:Id;layer:Id;origin:Vec2;width:number;height:number;radii:[number,number,number,number];shape?:ShapeKind;appearance:Appearance}
+ | {id:'VEC-016';composition:Id;layer:Id;point:Vec2;fill:Paint;gap_tolerance:number}
  | {id:'VEC-017';composition:Id;entity:Id}
  | {id:'DOC-008';composition:Id;width:number;height:number;fps_n:string;fps_d:string;frames:string}
  | {id:'DOC-009'|'EDT-001'|'EDT-002'}
