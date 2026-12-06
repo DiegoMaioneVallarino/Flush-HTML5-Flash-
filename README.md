@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.30 — Pencil & Brush (V04)
+# Loosh Animator · v0.0.31 — Curve Intersections (V04)
+
+### v0.0.31
+
+`flush-geometry/src/regions.rs`: API experimental de contactos entre pares de cúbicas o segmentos authored expresados en un sistema común. Subdivisión de Casteljau y rechazo por cajas del casco de control, intervalos de parámetros, refinamiento Newton amortiguado y descenso por coordenadas, residual explícito. Contactos transversales, tangencias/estacionarios, extremos y casos no resueltos son candidatos, no raíces certificadas; igualdad exacta de controles (directa/invertida) es un caso separado. Presupuesto 262144 visitas, 2048 hojas, 64 niveles; errores explícitos sin lista parcial. Tolerancias provisionales: 1e-5 paramétrica, 1e-6 espacial (residual), margen f64 dependiente de escala. `split_transverse_pair` verifica residual y ángulo, divide dos paths distintos de forma atómica, sin soldar vértices ni alterar la silueta deliberadamente. No resuelve solapes parciales, curvas constantes, autointersección dentro de una cúbica, arreglo planar, regiones ni booleanas. Sin integración UI/documento; mismo schema 4. 124 Node + 4 Python aprobadas; 14 pruebas Rust escritas en `tests/regions.rs`, no ejecutadas. `python scripts/verificar.py --core` incluye la nueva prueba de integración sin resolver dependencias externas. Documento maestro actualizado; A01–V04 abiertos.
 
 ### v0.0.30
 

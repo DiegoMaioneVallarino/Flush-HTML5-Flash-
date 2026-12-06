@@ -46,3 +46,13 @@ test('V04: flattening exposes explicit complexity and precision failures (static
  for(const name of ['MAX_FLATTEN_EDGES','MAX_FLATTEN_DEPTH','InvalidTolerance','PrecisionLimit','chord_error_bound','collinear_backtracking_is_not_a_flat_chord','adaptive_samples_match_curve_and_error'])assert.ok(source.includes(name),name);
  assert.match(source,/pub struct CurveSample \{ pub t: f64, pub position: Vec2 \}/);
 });
+
+test('V04: intersection module and integration tests use inventory routes (static check)',()=>{
+ for(const p of ['engine/crates/flush-geometry/src/regions.rs','engine/crates/flush-geometry/tests/regions.rs']){assert.ok(knownPaths.has(p));assert.ok(read(p).length>100);}
+ assert.match(read('engine/crates/flush-geometry/src/lib.rs'),/pub mod regions;/);
+ assert.match(read('scripts/verificar.py'),/regions_test.*--test.*flush-geometry\/tests\/regions\.rs/);
+});
+test('V04: intersection candidates expose uncertainty, limits and atomic subdivision (static check)',()=>{
+ const source=read('engine/crates/flush-geometry/src/regions.rs');for(const n of ['ParameterRange','CurveContacts','Identical','Unresolved','BudgetExceeded','DegenerateCurve','residual','split_transverse_pair'])assert.ok(source.includes(n));
+ assert.match(source,/let \(mut aa,mut bb\)=\(a\.clone\(\),b\.clone\(\)\)/);assert.match(source,/\*a=aa;\*b=bb;/);
+});
