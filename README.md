@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.24 — Native Consolidation (A01 / V01–V03 pendientes)
+# Loosh Animator · v0.0.25 — Vector Topology (V04 inicial)
+
+### v0.0.25
+
+`flush-geometry/src/paths.rs`: trazados cúbicos authored con IDs tipados, contornos abiertos/cerrados, reglas de winding almacenadas, evaluación, movimiento de anclas y controles, inversión y subdivisión de Casteljau con remapeo de IDs/parámetros. API pura, no integrada aún con el documento ni la UI. Las regiones, booleanas, persistencia de paths y herramientas siguen pendientes. Diez pruebas Rust preparadas; validar con `python scripts/verificar.py --core` o con `python scripts/validate-native.py`. Consolidación A01–V03 pendiente; no se cambian el backend ni el formato de archivo.
 
 ### v0.0.24
 

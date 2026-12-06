@@ -1,8 +1,9 @@
 [package]
 name = "flush-geometry"
-version = "0.0.17"
+version = "0.0.25"
 edition = "2021"
 [dependencies]
+flush-types = { path = "../flush-types" }
 serde = {version="1",features=["derive"],optional=true}
 [features]
 serde = ["dep:serde"]

@@ -1,8 +1,8 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 11
+DOCUMENTO MAESTRO  /  REVISIÓN 12
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.24
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.25
 
 Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
@@ -11,7 +11,7 @@ Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Indicador | Resultado | Interpretación |
 | --- | --- | --- |
 | Entregas del plan de 20 | 20/20 (100 %) | v0.0.4–v0.0.23; no es avance total del producto. |
-| Rutas del inventario presentes | 153/337 (45.4 %) | Presencia de archivo, no implementación completa. |
+| Rutas del inventario presentes | 154/337 (45.7 %) | Presencia de archivo, no implementación completa. |
 | Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
 | Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
 | Pruebas de entrega v0.0.16 | 58/58 Node | 5 nuevas pruebas Rust escritas; wire nativo pendiente. |
@@ -23,6 +23,7 @@ Corte: 4 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Pruebas de entrega v0.0.22 | 87/87 Node | 10 pruebas Rust de núcleo y 1 JSON escritas, no ejecutadas; smoke temporal pendiente. |
 | Pruebas de entrega v0.0.23 | 92/92 Node | 4 nuevas pruebas Rust escritas; smoke PNG y UI nativa pendientes. |
 | Pruebas de entrega v0.0.24 | 92/92 Node + 4/4 Python | Rust bloqueado por ausencia del compilador en el entorno; etapas dependientes omitidas. |
+| Pruebas de entrega v0.0.25 | 94/94 Node + 4/4 Python | Diez pruebas Rust de paths escritas, no ejecutadas. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -253,7 +254,7 @@ Evidencia: `python scripts/verificar.py` sin flags: 87/87 Node (82 regresiones y
 
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
@@ -263,8 +264,9 @@ Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de
 | V02 | 15 | 12 | UI, jerarquía y transformaciones iniciales; nativo pendiente |
 | V03 | 18 | 17 | UI temporal conectada, exportación escrita; fixture y validación nativa pendientes |
 | V06 | 7 | 1 | Biblioteca mock |
-| V04–V05, V07–V18 | 157 | 0 | Futuros |
-| Total | 337 | 153 | 45.4 % presencia, no avance funcional |
+| V04 | 27 | 1 | Modelo de paths inicial; regiones y herramientas pendientes |
+| V05, V07–V18 | 130 | 0 | Futuros |
+| Total | 337 | 154 | 45.7 % presencia, no avance funcional |
 
 Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
 
@@ -284,7 +286,15 @@ Dos rutas nuevas del inventario V01: `engine/crates/flush-engine/tests/objeto.rs
 
 Se incorpora `scripts/validate-native.py`: nueve etapas con informe JSON, salida y código por comando, prerequisitos y aislamiento Cargo mediante copia de 11 crates y fixture de laboratorio. `scripts/verificar.py --core-only` permite ejecutar solo rustc directo sin repetir regresiones JS. Se conserva el workspace raíz, el arranque offline, el formato de archivos y el diseño. `docs/NATIVE_VALIDATION.md` documenta comandos y pruebas manuales. Los scripts auxiliares no cuentan como nuevas rutas arquitectónicas del inventario.
 
-Evidencia de entrega: ejecución del validador en Linux, 92 pruebas Node y cuatro Python superadas; etapa de toolchain bloqueada por `rustc` ausente; siete etapas omitidas por dependencia. No se ejecutó Cargo, el bridge ni la exportación Rust. No se generó fixture binaria ni lockfile de producción. No hubo typecheck integral ni prueba visual nueva. Los 34 tests Rust históricos (v0.0.14, Windows) siguen siendo la única evidencia nativa recibida. A00, A01 y V01–V03 permanecen abiertos. No iniciar expansión V04 sin revisar los resultados de consolidación.
+Evidencia de entrega: ejecución del validador en Linux, 92 pruebas Node y cuatro Python superadas; etapa de toolchain bloqueada por `rustc` ausente; siete etapas omitidas por dependencia. No se ejecutó Cargo, el bridge ni la exportación Rust. No se generó fixture binaria ni lockfile de producción. No hubo typecheck integral ni prueba visual nueva. Los 34 tests Rust históricos (v0.0.14, Windows) siguen siendo la única evidencia nativa recibida. A00, A01 y V01–V03 permanecen abiertos. Se recomienda revisar los resultados de consolidación antes de integrar V04 en el documento productivo.
+
+### v0.0.25 · Vector Topology (V04 inicial)
+
+Nueva ruta de inventario `engine/crates/flush-geometry/src/paths.rs`. Modelo authored independiente del documento y renderer: GeometryId, VertexId y SegmentId existentes, contornos abiertos/cerrados ordenados, controles cúbicos absolutos en coordenadas locales, winding NonZero/EvenOdd almacenado. Elevación de grado de líneas y cuadráticas a cúbicas, evaluación de Casteljau, edición de controles, movimiento de anclas con desplazamiento de controles incidentes, inversión de contorno y subdivisión conservando el ID original en la primera mitad. SplitRemap permite trasladar el parámetro de una selección a cualquiera de las dos mitades; inversión conserva IDs y convierte t en 1−t. Los cambios complejos validan una copia temporal y no alteran la fuente si fallan. Límites provisionales: 1024 contornos, 16384 segmentos, coordenadas finitas ±10^9. Mínimo dos anclas por contorno; los IDs nuevos los proporciona el llamador (la no reutilización histórica se deberá garantizar al integrar el allocator del documento). El índice de contorno no es persistente. Cruces y coincidencias se permiten en el trazado authored, no implican una región válida.
+
+No se añaden dependencias externas, solo dependencia interna de flush-types. `verificar.py` enlaza esa dependencia en ambas compilaciones directas de geometry. No se toca el formato de archivo, documento, handlers, herramientas, renderer ni layout. Las primitivas rectangulares existentes se conservan. ADR-0010 sigue propuesto: todavía no hay DCEL, regiones, booleanas, teselación ni validación de intersecciones; no se certifica V04. A01–V03 permanecen pendientes de aceptación nativa y visual. Se avanza en un módulo aislado por indicación de continuar, sin cerrar los gates anteriores.
+
+Evidencia: `python scripts/verificar.py` sin flags: 94 Node (92 anteriores + 2 comprobaciones estáticas de ruta/enlace); `python scripts/test-validation.py`: 4 Python aprobadas. Diez pruebas unitarias Rust de paths escritas (cadena, IDs duplicados, elevación de grado, división/remapeo, cierre, tangentes, atomicidad, inversión y límites). No se ejecutaron por ausencia de rustc. No hay nuevas pruebas de UI ni typecheck integral. Cobertura 154/337, V04 1 ruta presente.
 
 ---
 
@@ -295,7 +305,8 @@ Plan de 20 entregas acordado desde v0.0.4: 20 entregadas; aceptación nativa pen
 | Próxima versión | Alcance previsto | Hito |
 | --- | --- | --- |
 | v0.0.24 | Validador escalonado y rutas V01 de aceptación (entregado; pruebas nativas pendientes). | A01–V03 |
-| Siguiente | Ejecutar informe en Windows, corregir fallos reales y revisar los gates. Después planificar V04. | A01–V04 |
+| v0.0.25 | Modelo de trazados authored aislado (entregado; Rust pendiente). | V04 |
+| Siguiente (propuesta) | Bézier Engine: derivadas, extremos, bounds y aplanado adaptativo con tolerancia; revisión nativa de las entregas previas en paralelo. | V04 |
 
 ### Puertas que todavía no están cerradas
 
@@ -318,7 +329,7 @@ Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha ca
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
 ```
 
-Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.23; aún no hay resultados del núcleo de v0.0.15–v0.0.23. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.25; aún no hay resultados del núcleo de v0.0.15–v0.0.25. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
 
 ```cmd
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
@@ -384,3 +395,5 @@ El smoke crea un documento temporal independiente, verifica claves y proyección
 13. ZIP Loosh_Animator_0.0.22_Timeline_Engine.zip, fuentes v0.0.23, 151/337 rutas verificadas, salida del verificador Node (92/92). Ver `tests/aceptacion/v03-dos-claves.md` para validación pendiente.
 
 14. ZIP Loosh_Animator_0.0.23_First_Animation.zip, fuentes v0.0.24, auditoría de 153/337 rutas, informe del validador (92 Node + 4 Python aprobadas, rustc ausente). Guía vigente: `docs/NATIVE_VALIDATION.md`.
+
+15. ZIP Loosh_Animator_0.0.24_Native_Consolidation.zip, código v0.0.25, inventario cotejado (154/337), `verificar.py` (94 Node aprobadas) y `test-validation.py` (4 Python aprobadas). Rust pendiente.

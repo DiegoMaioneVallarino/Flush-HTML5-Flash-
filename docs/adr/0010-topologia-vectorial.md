@@ -6,3 +6,9 @@ Separar paths authored (Bézier cúbicas, f64, IDs estables, contornos y perfile
 
 ## Evidencia y reversión
 El RenderPlan A01 solo admite rectángulos opacos alineados a píxel; no prueba topología, antialiasing o curvas. Spike V04: intersecciones, tangencias, huecos, contornos degenerados, orden y remapeo de IDs, fuzz y estabilidad en escalas extremas. La implementación topológica podrá sustituirse preservando paths authored. Aprobación pendiente.
+
+## Evidencia incremental · v0.0.25
+
+Se escribe el modelo authored en `flush-geometry/src/paths.rs`: un GeometryId por path, VertexId y SegmentId únicos dentro del path, contornos ordenados, controles cúbicos absolutos locales, winding NonZero/EvenOdd almacenado. Límites provisionales: 1024 contornos, 16384 segmentos, coordenadas finitas en ±10^9 unidades. Contorno con mínimo dos anclas; se admiten cruces y coincidencias geométricas como fuente (no se certifica su región). División con Casteljau: el ID anterior queda en la primera mitad y se devuelve remapeo de parámetro; nuevos IDs proporcionados por el llamador, que deberá garantizar no reutilización histórica. La inversión preserva IDs y transforma t a 1−t; mover ancla desplaza sus controles incidentes. Ediciones que pueden invalidar la cadena validan una copia temporal antes de sustituirla. El índice de contorno es local a una revisión, no una identidad persistente.
+
+No se ha elegido DCEL frente a arreglos locales ni validado booleanas, rellenos, robustez de intersecciones o teselación. No se modifica el documento, la serialización, el renderer ni el catálogo de handlers. Diez pruebas Rust escritas, compilación pendiente. Esta implementación es una propuesta de base compatible con ambas alternativas, no aprobación del ADR.

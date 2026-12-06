@@ -25,9 +25,9 @@ def verify_core():
   subprocess.run([str(work/('assets_test'+suffix))],cwd=ROOT,check=True)
   compile('--crate-name','flush_assets','--crate-type','rlib',assets,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',assetslib)
   geom='engine/crates/flush-geometry/src/lib.rs';geomlib=work/'libflush_geometry.rlib'
-  compile('--crate-name','flush_geometry','--test',geom,'-o',work/('geometry_test'+suffix))
+  compile('--crate-name','flush_geometry','--test',geom,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',work/('geometry_test'+suffix))
   subprocess.run([str(work/('geometry_test'+suffix))],cwd=ROOT,check=True)
-  compile('--crate-name','flush_geometry','--crate-type','rlib',geom,'-o',geomlib)
+  compile('--crate-name','flush_geometry','--crate-type','rlib',geom,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',geomlib)
   anim='engine/crates/flush-animation/src/lib.rs';animlib=work/'libflush_animation.rlib'
   compile('--crate-name','flush_animation','--test',anim,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',work/('animation_test'+suffix))
   subprocess.run([str(work/('animation_test'+suffix))],cwd=ROOT,check=True)
