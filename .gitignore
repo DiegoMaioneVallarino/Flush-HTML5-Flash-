@@ -6,3 +6,5 @@ dist/
 target/
 dist-main/
 benchmarks/lab/raw/
+
+__pycache__/

@@ -51,7 +51,10 @@ def verify_core():
  print('PASS: core Rust tests (types, math, assets, geometry, animation, document, commands, engine), no external package resolution. JSON/wire features excluded.')
 
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--native',action='store_true',help='compile native labs; requires installed dependencies/toolchain');parser.add_argument('--core',action='store_true',help='compile and test types, math, assets, document, commands and engine without JSON/wire dependencies with rustc');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--native',action='store_true',help='compile native labs; requires installed dependencies/toolchain');parser.add_argument('--core',action='store_true',help='compile and test types, math, assets, document, commands and engine without JSON/wire dependencies with rustc');parser.add_argument('--core-only',action='store_true',help='only direct Rust tests; skip Node regressions');args=parser.parse_args()
+ if args.core_only:
+  if args.core or args.native:parser.error('--core-only cannot be combined with --core/--native')
+  verify_core();return
  scene=json.loads((ROOT/'fixtures/lab/escena-base.json').read_text(encoding='utf-8'))
  assert scene['width']==960 and scene['height']==540 and scene['counts']==[100,1000,10000]
  assert scene['warmupFrames']==120 and scene['sampleFrames']==300

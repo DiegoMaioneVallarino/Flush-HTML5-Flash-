@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.23 — First Animation (V03 parcial)
+# Loosh Animator · v0.0.24 — Native Consolidation (A01 / V01–V03 pendientes)
+
+### v0.0.24
+
+Validador escalonado `python scripts/validate-native.py` con informe JSON, logs separados y workspace Cargo aislado del laboratorio. Añade prueba vertical V01 de creación, movimiento, undo/redo, guardado y reapertura. No cambia el diseño ni añade nuevos motores. Ver [guía de consolidación](docs/NATIVE_VALIDATION.md). No se certifican los gates sin evidencia nativa y visual.
 
 ### v0.0.23
 
