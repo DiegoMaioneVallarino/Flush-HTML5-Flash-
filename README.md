@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.37 — Line Tool (V04)
+# Loosh Animator · v0.0.38 — Stroke Engine (V04)
+
+### v0.0.38
+
+T22: elige color, grosor, extremo y unión en P02 y haz clic sobre una geometría visible editable del contexto actual en modo Rust de escritura. APP-002 cambia únicamente el trazo. `npm run test:stroke`: siete pruebas Node. Smoke nativo ampliado sin ejecutar; no se modifica el formato de archivo, ni se implementa todavía rasterización avanzada o ancho variable. A01–V04 abiertos.
 
 ### v0.0.37
 
