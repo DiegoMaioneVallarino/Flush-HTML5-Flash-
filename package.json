@@ -1,6 +1,6 @@
 {
   "name": "flush",
-  "version": "0.0.45",
+  "version": "0.0.46",
   "private": true,
   "type": "module",
   "scripts": {
@@ -41,7 +41,8 @@
     "test:swatches": "node --test scripts/test-swatches.mjs",
     "test:brushes": "node --test scripts/test-brushes.mjs",
     "test:art-layers": "node --test scripts/test-art-layers.mjs",
-    "test:text": "node --test scripts/test-text.mjs"
+    "test:text": "node --test scripts/test-text.mjs",
+    "test:svg": "node --test scripts/test-svg.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

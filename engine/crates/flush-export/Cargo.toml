@@ -1,7 +1,10 @@
 [package]
 name = "flush-export"
-version = "0.0.23"
+version = "0.0.46"
 edition = "2021"
 [dependencies]
 flush-render = { path = "../flush-render" }
 flush-types = { path = "../flush-types" }
+flush-geometry = { path = "../flush-geometry" }
+[dev-dependencies]
+flush-io = { path = "../flush-io" }

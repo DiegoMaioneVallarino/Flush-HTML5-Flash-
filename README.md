@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.45 — Vector Text (V04)
+# Loosh Animator · v0.0.46 — SVG Interoperability (V04)
+
+### v0.0.46
+
+Intercambio SVG estático experimental separado del documento: lector de paths M/L/H/V/C/Q/Z absolutos y relativos, rect/line/polygon/polyline normalizados, colores sólidos, opacidad, fill-rule, cap/join y matriz afín. Escritor M/C/Z con reporte de cuantización RGB por objeto; rechaza incompatibilidades y no hornea efectos. Modelo `VectorArtwork`, IDs nuevos a cargo del llamador, límites de recursos y rechazo explícito de XML activo/externo. Ver [subconjunto SVG](docs/SVG_SUBSET.md) y ejemplo `cargo run -p flush-export --example svg_roundtrip -- fixtures/svg/v04-subset.svg prueba-v046.svg`. Sin integración EXP-004 ni importación al editor, sin nuevos paquetes externos ni cambio de esquema (6). 213 Node (3 estructurales nuevas), 4 Python; diez pruebas Rust escritas sin ejecutar. 178/337 rutas, V04 24/27.
 
 ### v0.0.45
 

@@ -2,3 +2,5 @@
 #![forbid(unsafe_code)]
 pub mod sequence;
 pub use sequence::*;
+
+pub mod svg;

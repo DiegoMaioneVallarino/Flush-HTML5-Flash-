@@ -14,3 +14,5 @@ impl From<zip::result::ZipError> for Error {fn from(e:zip::result::ZipError)->Se
 impl From<serde_json::Error> for Error {fn from(e:serde_json::Error)->Self{Self::Json(e)}}
 impl From<flush_document::DocumentError> for Error {fn from(e:flush_document::DocumentError)->Self{Self::Document(e)}}
 pub type Result<T> = std::result::Result<T,Error>;
+
+pub mod svg;

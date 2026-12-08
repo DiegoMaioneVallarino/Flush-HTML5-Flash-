@@ -29,8 +29,9 @@ class RunnerTests(unittest.TestCase):
             for crate in m.CRATES:
                 d=src/'engine/crates'/crate;d.mkdir(parents=True);(d/'Cargo.toml').write_text(crate)
             (src/'fixtures/lab').mkdir(parents=True);(src/'fixtures/lab/escena-base.json').write_text('{}')
+            (src/'fixtures/svg').mkdir(parents=True);(src/'fixtures/svg/v04-subset.svg').write_text('<svg/>')
             (src/'apps').mkdir();(src/'apps/personal.txt').write_text('excluded')
-            h=m.prepare_workspace(src,p/'copy1');self.assertFalse((p/'copy1/apps').exists());self.assertTrue((p/'copy1/fixtures/lab/escena-base.json').is_file());self.assertIn('flush-engine',(p/'copy1/Cargo.toml').read_text())
+            h=m.prepare_workspace(src,p/'copy1');self.assertFalse((p/'copy1/apps').exists());self.assertTrue((p/'copy1/fixtures/lab/escena-base.json').is_file());self.assertEqual((p/'copy1/fixtures/svg/v04-subset.svg').read_text(),'<svg/>');self.assertIn('flush-engine',(p/'copy1/Cargo.toml').read_text())
             self.assertEqual(h,m.prepare_workspace(src,p/'copy2'))
             (src/'engine/crates/flush-engine/Cargo.toml').write_text('change')
             self.assertNotEqual(h,m.prepare_workspace(src,p/'copy3'))

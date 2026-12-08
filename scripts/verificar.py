@@ -30,6 +30,8 @@ def verify_core():
   compile('--crate-name','flush_geometry','--crate-type','rlib',geom,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',geomlib)
   compile('--crate-name','regions_test','--test','engine/crates/flush-geometry/tests/regions.rs','--extern',f'flush_types={lib}','--extern',f'flush_geometry={geomlib}','-L',f'dependency={work}','-o',work/('regions_test'+suffix))
   subprocess.run([str(work/('regions_test'+suffix))],cwd=ROOT,check=True)
+  compile('--crate-name','svg_roundtrip_test','--test','engine/crates/flush-export/tests/svg_roundtrip.rs','--extern',f'flush_types={lib}','--extern',f'flush_geometry={geomlib}','-L',f'dependency={work}','-o',work/('svg_roundtrip_test'+suffix))
+  subprocess.run([str(work/('svg_roundtrip_test'+suffix))],cwd=ROOT,check=True)
   anim='engine/crates/flush-animation/src/lib.rs';animlib=work/'libflush_animation.rlib'
   compile('--crate-name','flush_animation','--test',anim,'--extern',f'flush_types={lib}','-L',f'dependency={work}','-o',work/('animation_test'+suffix))
   subprocess.run([str(work/('animation_test'+suffix))],cwd=ROOT,check=True)
@@ -66,7 +68,7 @@ def main():
   rows=csv.DictReader(f);assert {'candidate','backend','metric','status','evidence'}<=set(rows.fieldnames or [])
   for row in rows:
    if row['status']=='measured':assert row['evidence'] and row['samples'] and row['p50']
- for script in ('test-docks.mjs','test-contracts.mjs','test-lab.mjs','test-render.mjs','test-bridge.mjs','test-geometry.mjs','test-selection.mjs','test-persistence.mjs','test-transform.mjs','test-animation.mjs','test-first-animation.mjs','test-pen.mjs','test-direct-selection.mjs','test-shapes.mjs','test-freehand.mjs','test-fill.mjs','test-knife.mjs','test-eraser.mjs','test-line.mjs','test-stroke.mjs','test-width.mjs','test-gradient.mjs','test-eyedropper.mjs','test-swatches.mjs','test-brushes.mjs','test-art-layers.mjs','test-text.mjs'):
+ for script in ('test-docks.mjs','test-contracts.mjs','test-lab.mjs','test-render.mjs','test-bridge.mjs','test-geometry.mjs','test-selection.mjs','test-persistence.mjs','test-transform.mjs','test-animation.mjs','test-first-animation.mjs','test-pen.mjs','test-direct-selection.mjs','test-shapes.mjs','test-freehand.mjs','test-fill.mjs','test-knife.mjs','test-eraser.mjs','test-line.mjs','test-stroke.mjs','test-width.mjs','test-gradient.mjs','test-eyedropper.mjs','test-swatches.mjs','test-brushes.mjs','test-art-layers.mjs','test-text.mjs','test-svg.mjs'):
   subprocess.run(['node','--test',f'scripts/{script}'],cwd=ROOT,check=True)
  if args.core or args.native:verify_core()
  else:print('SKIPPED: core Rust compilation; use --core.')

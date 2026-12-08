@@ -25,10 +25,10 @@ def prepare_workspace(root, destination):
                         destination / 'engine/crates' / name,
                         ignore=shutil.ignore_patterns('target', '.git'))
     shutil.copy2(root / 'rust-toolchain.toml', destination)
-    # flush-render embeds this fixture via include_str! in its tests.
-    fixture = Path('fixtures/lab/escena-base.json')
-    (destination / fixture).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(root / fixture, destination / fixture)
+    # Embedded native fixtures, copied explicitly into the isolated workspace.
+    for fixture in map(Path, ('fixtures/lab/escena-base.json', 'fixtures/svg/v04-subset.svg')):
+        (destination / fixture).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / fixture, destination / fixture)
     members = [f'engine/crates/{name}' for name in CRATES]
     (destination / 'Cargo.toml').write_text(
         '[workspace]\nresolver = "2"\nmembers = ' + json.dumps(members) + '\n', encoding='utf-8')
