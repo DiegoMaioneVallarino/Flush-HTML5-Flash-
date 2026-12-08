@@ -44,6 +44,8 @@ def verify_core():
   compile('--crate-name','flush_commands','--crate-type','rlib',commands,*deps,'--extern',f'flush_document={doclib}','-o',cmdlib)
   compile('--crate-name','commands_undo_test','--test','engine/crates/flush-commands/tests/undo.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',work/('commands_test'+suffix))
   subprocess.run([str(work/('commands_test'+suffix))],cwd=ROOT,check=True)
+  compile('--crate-name','drw_command_test','--test','engine/crates/flush-commands/tests/drw.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',work/('drw_command_test'+suffix))
+  subprocess.run([str(work/('drw_command_test'+suffix))],cwd=ROOT,check=True)
   compile('--crate-name','geometry_command_test','--test','engine/crates/flush-commands/tests/geometry.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',work/('geometry_command_test'+suffix))
   subprocess.run([str(work/('geometry_command_test'+suffix))],cwd=ROOT,check=True)
   compile('--crate-name','flush_engine','--test','engine/crates/flush-engine/src/lib.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',work/('engine_test'+suffix))

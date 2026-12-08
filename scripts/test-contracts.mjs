@@ -130,3 +130,15 @@ test('V05: drawing native cases include shared tracks, copy, stale references an
  for(const token of ['catalog_create_rename_and_retire','shared_tracks_resolve_same_drawing_and_rename','resolves_blank_gap_and_wrong_element','surfaces_validate_resource_existence_and_unique_geometry','duplicate_preserves_surface_order_flags_and_distinct_geometry','invalid_duplicate_mapping_is_atomic','deletion_rejects_shared_exposures_then_allows_explicit_blank','stale_reference_detected_and_local_budget']) assert.ok(d.includes('fn '+token),token);
  assert.match(read('scripts/verificar.py'),/compile\('--crate-name','flush_document','--test'/);
 });
+
+test('V05: experimental DRW commands reuse drawing and exposure models without claiming Project registration (static check)',()=>{
+ const d=read('engine/crates/flush-commands/src/drw.rs');
+ for(let i=1;i<=9;i++){const id='DRW-'+String(i).padStart(3,'0');assert.ok(d.includes('"'+id+'"'),id);assert.equal(byId.get(id).runtime,undefined);}
+ for(const n of ['DrawingSession','DrawingState','next.validate','used_drawings','used_exposures','MAX_HISTORY','PermissionDenied','StaleRevision','next.element.remove(id,&next.tracks)'])assert.ok(d.includes(n),n);
+ assert.match(read('engine/crates/flush-commands/src/lib.rs'),/pub mod drw;/);
+});
+test('V05: DRW native tests cover reversible drawing and exposure operations and failed edits (static check)',()=>{
+ const t=read('engine/crates/flush-commands/tests/drw.rs');
+ for(const n of ['create_rename_delete_history','shared_exposure_protects_deletion','split_extend_substitute_clear_preserve_timing','rejected_operations_do_not_consume_ids_or_history','stale_permissions_context_and_noop','branched_history_never_reuses_drawing_or_exposure_id','duplicate_uses_explicit_geometry_resources','session_rejects_duplicate_tracks_and_exposure_ids','history_has_bounded_retention'])assert.ok(t.includes('fn '+n),n);
+ assert.match(read('scripts/verificar.py'),/drw_command_test.*--test.*flush-commands\/tests\/drw\.rs/);
+});
