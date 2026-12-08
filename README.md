@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.40 — Gradient Engine (V04)
+# Loosh Animator · v0.0.41 — Eyedropper (V04)
+
+### v0.0.41
+
+T20 Cuentagotas: clic en un objeto visible del contexto actual en modo Rust (lectura o escritura). Color toma RGBA de relleno o trazo; Apariencia también recoge estilo de trazo sólido uniforme o gradiente de relleno. P02 muestra RGBA hexadecimal y activa la muestra en T13/T19/T22 y T21 si corresponde. Puedes editar el grosor de T22 o elegir una paleta manual; Restablecer T20 limpia la muestra. El muestreo no altera documento, selección o historial; los comandos de aplicación conservan permisos. No es muestreo de píxel compuesto, ni copia integral de apariencia. Sin cambios de esquema (6). `npm run test:eyedropper`: nueve pruebas. 170/337 rutas (50.45 %), Rust y navegador pendientes.
 
 ### v0.0.40
 
