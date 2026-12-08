@@ -44,7 +44,7 @@ macro_rules! persistent_ids {
 }
 persistent_ids!(ProjectId, CompositionId, LayerId, EntityId, InstanceId, AssetId, ElementId,
     DrawingId, ArtLayerId, SymbolId, TrackId, KeyframeId, ExposureId, VertexId, SegmentId,
-    RegionId, NodeId, BoneId, GeometryId);
+    RegionId, NodeId, BoneId, GeometryId, SwatchId);
 
 macro_rules! named_id {
     ($name:ident) => {

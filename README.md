@@ -1,4 +1,12 @@
-# Loosh Animator · v0.0.47 — Vector Rendering (V04)
+# Loosh Animator · v0.0.48 — V04 Consolidation
+
+### v0.0.48 · V04 Consolidation
+
+Se incorporan las tres rutas restantes de V04: `flush-assets/src/palette.rs`, `flush-engine/tests/hebilla.rs` y `tests/aceptacion/v04-hebilla.md`. El modelo aislado de paleta usa `SwatchId` opaco, nombres, RGBA validado, fuentes directas o vinculadas y resolución bajo demanda. Editar una muestra afecta a todas las referencias resueltas en esa paleta; desvincular copia explícitamente el color. El borrado rechaza referencias proporcionadas por el propietario, no descubre vínculos documentales. Se prohíbe reutilizar IDs retirados durante la vida de la paleta; límite provisional de 4096 IDs totales, incluidos retirados. No hay persistencia, catálogo multipaleta, APP-007/008/009/015 ni integración P07/documento; no se altera `Paint` o esquema 6.
+
+La prueba vertical de la hebilla usa dos rectángulos cerrados de 48×48 y 16×16 en un proyecto temporal 64×64. Diferencia booleana aislada, área 2048, dos anillos y un hueco; materialización con IDs reservados y creación de entidad de fixture mediante API documental (no VEC-012). APP-001 recolorea con undo/redo y conserva topología; consulta de geometría verifica el resultado. El test wire guarda y reabre la escena, compara huella e identidad, comprueba píxeles interior/hueco/exterior en RGBA, exporta PNG por EXP-002 y comprueba firma, dimensiones, COMPLETE y archivo original intacto. No decodifica los píxeles del PNG. La prueba sin wire se incluye en `--core`; la prueba completa en el validador aislado de Cargo. Ver `tests/aceptacion/v04-hebilla.md` para pasos, resultados esperados y aceptación manual pendiente.
+
+Evidencia: 217/217 Node (dos comprobaciones estructurales nuevas, no ejecución de Rust); 4/4 Python. Seis pruebas Rust escritas (cuatro de paleta, dos de hebilla), no ejecutadas por ausencia de rustc/Cargo. No se certifican compilación, render real, navegador, typecheck integral ni paridad comercial. Sin nuevos handlers (34), cambios de esquema, dependencias externas o layout. Cobertura 181/337 (53.71 %), V04 27/27 (100 % de rutas). **V04 funcional permanece abierto**: VEC-012, robustez geométrica, Merge Drawing, paletas documentales, fuentes/texto, art layers, SVG integrado, validación de raster y aceptación nativa/visual. Las propuestas adicionales de Illustrator no se incorporan al roadmap. Siguiente entrega prevista v0.0.49: V05, modelo de exposiciones y dibujos; avanzar de forma incremental no equivale a certificar V04.
 
 ### v0.0.47
 

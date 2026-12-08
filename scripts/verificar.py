@@ -52,6 +52,8 @@ def verify_core():
   compile('--crate-name','flush_engine','--crate-type','rlib','engine/crates/flush-engine/src/lib.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','-o',englib)
   compile('--crate-name','nesting_test','--test','engine/crates/flush-engine/tests/anidacion.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','--extern',f'flush_engine={englib}','-o',work/('nesting_test'+suffix))
   subprocess.run([str(work/('nesting_test'+suffix))],cwd=ROOT,check=True)
+  compile('--crate-name','buckle_test','--test','engine/crates/flush-engine/tests/hebilla.rs',*deps,'--extern',f'flush_document={doclib}','--extern',f'flush_commands={cmdlib}','--extern',f'flush_engine={englib}','-o',work/('buckle_test'+suffix))
+  subprocess.run([str(work/('buckle_test'+suffix))],cwd=ROOT,check=True)
  print('PASS: core Rust tests (types, math, assets, geometry, animation, document, commands, engine), no external package resolution. JSON/wire features excluded.')
 
 def main():

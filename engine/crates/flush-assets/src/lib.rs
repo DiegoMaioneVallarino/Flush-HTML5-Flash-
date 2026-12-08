@@ -2,3 +2,5 @@
 #![forbid(unsafe_code)]
 pub mod registry;
 pub use registry::*;
+
+pub mod palette;

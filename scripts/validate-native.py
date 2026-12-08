@@ -49,7 +49,8 @@ class Validation:
                        'A01': 'pending hardware benchmarks and backend approval',
                        'V01': 'pending interactive acceptance',
                        'V02': 'pending interactive acceptance',
-                       'V03': 'pending interactive acceptance'}}
+                       'V03': 'pending interactive acceptance',
+                       'V04': 'pending interactive acceptance and remaining integrations'}}
         self.write()
 
     def write(self):

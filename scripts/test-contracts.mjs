@@ -89,3 +89,20 @@ test('V04: vector raster reference bounds work and tests winding, joins, alpha, 
  for(const n of ['MAX_EDGES','SAMPLES','curve.flatten','winding','join_hit','width_outline','checked_mul','MAX_WORK','GradientSpread::Reflect'])assert.ok(v.includes(n),n);
  for(const n of ['winding_and_holes','fractional_edge_and_transform','caps_and_joins','gradient_spread_and_profile','cubic_fill_and_mixed_order','rejects_unsupported_and_budget','failed_sequence_removes_partial_frames'])assert.ok(t.includes('fn '+n),n);
 });
+
+test('V04: all 27 inventory paths present, acceptance remains open (static check)',()=>{
+ const section=inventory.split('### V04 ·')[1].split('### V05 ·')[0];
+ const paths=[...section.matchAll(/^\| `([^`]+)` \|/gm)].map(m=>m[1]);
+ assert.equal(paths.length,27);for(const p of paths){assert.ok(read(p).trim().length>50,p);}
+ assert.match(read('tests/aceptacion/v04-hebilla.md'),/preparada, no aceptada/);
+ assert.equal(byId.get('VEC-012').runtime,undefined);
+});
+test('V04: linked color resolution and buckle test are wired into native suites (static check)',()=>{
+ const palette=read('engine/crates/flush-assets/src/palette.rs');
+ for(const n of ['ColorSource','Linked','resolve','detach','Referenced','retired','MAX_SWATCH_IDS'])assert.ok(palette.includes(n),n);
+ assert.match(read('engine/crates/flush-assets/src/lib.rs'),/pub mod palette;/);
+ const t=read('engine/crates/flush-engine/tests/hebilla.rs');
+ for(const n of ['BooleanOp::Difference','reserve_geometry_ids','to_polygon_path','Command::Undo','Command::Redo','archive::save','archive::load','raster_scene','export_saved','pixel(32,32)'])assert.ok(t.includes(n),n);
+ assert.match(read('scripts/verificar.py'),/buckle_test.*--test.*flush-engine\/tests\/hebilla\.rs/);
+ assert.match(read('scripts/validate-native.py'),/V04.*pending interactive acceptance/);
+});
