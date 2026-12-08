@@ -1,4 +1,12 @@
-# Loosh Animator · v0.0.48 — V04 Consolidation
+# Loosh Animator · v0.0.49 — Exposure Engine
+
+### v0.0.49 · Exposure Engine (V05 inicial)
+
+Nueva ruta `engine/crates/flush-animation/src/exposure.rs`, exportada por el crate. Modelo aislado de `ExposureTrack` con TrackId, EntityId, ElementId y cuadrícula fija de composición. Intervalos ordenados `[start,end)` en índices de frame base 0, ExposureId estable y contenido DrawingId o Blank explícito. Gap representa ausencia de intervalo; ambos tipos de vacío se distinguen, y su proyección transparente aún no está conectada. `ExposureGrid` normaliza FPS racionales y permite convertir límites a `Time` reducido y consultar subframes por floor exacto; seek sin recorrer frames previos mediante búsqueda binaria. El modelo usa índices en memoria, no introduce todavía representación persistente ni migración. Retiming pendiente de decidir explícitamente por segundos o frames.
+
+`insert` rechaza solapamientos y duplicados activos; `set_content` sustituye o limpia explícitamente conservando ID/rango; `resize_end` extiende o acorta sin ripple; `split` conserva ID izquierdo y requiere ID derecho nuevo reservado por el propietario; `remove` deja un gap. No hay sobrescritura ni fusión implícita. Las validaciones preceden a la mutación; no son transacciones del documento ni undo/redo. El propietario suministra `DrawingScope` (ElementId y conjunto de DrawingId); se comprueba pertenencia al insertar/sustituir y se puede revalidar ante cambios de colección. La autenticidad del catálogo, unicidad global, no reutilización de IDs retirados y cambios atómicos entre entidades quedan a cargo del futuro documento. Límites provisionales: 4096 intervalos por track, 10^9 frames, cota conservadora frames × denominador de FPS <= MAX_TIME_PART. Sin nuevos handlers (34), dependencias, esquema, persistencia, cambios de interfaz ni alteraciones en tracks continuos. DRW-005/006/007/008 aún no registrados. V04 conserva aceptación abierta.
+
+Evidencia: `python scripts/verificar.py` sin flags, 219/219 Node (dos comprobaciones estructurales nuevas, no ejecución Rust); `python scripts/test-validation.py`, 4/4 Python. Ocho pruebas Rust unitarias escritas y accesibles mediante `--core` y `cargo test -p flush-animation`, no ejecutadas por ausencia de rustc/Cargo. Incluyen holds, blank/gap, límites, seek racional, rechazo atómico, pertenencia, split, resize, eliminación, presupuesto y tracks independientes. No se certifica compilación nativa ni navegador/typecheck. Inventario 182/337 (54.01 %), V05 1/8 (12.5 %), V04 27/27. Siguiente v0.0.50: Drawing Engine, identidad de Element y Drawing compartido. X-Sheet, sustituciones, onion skin, persistencia y prueba de pelota siguen pendientes.
 
 ### v0.0.48 · V04 Consolidation
 

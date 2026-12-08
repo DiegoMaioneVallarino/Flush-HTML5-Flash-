@@ -106,3 +106,15 @@ test('V04: linked color resolution and buckle test are wired into native suites 
  assert.match(read('scripts/verificar.py'),/buckle_test.*--test.*flush-engine\/tests\/hebilla\.rs/);
  assert.match(read('scripts/validate-native.py'),/V04.*pending interactive acceptance/);
 });
+
+test('V05: isolated exposure engine follows half-open frame intervals and catalog scope (static check)',()=>{
+ const e=read('engine/crates/flush-animation/src/exposure.rs');
+ for(const n of ['ExposureGrid','ExposureTrack','ExposureContent','ExposureSample','DrawingScope','MAX_EXPOSURES_PER_TRACK','boundary_time','frame_floor','partition_point','WrongElement','MissingDrawing','resize_end','split','remove'])assert.ok(e.includes(n),n);
+ assert.match(e,/frame >= e\.end/); assert.match(read('engine/crates/flush-animation/src/lib.rs'),/pub mod exposure;/);
+ for(const id of ['DRW-005','DRW-006','DRW-007','DRW-008'])assert.equal(byId.get(id).runtime,undefined);
+});
+test('V05: exposure native unit cases cover holds, blanks, references, boundaries and rejected edits (static check)',()=>{
+ const e=read('engine/crates/flush-animation/src/exposure.rs');
+ for(const n of ['hold_blank_gap_and_boundaries','exact_rational_subframe_seek','sorted_insertion_and_overlap_atomic','membership_and_dangling_references','split_preserves_left_id_and_shared_drawing','resize_without_ripple_and_remove','grid_and_budget_limits','independent_tracks_share_drawing_without_geometry_copy'])assert.ok(e.includes('fn '+n),n);
+ assert.match(read('scripts/verificar.py'),/--test',anim/);
+});
