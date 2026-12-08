@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.44 — Drawing Layers (V04)
+# Loosh Animator · v0.0.45 — Vector Text (V04)
+
+### v0.0.45
+
+T17 Texto: borrador de una línea en P02, fuente de previsualización local (Segoe UI/Arial/Serif), tamaño 1–200, alineación y color de relleno P07; clic para colocar o reemplazar en el lienzo y Esc para cancelar. La entrada admite Unicode, protege la captura durante composición IME y no crea entidades. Vista previa SVG de navegador, no texto persistente ni contornos de fuente real. Nuevo módulo Rust `flush_geometry::text` para componer una línea a partir de glifos cúbicos posicionados por un adaptador externo; escala por unidades/em, alineación por avance, preservación de huecos orientados y materialización explícita a VectorPath con IDs suministrados por el llamador. El adaptador OpenType, shaping, fallback determinista, APP-011/012/013/016, persistencia e integración editor-motor siguen pendientes. Sin cambio de esquema (6), fuentes empaquetadas ni dependencias externas. `npm run test:text`: siete pruebas Node; cinco pruebas Rust escritas no ejecutadas. 176/337 rutas (52.23 %), V04 22/27. Rust, navegador y typecheck integral pendientes.
 
 ### v0.0.44
 

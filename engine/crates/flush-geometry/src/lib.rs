@@ -6,3 +6,5 @@ pub use paths::*;
 
 pub mod regions;
 pub use regions::*;
+
+pub mod text;
