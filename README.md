@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.43 — Brush Library (V04)
+# Loosh Animator · v0.0.44 — Drawing Layers (V04)
+
+### v0.0.44
+
+P04 experimental desde Window → Superficies de dibujo. Modelo Rust independiente con cuatro superficies, pertenencia única de referencias, visibilidad, bloqueo, orden y referencia de relleno. El panel permite experimentar con sus ajustes en sesión, sin aplicar cambios al lienzo ni ejecutar HIE-012. No hay persistencia, enrutamiento de dibujo, resolución de referencias o proyección de superficies todavía. Sin cambio de esquema. `npm run test:art-layers`: seis pruebas Node; cinco pruebas Rust escritas sin ejecutar. 174/337 rutas (51.63 %), V04 20/27. Rust y navegador pendientes.
 
 ### v0.0.43
 

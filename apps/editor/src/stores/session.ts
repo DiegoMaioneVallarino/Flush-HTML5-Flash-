@@ -1,7 +1,7 @@
 // UI session preferences only. No document, engine state or undo history here.
 export type DockSide = 'left' | 'right' | 'bottom';
 export type TabDock = 'right' | 'bottom';
-export const dockTabIds = {right:['properties','library','scenes','outliner','alignment','navigator','colors','brushes'], bottom:['timeline','sheet','curves','history','diagnostics']} as const;
+export const dockTabIds = {right:['properties','library','scenes','outliner','alignment','navigator','colors','brushes','drawing-layers'], bottom:['timeline','sheet','curves','history','diagnostics']} as const;
 export type DockLayout = {
   sizes: Record<DockSide, number | null>;
   collapsed: Record<DockSide, boolean>;
@@ -9,7 +9,7 @@ export type DockLayout = {
   active: Record<TabDock, string | null>;
 };
 const STORAGE_KEY = 'flush.ui.docks.v1';
-export const defaultLayout = (): DockLayout => ({sizes:{left:null,right:null,bottom:null},collapsed:{left:false,right:false,bottom:false},tabs:{right:dockTabIds.right.filter(id=>id!=='colors'&&id!=='brushes'),bottom:[...dockTabIds.bottom]},active:{right:'properties',bottom:'timeline'}});
+export const defaultLayout = (): DockLayout => ({sizes:{left:null,right:null,bottom:null},collapsed:{left:false,right:false,bottom:false},tabs:{right:dockTabIds.right.filter(id=>id!=='colors'&&id!=='brushes'&&id!=='drawing-layers'),bottom:[...dockTabIds.bottom]},active:{right:'properties',bottom:'timeline'}});
 export function normalizeLayout(value: unknown): DockLayout {
   const d = defaultLayout();
   if (!value || typeof value !== 'object') return d;
