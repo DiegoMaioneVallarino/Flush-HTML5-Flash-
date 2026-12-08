@@ -1,7 +1,7 @@
 // UI session preferences only. No document, engine state or undo history here.
 export type DockSide = 'left' | 'right' | 'bottom';
 export type TabDock = 'right' | 'bottom';
-export const dockTabIds = {right:['properties','library','scenes','outliner','alignment','navigator'], bottom:['timeline','sheet','curves','history','diagnostics']} as const;
+export const dockTabIds = {right:['properties','library','scenes','outliner','alignment','navigator','colors','brushes'], bottom:['timeline','sheet','curves','history','diagnostics']} as const;
 export type DockLayout = {
   sizes: Record<DockSide, number | null>;
   collapsed: Record<DockSide, boolean>;
@@ -9,7 +9,7 @@ export type DockLayout = {
   active: Record<TabDock, string | null>;
 };
 const STORAGE_KEY = 'flush.ui.docks.v1';
-export const defaultLayout = (): DockLayout => ({sizes:{left:null,right:null,bottom:null},collapsed:{left:false,right:false,bottom:false},tabs:{right:[...dockTabIds.right],bottom:[...dockTabIds.bottom]},active:{right:'properties',bottom:'timeline'}});
+export const defaultLayout = (): DockLayout => ({sizes:{left:null,right:null,bottom:null},collapsed:{left:false,right:false,bottom:false},tabs:{right:dockTabIds.right.filter(id=>id!=='colors'&&id!=='brushes'),bottom:[...dockTabIds.bottom]},active:{right:'properties',bottom:'timeline'}});
 export function normalizeLayout(value: unknown): DockLayout {
   const d = defaultLayout();
   if (!value || typeof value !== 'object') return d;
@@ -199,7 +199,7 @@ export type WorkspaceId=typeof workspaceIds[number];
 export type UIPreferences={scale:90|100|110;density:'compact'|'comfortable';shortcuts:boolean;focusOutline:boolean};
 export type WorkspacePreferences={active:WorkspaceId;layouts:Record<WorkspaceId,DockLayout>;ui:UIPreferences};
 export const workspacePresets:Record<WorkspaceId,{right:string[];bottom:string[];groups:string[];pending:string[]}>= {
- drawing:{right:['properties','alignment','navigator','library'],bottom:['timeline','history'],groups:['drawing','appearance','selection','view','rig'],pending:['P04 · Capas de dibujo','P07 · Colores y paletas','P08 · Pinceles']},
+ drawing:{right:['properties','alignment','navigator','library'],bottom:['timeline','history'],groups:['drawing','appearance','selection','view','rig'],pending:['P04 · Capas de dibujo']},
  animation:{right:['properties','library','scenes','outliner','alignment','navigator'],bottom:['timeline','sheet','curves','history','diagnostics'],groups:['selection','drawing','appearance','rig','view'],pending:['P13 · Sustituciones']},
  rigging:{right:['outliner','properties','library'],bottom:['timeline','curves','history'],groups:['rig','selection','view','drawing','appearance'],pending:['P15 · Esqueleto','P16 · Deformadores','P17 · Restricciones','P18 · Controladores']},
  compositing:{right:['properties','outliner','library'],bottom:['timeline','diagnostics','history'],groups:['appearance','selection','view','drawing','rig'],pending:['P14 · Grafo de nodos','P19 · Efectos y materiales','P20 · Partículas']},

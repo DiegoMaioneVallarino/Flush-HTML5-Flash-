@@ -1,6 +1,6 @@
 {
   "name": "flush",
-  "version": "0.0.41",
+  "version": "0.0.43",
   "private": true,
   "type": "module",
   "scripts": {
@@ -37,7 +37,9 @@
     "test:stroke": "node --test scripts/test-stroke.mjs",
     "test:width": "node --test scripts/test-width.mjs",
     "test:gradient": "node --test scripts/test-gradient.mjs",
-    "test:eyedropper": "node --test scripts/test-eyedropper.mjs"
+    "test:eyedropper": "node --test scripts/test-eyedropper.mjs",
+    "test:swatches": "node --test scripts/test-swatches.mjs",
+    "test:brushes": "node --test scripts/test-brushes.mjs"
   },
   "engines": {
     "node": ">=20.19.0"

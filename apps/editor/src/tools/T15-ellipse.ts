@@ -1,11 +1,11 @@
-import type {ShapeKind,Vec2,Command,Id} from '../../../../packages/contracts/src/generated.ts';
+import type {Color,ShapeKind,Vec2,Command,Id} from '../../../../packages/contracts/src/generated.ts';
 import {rectangleDraft,type RectangleDraft} from './T14-rectangle.ts';
-export type EllipseOptions={mode:'Elipse'|'Círculo'|'Arco';start:number;sweep:number;fill:boolean;stroke:boolean};
+export type EllipseOptions={mode:'Elipse'|'Círculo'|'Arco';start:number;sweep:number;fill:boolean;stroke:boolean;fillColor?:Color;strokeColor?:Color};
 export const defaultEllipseOptions:EllipseOptions={mode:'Elipse',start:0,sweep:90,fill:true,stroke:true};
 export type ShapeDraft=RectangleDraft & {shape:ShapeKind};
 export function ellipseDraft(a:Vec2,b:Vec2,o:EllipseOptions,shift=false):ShapeDraft|null{
  const arc=o.mode==='Arco';if(arc&&(!Number.isFinite(o.start)||Math.abs(o.start)>360||!Number.isFinite(o.sweep)||Math.abs(o.sweep)<.01||Math.abs(o.sweep)>=360))return null;
- const d=rectangleDraft(a,b,{radius:0,ratio:o.mode==='Círculo',fill:!arc&&o.fill,stroke:o.stroke},shift);return d?{...d,shape:arc?{kind:'arc',start:o.start,sweep:o.sweep}:{kind:'ellipse'}}:null;
+ const d=rectangleDraft(a,b,{radius:0,ratio:o.mode==='Círculo',fill:!arc&&o.fill,stroke:o.stroke,fillColor:o.fillColor,strokeColor:o.strokeColor},shift);return d?{...d,shape:arc?{kind:'arc',start:o.start,sweep:o.sweep}:{kind:'ellipse'}}:null;
 }
 export function shapeCommand(composition:Id,layer:Id,d:ShapeDraft):Command{return {id:'VEC-003',composition,layer,origin:d.origin,width:d.width,height:d.height,radii:[0,0,0,0],shape:d.shape,appearance:d.appearance};}
 const mix=(a:Vec2,b:Vec2,t:number)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});

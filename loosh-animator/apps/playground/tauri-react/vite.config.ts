@@ -1,2 +1,0 @@
-import {defineConfig} from 'vite';import react from '@vitejs/plugin-react';import {fileURLToPath} from 'node:url';
-export default defineConfig({plugins:[react()],base:'./',server:{host:'127.0.0.1',port:5175,strictPort:true,fs:{allow:[fileURLToPath(new URL('../../../',import.meta.url))]}},resolve:{dedupe:['react','react-dom'],alias:{react:fileURLToPath(new URL('./node_modules/react',import.meta.url)),'react-dom':fileURLToPath(new URL('./node_modules/react-dom',import.meta.url))}},build:{outDir:'dist'}});

@@ -1,1 +1,0 @@
-{"name":"@flush/engine-bridge","private":true,"version":"0.0.16","type":"module","exports":"./src/index.ts","dependencies":{"@flush/contracts":"0.0.16"}}

@@ -1,4 +1,12 @@
-# Loosh Animator · v0.0.41 — Eyedropper (V04)
+# Loosh Animator · v0.0.43 — Brush Library (V04)
+
+### v0.0.43
+
+P08 Pinceles: abrir desde Window → Pinceles · P08 o Draw → Pinceles. Cinco presets vectoriales iniciales de T10/T11 con tamaño, presión (solo T11), suavizado y simplificación; miniaturas calculadas por los constructores reales (tamaño visual limitado a 26). Elegir un preset configura P02 y selecciona la herramienta correspondiente, sin tocar el documento; el color sigue viniendo de P07. Hasta 24 presets propios por sesión, capturados desde P02 o importados por JSON v1; exportación mediante texto JSON copiable y eliminación de presets propios. Importar no aplica el preset. Sin APP-014 documental, sin cambios de esquema (6); raster, dureza, espaciado, textura y jitter pendientes. `npm run test:brushes`: siete pruebas. 172/337 rutas (51.04 %); validación Rust y navegador pendiente.
+
+### v0.0.42
+
+P07 Colores y paletas: abrir desde Window → Colores y paletas · P07 o Draw → Paletas. Panel opcional dentro del inspector, sin modificar las distribuciones predeterminadas. Relleno y trazo separados, RGB/HSV, hex de 6/8 dígitos, alfa, hasta 24 muestras nombradas por sesión (añadir, seleccionar, renombrar, eliminar). P07 configura T09/T14/T15/T16 y la tinta de T10/T11; al elegir un color activa la opción Paleta en T19 (relleno) o T13/T22 (trazo). P02 conserva sus colores manuales y muestras T20. T21 admite los colores activos como extremos; mantiene dos stops. T20 sincroniza el canal de origen con P07, y conserva su transferencia previa a P02. No se modifican figuras existentes hasta ejecutar una operación de dibujo/apariencia; muestras de sesión no son recursos vinculados ni persistentes. Sin cambios de esquema (6). `npm run test:swatches`: siete pruebas. 171/337 rutas (50.74 %); validación Rust/navegador pendiente.
 
 ### v0.0.41
 

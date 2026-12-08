@@ -17,5 +17,5 @@ export function brushDraft(input:Sample[],o:BrushOptions):StrokeDraft|null{
  const left=p.map((_,i)=>at(i,angles[i]+Math.PI/2)),right=p.map((_,i)=>at(i,angles[i]-Math.PI/2));const end=p.length-1;
  outline=[...left,...Array.from({length:7},(_,j)=>at(end,angles[end]+Math.PI/2-Math.PI*(j+1)/8)),...right.reverse(),...Array.from({length:7},(_,j)=>at(0,angles[0]-Math.PI/2-Math.PI*(j+1)/8))];
  }
- return {anchors:pointAnchors(outline),closed:true,appearance:{fill:{Solid:{r:.16,g:.14,b:.09,a:1}},stroke:{paint:'None',width:0,cap:'Round',join:'Round'},opacity:1,blend_mode:'Normal',visible:true}};
+ return {anchors:pointAnchors(outline),closed:true,appearance:{fill:{Solid:{...(o.color??{r:.16,g:.14,b:.09,a:1})}},stroke:{paint:'None',width:0,cap:'Round',join:'Round'},opacity:1,blend_mode:'Normal',visible:true}};
 }

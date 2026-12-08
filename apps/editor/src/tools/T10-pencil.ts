@@ -1,7 +1,7 @@
-import type {Appearance,Command,Id,Vec2} from '../../../../packages/contracts/src/generated.ts';
+import type {Color,Appearance,Command,Id,Vec2} from '../../../../packages/contracts/src/generated.ts';
 import {penPath,type PenAnchor,MAX_ANCHORS} from './T09-pen.ts';
 export type Sample=Vec2 & {pressure:number};
-export type PencilOptions={size:number;smooth:number;simplify:number};
+export type PencilOptions={size:number;smooth:number;simplify:number;color?:Color};
 export type StrokeDraft={anchors:PenAnchor[];closed:boolean;appearance:Appearance};
 export const defaultPencilOptions:PencilOptions={size:12,smooth:30,simplify:10};
 export const MAX_SAMPLES=4096;
@@ -39,7 +39,7 @@ export function pencilDraft(input:Sample[],o:PencilOptions):StrokeDraft|null{
  const p=processSamples(input,o);if(p.length<2||p.length>MAX_ANCHORS)return null;
  const anchors=pointAnchors(p),k=o.smooth/100/6;
  for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],dx=(b.x-a.x)*k,dy=(b.y-a.y)*k;anchors[i].incoming={x:p[i].x-dx,y:p[i].y-dy};anchors[i].outgoing={x:p[i].x+dx,y:p[i].y+dy};}
- return {anchors,closed:false,appearance:{fill:'None',stroke:{paint:{Solid:{r:.16,g:.14,b:.09,a:1}},width:o.size,cap:'Round',join:'Round'},opacity:1,blend_mode:'Normal',visible:true}};
+ return {anchors,closed:false,appearance:{fill:'None',stroke:{paint:{Solid:{...(o.color??{r:.16,g:.14,b:.09,a:1})}},width:o.size,cap:'Round',join:'Round'},opacity:1,blend_mode:'Normal',visible:true}};
 }
 export function strokeCommand(composition:Id,layer:Id,d:StrokeDraft):Command|null{
  if(d.anchors.length<(d.closed?3:2)||d.anchors.length>MAX_ANCHORS||d.anchors.some(a=>![a.position,a.incoming,a.outgoing].every(valid)))return null;

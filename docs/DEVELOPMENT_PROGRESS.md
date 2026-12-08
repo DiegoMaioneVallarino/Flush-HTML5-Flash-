@@ -1,8 +1,8 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 28
+DOCUMENTO MAESTRO  /  REVISIÓN 30
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.41
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.43
 
 Corte: 5 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
@@ -11,7 +11,7 @@ Corte: 5 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Indicador | Resultado | Interpretación |
 | --- | --- | --- |
 | Entregas del plan de 20 | 20/20 (100 %) | v0.0.4–v0.0.23; no es avance total del producto. |
-| Rutas del inventario presentes | 170/337 (50.45 %) | Presencia de archivo, no implementación completa. |
+| Rutas del inventario presentes | 172/337 (51.04 %) | Presencia de archivo, no implementación completa. |
 | Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
 | Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
 | Pruebas de entrega v0.0.16 | 58/58 Node | 5 nuevas pruebas Rust escritas; wire nativo pendiente. |
@@ -40,7 +40,9 @@ Corte: 5 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Pruebas de entrega v0.0.39 | 167/167 Node + 4/4 Python | Siete pruebas T23; dos pruebas Rust escritas y no ejecutadas. |
 | Pruebas de entrega v0.0.40 | 174/174 Node + 4/4 Python | Siete nuevas pruebas T21; cuatro pruebas Rust escritas y no ejecutadas. |
 | Pruebas de entrega v0.0.41 | 183/183 Node + 4/4 Python | Nueve pruebas T20: muestreo y transferencia de propiedades, viewport y P02 simulados; sin pruebas nativas nuevas. |
-| Historial Git comprobado (ZIP v0.0.14) | 8 commits | Después, 25 entregas numeradas hasta v0.0.39; 33 commits estimados en ese corte; 35 tras v0.0.41 si se confirmó uno por entrega. Recuento actual requiere git rev-list --count HEAD. |
+| Pruebas de entrega v0.0.42 | 190/190 Node + 4/4 Python | Siete pruebas P07; color y herramientas, panel opcional; sin pruebas Rust nuevas. |
+| Pruebas de entrega v0.0.43 | 197/197 Node + 4/4 Python | Siete pruebas P08; presets, JSON, P02 y miniaturas; sin pruebas Rust nuevas. |
+| Historial Git comprobado (ZIP v0.0.14) | 8 commits | Después, 25 entregas numeradas hasta v0.0.39; 33 commits estimados en ese corte; 37 tras v0.0.43 si se confirmó uno por entrega. Recuento actual requiere git rev-list --count HEAD. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -271,7 +273,7 @@ Evidencia: `python scripts/verificar.py` sin flags: 87/87 Node (82 regresiones y
 
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.33 amplía las mismas rutas de regiones sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.34 añade T19-fill.ts (163 presentes, 174 ausentes; V04 9/27). v0.0.35 añade T18-knife.ts (164 presentes, 173 ausentes; V04 10/27). v0.0.36 añade T12-eraser.ts (165 presentes, 172 ausentes; V04 11/27). v0.0.37 añade T13-line.ts (166 presentes, 171 ausentes; V04 12/27). v0.0.38 añade T22-stroke.ts (167 presentes, 170 ausentes; V04 13/27). v0.0.39 añade T23-width.ts (168 presentes, 169 ausentes; V04 14/27). v0.0.40 añade T21-gradient.ts (169 presentes, 168 ausentes; V04 15/27). v0.0.41 añade T20-eyedropper.ts (170 presentes, 167 ausentes; V04 16/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.33 amplía las mismas rutas de regiones sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.34 añade T19-fill.ts (163 presentes, 174 ausentes; V04 9/27). v0.0.35 añade T18-knife.ts (164 presentes, 173 ausentes; V04 10/27). v0.0.36 añade T12-eraser.ts (165 presentes, 172 ausentes; V04 11/27). v0.0.37 añade T13-line.ts (166 presentes, 171 ausentes; V04 12/27). v0.0.38 añade T22-stroke.ts (167 presentes, 170 ausentes; V04 13/27). v0.0.39 añade T23-width.ts (168 presentes, 169 ausentes; V04 14/27). v0.0.40 añade T21-gradient.ts (169 presentes, 168 ausentes; V04 15/27). v0.0.41 añade T20-eyedropper.ts (170 presentes, 167 ausentes; V04 16/27). v0.0.42 añade P07-color-swatches.tsx (171 presentes, 166 ausentes; V04 17/27). v0.0.43 añade P08-brushes.tsx (172 presentes, 165 ausentes; V04 18/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
@@ -281,9 +283,9 @@ Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de
 | V02 | 15 | 13 | UI, jerarquía y transformaciones iniciales; nativo pendiente |
 | V03 | 18 | 17 | UI temporal conectada, exportación escrita; fixture y validación nativa pendientes |
 | V06 | 7 | 1 | Biblioteca mock |
-| V04 | 27 | 16 | Paths, Pluma, elipse, polígono, lápiz, pincel, contactos/mapa planar y T19/T18/T12/T13 experimentales; robustez y otras herramientas pendientes |
+| V04 | 27 | 18 | Paths, Pluma, elipse, polígono, lápiz, pincel, contactos/mapa planar y T19/T18/T12/T13 experimentales; robustez y otras herramientas pendientes |
 | V05, V07–V18 | 130 | 0 | Futuros |
-| Total | 337 | 170 | 50.45 % presencia, no avance funcional |
+| Total | 337 | 172 | 51.04 % presencia, no avance funcional |
 
 Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
 
@@ -439,6 +441,22 @@ P02 guarda una muestra temporal y muestra su hexadecimal RGBA. Color activa Mues
 
 Evidencia: `python scripts/verificar.py` sin flags: 183/183 Node (9 nuevas pruebas T20, incluidas transferencia P02 y viewport simulado); `python scripts/test-validation.py`: 4/4. Pruebas T20 reejecutadas tras ajustar la edición de opciones y el reset. No se ejecutó Rust (rustc/Cargo ausentes), navegador real ni typecheck integral; no se añadieron pruebas Rust porque el muestreo vive en sesión TS. 170/337 (50.45 %), V04 16/27 (59.26 %), 34 handlers iniciales. A01–V04 abiertos. Próxima v0.0.42 Color & Swatches P07, sin ampliación de alcance.
 
+### v0.0.42 · Color & Swatches P07 (V04)
+
+Nueva ruta `apps/editor/src/panels/P07-color-swatches.tsx`. P07 disponible mediante Draw/Paletas y Window/Colores y paletas; no se abre por defecto. Reutiliza el inspector y los estilos existentes; controles nuevos confinados a P07. Workspace posee el estado de sesión de los colores de relleno y trazo. RGB/HSV, selector RGB nativo, hex de 6/8 dígitos, alfa y 24 muestras nombradas como máximo, con selección, renombrado y eliminación. Los valores se copian; elegir una muestra no modifica el documento ni las muestras guardadas en memoria. P02 enlaza los colores para T09/T10/T11/T14/T15/T16 y los modos Paleta de T13/T19/T22. El pincel vectorial usa el color de tinta del trazo para su silueta rellena. T21 puede usar los dos colores de P07 como extremos, conservando los modos anteriores y la muestra de gradiente. T20 actualiza el canal de origen en P07 y conserva sus opciones de transferencia previas en P02. Un gesto toma las opciones de dibujo al inicio; los estilos se materializan mediante los comandos existentes. Sin nuevos handlers ni cambios de formato (esquema 6).
+
+Decisiones provisionales: paleta compartida por sesión del editor, no por archivo; 24 muestras de copia, no vinculadas, no persistentes al recargar. sRGB RGBA (sin gestión de perfiles); dos stops, no editor avanzado de stops. Las herramientas T13/T19/T22 mantienen sus opciones manuales y de muestreo; elegir un color en P07 activa Paleta en las correspondientes al canal. La previsualización de figuras conserva la guía de contorno del borrador anterior. No se modifica la distribución predeterminada. No se afirma equivalencia completa con Illustrator ni Flash.
+
+Evidencia: `python scripts/verificar.py` sin flags: 190/190 Node; `python scripts/test-validation.py`: 4/4. Siete pruebas P07: hex/alfa, RGB/HSV, muestras acotadas, dock optativo, P02, figuras/Pluma, lápiz/pincel/gradiente. Sin Rust/Cargo en entorno, navegador real ni typecheck integral; no se escriben pruebas Rust nuevas. Inventario 171/337 (50.74 %), V04 17/27 (62.96 %), 34 handlers iniciales. A01–V04 siguen abiertos. Próxima v0.0.43 Brush Library P08, sin ampliación de alcance.
+
+### v0.0.43 · Brush Library P08 (V04)
+
+Nueva ruta `apps/editor/src/panels/P08-brushes.tsx`. Panel optativo desde Window/Pinceles y Draw/Pinceles; no se altera el layout predeterminado. Cinco presets incorporados (lápiz fino, lápiz suave, pincel uniforme, pincel con presión y pincel grueso). El botón de preset aplica tamaño, suavizado, simplificación y presión cuando corresponde a T11; selecciona T10/T11 y mantiene el color independiente de P07. P02 valida y captura ajustes vectoriales vigentes; una configuración Raster no puede guardarse como preset vectorial. Las miniaturas se calculan con pencilDraft/brushDraft sobre muestras fijas, con ancho visual limitado a 26. No se modifican dibujos existentes ni historial; los gestos siguen usando VEC-001.
+
+Biblioteca de sesión de hasta 24 presets propios; exportación de un preset a texto JSON copiable, importación mediante pegado explícito, borrado de entradas propias. Formato `loosh-brush-preset` versión 1, máximo 2048 caracteres de entrada, nombres no vacíos de hasta 48 caracteres, rangos de T10/T11, presión booleana y desactivada en lápiz. Importar no aplica automáticamente. No se guardan colores en presets, no se crean activos documentales ni se implementa APP-014. Sin cambios de esquema (6) ni dependencias. Raster, dureza, espaciado configurable, textura, jitter y persistencia automática pendientes (V04/V07); perfiles iniciales y límites provisionales.
+
+Evidencia: `python scripts/verificar.py`: 197/197 Node; `python scripts/test-validation.py`: 4/4. Siete pruebas P08: presets, JSON, biblioteca acotada, layout optativo, P02/color, miniaturas derivadas y captura/importación sin aplicar. No se ejecutó Rust/Cargo (ausentes), navegador real ni typecheck integral; no hay pruebas Rust nuevas. Inventario 172/337 (51.04 %), V04 18/27 (66.67 %), 34 handlers iniciales. A01–V04 abiertos. Próxima v0.0.44 Drawing Layers P04.
+
 ### Comparación de alcance vectorial (propuesta, no ampliación aprobada)
 
 Referencia: Illustrator de escritorio (https://helpx.adobe.com/illustrator/desktop/get-started/learn-the-basics/illustrator-tools-reference.html; https://helpx.adobe.com/illustrator/using/artwork-essentials.html) y Flash CS6 (https://www.oreilly.com/library/view/flash-cs6-the/9781449330453/ch05.html). Loosh comparte familias de herramientas de selección, dibujo, transformación, formas, fill y edición de curvas; la madurez no es equivalente. V04 prevé gradientes, paletas, pinceles, ancho local, texto y SVG subset. Falta consolidar la interacción tipo Merge Drawing, vincular booleanas VEC-012 con documento/editor y completar el cierre de huecos y recorte de siluetas. Prioridades propuestas adicionales: Shape Builder, offset, expand stroke, simplificación avanzada, unir/cerrar paths, clipping, booleanas no destructivas, blend, repetición, pinceles artísticos/patrón, múltiples apariencias, envolventes, vectorización bitmap, mallas de gradiente y tipografía avanzada. No se incorporan como requisitos aprobados ni se estima un porcentaje de paridad comercial.
@@ -469,7 +487,8 @@ Plan de 20 entregas acordado desde v0.0.4: 20 entregadas; aceptación nativa pen
 | v0.0.39 | Variable Width T23: perfil persistente en segmento recto abierto (entregado; Rust pendiente). | V04 |
 | v0.0.40 | Gradient Engine T21, APP-004 relleno lineal/radial (entregado; Rust y navegador pendientes). | V04 |
 | v0.0.41 | Eyedropper T20: muestreo de propiedades y transferencia de color/estilo (entregado; navegador y nativo pendientes). | V04 |
-| v0.0.42 | Color & Swatches P07. | V04 |
+| v0.0.42 | Color & Swatches P07: colores activos, muestras de sesión, integración inicial (entregado; navegador y nativo pendientes). | V04 |
+| v0.0.43 | Brush Library P08: presets vectoriales, miniaturas y JSON de sesión (entregado; navegador y nativo pendientes). | V04 |
 
 ### Puertas que todavía no están cerradas
 
@@ -593,3 +612,8 @@ El smoke crea un documento temporal independiente, verifica claves y proyección
 30. ZIP Loosh_Animator_0.0.39_Variable_Width.zip, fuentes v0.0.40, auditoría 169/337, 174 Node y 4 Python aprobadas; cuatro pruebas Rust no ejecutadas.
 
 31. ZIP Loosh_Animator_0.0.41_Eyedropper.zip, fuentes v0.0.41 derivadas de v0.0.40, auditoría 170/337, 183 Node y 4 Python aprobadas; Rust/navegador pendientes.
+
+32. ZIP Loosh_Animator_0.0.41_Eyedropper.zip, fuentes v0.0.42, auditoría 171/337, 190 Node y 4 Python aprobadas. Rust/navegador pendientes.
+
+
+33. ZIP Loosh_Animator_0.0.43_Brush_Library.zip, fuentes derivadas de v0.0.42, auditoría 172/337; 197 Node y 4 Python aprobadas. Rust/navegador pendientes.

@@ -1,6 +1,6 @@
-import type {Appearance,Command,Id,Vec2} from '../../../../packages/contracts/src/generated.ts';
+import type {Color,Appearance,Command,Id,Vec2} from '../../../../packages/contracts/src/generated.ts';
 export type PenAnchor={position:Vec2;incoming:Vec2;outgoing:Vec2};
-export type PenOptions={smooth:boolean;fill:boolean;stroke:boolean};
+export type PenOptions={smooth:boolean;fill:boolean;stroke:boolean;fillColor?:Color;strokeColor?:Color};
 export const defaultPenOptions:PenOptions={smooth:true,fill:true,stroke:true};
 export const MAX_ANCHORS=1024;
 const valid=(p:Vec2)=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=1e9&&Math.abs(p.y)<=1e9;
@@ -16,6 +16,6 @@ export function penPath(anchors:PenAnchor[],closed=false):string{if(!anchors.len
 export function penCommand(composition:Id,layer:Id,anchors:PenAnchor[],closed:boolean,opts:PenOptions):Command|null{
  if(anchors.length<(closed?3:2)||anchors.length>MAX_ANCHORS||anchors.some(a=>![a.position,a.incoming,a.outgoing].every(valid)))return null;
  const fill=closed&&opts.fill,stroke=opts.stroke;if(!fill&&!stroke)return null;
- const appearance:Appearance={fill:fill?{Solid:{r:1,g:.79,b:.16,a:1}}:'None',stroke:{paint:stroke?{Solid:{r:.16,g:.14,b:.09,a:1}}:'None',width:stroke?2:0,cap:'Butt',join:'Miter'},opacity:1,blend_mode:'Normal',visible:true};
+ const appearance:Appearance={fill:fill?{Solid:{...(opts.fillColor??{r:1,g:.79,b:.16,a:1})}}:'None',stroke:{paint:stroke?{Solid:{...(opts.strokeColor??{r:.16,g:.14,b:.09,a:1})}}:'None',width:stroke?2:0,cap:'Butt',join:'Miter'},opacity:1,blend_mode:'Normal',visible:true};
  return {id:'VEC-001',composition,layer,anchors,closed,appearance};
 }

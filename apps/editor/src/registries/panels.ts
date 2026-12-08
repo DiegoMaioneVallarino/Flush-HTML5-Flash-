@@ -5,6 +5,8 @@ export const panels={
  P03:{id:'outliner',label:'Jerarquía',icon:'layers'},
  P05:{id:'library',label:'Biblioteca'},
  P06:{id:'scenes',label:'Escenas',icon:'scene'},
+ P07:{id:'colors',label:'Colores'},
+ P08:{id:'brushes',label:'Pinceles'},
  P09:{id:'alignment',label:'Alinear',icon:'align-x-start'},
  P25:{id:'navigator',label:'Navegador',icon:'zoom'},
  P10:{id:'timeline',label:'Línea de tiempo',icon:'film'},
@@ -15,4 +17,4 @@ export const panels={
 } as const;
 
 // Existing dockable views only; P02 stays in its contextual bar.
-export const dockPanels = {right:[panels.P01,panels.P05,panels.P06,panels.P03,panels.P09,panels.P25],bottom:[panels.P10,panels.P11,panels.P12,panels.P24,panels.P26]} as const;
+export const dockPanels = {right:[panels.P01,panels.P05,panels.P06,panels.P03,panels.P09,panels.P25,panels.P07,panels.P08],bottom:[panels.P10,panels.P11,panels.P12,panels.P24,panels.P26]} as const;
