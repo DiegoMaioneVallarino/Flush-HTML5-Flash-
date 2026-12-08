@@ -1,4 +1,14 @@
-# Loosh Animator · v0.0.46 — SVG Interoperability (V04)
+# Loosh Animator · v0.0.47 — Vector Rendering (V04)
+
+### v0.0.47
+
+El exportador EXP-002 de secuencias PNG consume ahora `GeometryRow.topology` y `width_profile` directamente, sin reinterpretar el SVG del viewport. `DrawRow` y `raster_scene` conservan el orden de rectángulos y trazados, la evaluación temporal de la proyección, las transformaciones afines, el fondo transparente y la composición normal source-over. El rasterizador de referencia `flush-export/src/vector.rs` aplana cúbicas adaptativamente (tolerancia objetivo 0.125 píxeles en espacio de salida mediante cota de escala); usa cuatro muestras por píxel de trazado, reglas NonZero/EvenOdd, extremos planos/redondos/cuadrados y uniones aproximadas de polilínea redondas/bisel/inglete con límite 4. Los perfiles T23 se rasterizan mediante la silueta derivada `width_outline`. Relleno lineal/radial de dos colores RGBA en caja local, Pad/Repeat/Reflect; se aplica también a rectángulos. Los rectángulos conservan la cobertura anterior de centro de píxel, sin AA. Los trazados se promedian en premultiplicado antes de componer por objeto; no es multisampling global ni coincidencia garantizada con el SVG del navegador. Los valores de color siguen el muestreo sRGB de T20, no gestión de color avanzada.
+
+Límites provisionales: 2048 filas, 16,777,216 píxeles, 16384 aristas aplanadas por trazado, presupuesto de trabajo compartido 134,217,728 unidades ponderadas por aristas/muestras. Se rechazan relleno de contornos abiertos, gradientes de trazo, blend no normal, matrices singulares y errores de precisión/presupuesto; bisel en rectángulos sigue no soportado. La salida es CPU de referencia de coste proporcional a píxeles de la caja por aristas, no backend de producción; puede rechazar escenas grandes. `write_scene_sequence` usa la ruta anterior de limpieza de archivos creados y marcador COMPLETE, sin sobrescribir directorios. Sin cambio de esquema 6, layout, dependencias externas ni handlers (34). Las dos rutas nuevas (módulo y suite de raster) son auxiliares, no están en las 337 rutas originales. Inventario 178/337 (52.82 %), V04 24/27 (88.89 %).
+
+Evidencia: `python scripts/verificar.py` sin flags: 215/215 Node (dos comprobaciones estructurales nuevas, no ejecución del rasterizador); `python scripts/test-validation.py`: 4/4 Python. Siete pruebas Rust nuevas en `tests/vector_raster.rs` y una prueba de gradiente de rectángulos actualizada; no ejecutadas (rustc/Cargo ausentes). Sin validación de compilación nativa, PNG real, navegador, typecheck integral o rendimiento. Usar documentos de prueba. Siguiente v0.0.48 V04 Consolidation; pendientes `palette.rs`, `v04-hebilla.md`, `hebilla.rs` y aceptación funcional.
+
+Exportar desde un archivo de prueba: `cargo run -p flush-engine --features wire --example export_png -- prueba.flush salida-v047 0 0` (directorio nuevo; rango inclusivo base 0).
 
 ### v0.0.46
 

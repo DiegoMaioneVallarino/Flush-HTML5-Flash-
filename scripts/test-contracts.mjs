@@ -77,3 +77,15 @@ test('V04: boolean geometry tests cover operations, holes, provenance and explic
  const source=read('engine/crates/flush-geometry/tests/regions.rs');
  for(const name of ['boolean_union_cancels_internal_edges','boolean_intersection','boolean_difference_is_ordered','boolean_xor_two_lobes','boolean_nested_buckle','boolean_disconnected_and_empty','boolean_winding_operand_hole','boolean_provenance_and_chain','boolean_conversion_ids_and_immutability','boolean_refuses_unsupported_and_budget'])assert.ok(source.includes('fn '+name),name);
 });
+
+test('V04: PNG sequence consumes canonical mixed geometry rather than SVG strings (static check)',()=>{
+ const e=read('engine/crates/flush-engine/src/export.rs');const s=read('engine/crates/flush-export/src/sequence.rs');
+ for(const n of ['write_scene_sequence','DrawRow::Rectangle','DrawRow::Path','r.topology','r.width_profile'])assert.ok(e.includes(n),n);
+ for(const n of ['raster_scene','paint_rect','paint_path','MAX_WORK','write_frames'])assert.ok(s.includes(n),n);
+ assert.ok(!e.includes('vector path export not supported yet'));
+});
+test('V04: vector raster reference bounds work and tests winding, joins, alpha, and rollback (static check)',()=>{
+ const v=read('engine/crates/flush-export/src/vector.rs'),t=read('engine/crates/flush-export/tests/vector_raster.rs');
+ for(const n of ['MAX_EDGES','SAMPLES','curve.flatten','winding','join_hit','width_outline','checked_mul','MAX_WORK','GradientSpread::Reflect'])assert.ok(v.includes(n),n);
+ for(const n of ['winding_and_holes','fractional_edge_and_transform','caps_and_joins','gradient_spread_and_profile','cubic_fill_and_mixed_order','rejects_unsupported_and_budget','failed_sequence_removes_partial_frames'])assert.ok(t.includes('fn '+n),n);
+});
