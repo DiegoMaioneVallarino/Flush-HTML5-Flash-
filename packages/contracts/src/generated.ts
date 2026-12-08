@@ -7,7 +7,8 @@ export type Rational = {numerator:string;denominator:string};
 export type Settings = {width:number;height:number;fps:Rational;duration:Rational};
 export type Vec2 = {x:number;y:number};
 export type Color = {r:number;g:number;b:number;a:number};
-export type Paint = 'None' | {Solid:Color};
+export type GradientSpec = {kind:'Linear'|'Radial';start:Vec2;end:Vec2;colors:[Color,Color];spread:'Pad'|'Repeat'|'Reflect'};
+export type Paint = 'None' | {Solid:Color} | {Gradient:GradientSpec};
 export type BlendMode = 'Normal'|'Multiply'|'Screen'|'Add';
 export type WidthSample = {t:number;width:number};
 export type Stroke = {paint:Paint;width:number;cap:'Butt'|'Round'|'Square';join:'Miter'|'Round'|'Bevel'};
@@ -48,6 +49,7 @@ export type Command =
  | {id:'TRF-005';targets:Target[];pivot:Vec2;space:'scene'|'local';preserveAppearance:boolean}
  | {id:'TRF-001';targets:Target[];delta:Vec2;space:'scene'|'parent'|'local'}
  | {id:'APP-001';targets:Target[];fill:Paint}
+ | {id:'APP-004';target:Target;channel:'fill'|'stroke';gradient:GradientSpec}
  | {id:'APP-003';target:Target;profile:WidthSample[]}
  | {id:'APP-002';targets:Target[];stroke:Stroke}
  | {id:'APP-005';targets:Target[];opacity:number}

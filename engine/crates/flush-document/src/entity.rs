@@ -51,6 +51,7 @@ impl ComponentMap {
         if self.primitive.is_some_and(|s|!self.vector_path.as_ref().is_some_and(|p|s.matches_path(p))||(!s.closed()&&self.appearance.is_some_and(|a|a.fill!=Paint::None))) {return Err(DocumentError::InvalidComponent);}
         if !self.width_profile.is_empty() && (self.primitive.is_some() || !self.vector_path.as_ref().is_some_and(|p|p.width_outline(&self.width_profile).is_ok()) || !self.appearance.is_some_and(|a|a.fill==Paint::None && matches!(a.stroke.paint,Paint::Solid(_)) && a.stroke.width>0. && a.stroke.cap==LineCap::Butt)) {return Err(DocumentError::InvalidComponent);}
         if self.rectangle.is_some_and(|r|!r.valid()) {return Err(DocumentError::InvalidComponent);}
+        if self.appearance.is_some_and(|a|matches!(a.fill,Paint::Gradient(_))) && self.rectangle.is_none() && !self.vector_path.as_ref().is_some_and(|p|p.contours().iter().all(|c|c.closed) && p.bounds().is_ok_and(|b|b.max.x>b.min.x && b.max.y>b.min.y)) {return Err(DocumentError::InvalidComponent);}
         if self.appearance.is_some_and(|a|!a.valid()) {return Err(DocumentError::InvalidProperty);}
         if self.asset_refs.len()>4096 || self.asset_refs.iter().collect::<BTreeSet<_>>().len()!=self.asset_refs.len() {return Err(DocumentError::InvalidComponent);}
         if self.extensions.len()>64 {return Err(DocumentError::BudgetExceeded);}

@@ -9,6 +9,6 @@ export function strokeSpec(o:StrokeOptions):Stroke|null{
 }
 export function appearanceStrokeCommand(root:Id,row:GeometryRow,o:StrokeOptions):Command|null{
  if(!selectable(row))return null;const stroke=strokeSpec(o);if(!stroke)return null;
- const old=row.appearance.stroke;if(old.paint!=='None'&&stroke.paint!=='None'&&old.width===stroke.width&&old.cap===stroke.cap&&old.join===stroke.join&&(['r','g','b','a'] as const).every(k=>old.paint!=='None'&&stroke.paint!=='None'&&old.paint.Solid[k]===stroke.paint.Solid[k]))return null;
+ const old=row.appearance.stroke;if(old.paint!=='None'&&'Solid' in old.paint&&stroke.paint!=='None'&&'Solid' in stroke.paint&&old.width===stroke.width&&old.cap===stroke.cap&&old.join===stroke.join&&(['r','g','b','a'] as const).every(k=>old.paint!=='None'&&'Solid' in old.paint&&stroke.paint!=='None'&&'Solid' in stroke.paint&&old.paint.Solid[k]===stroke.paint.Solid[k]))return null;
  return {id:'APP-002',targets:[{root,entity:row.id,instance_path:[]}],stroke};
 }

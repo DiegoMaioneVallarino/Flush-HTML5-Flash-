@@ -27,3 +27,10 @@ pub(crate) fn width_profile(p:&mut Project,patches:&mut Vec<Patch>,target:&flush
     let mut s=p.snapshot();s.compositions.get_mut(&c).ok_or(DocumentError::MissingComposition)?.entities.insert(e,after.clone());*p=Project::from_snapshot(s)?;
     patches.push(Patch::Hierarchy{composition:c,entities:vec![(e,Some(before),Some(after))],layers:vec![]});Ok(())
 }
+
+/// Initial APP-004: fill only, same reversible property patch as APP-001.
+pub(crate) fn gradient(p:&mut Project,patches:&mut Vec<Patch>,target:&flush_types::EntityAddress,channel:&str,gradient:flush_types::GradientSpec)->Result<(),CommandError>{
+    if channel!="fill" {return Err(CommandError::Unsupported)}
+    if !gradient.is_valid(){return Err(CommandError::InvalidPayload)}
+    appearance(p,patches,&Edit::Fill{targets:vec![target.clone()],fill:flush_types::Paint::Gradient(gradient)})
+}

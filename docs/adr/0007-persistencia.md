@@ -14,3 +14,7 @@ El snapshot y manifiesto se versionan a 3 por `vector_path`. Migración 1/2 úni
 
 ### Revisión experimental v0.0.29
 Schema 4 incorpora metadatos paramétricos; migra esquemas 1–3 sin esos metadatos. El cache cúbico debe corresponder a los parámetros. No abrir ni reescribir con lectores antiguos. Prueba nativa de reapertura pendiente.
+
+### Revisión experimental v0.0.40
+
+Snapshot y manifiesto 6 para `Paint::Gradient`; lector admite 1–5 compatibles y rechaza gradientes bajo etiquetas antiguas. El perfil de ancho de esquema 5 sigue admitido. Pruebas JSON y exportación escritas, pendientes de ejecución.

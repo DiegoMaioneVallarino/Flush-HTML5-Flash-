@@ -1,8 +1,8 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 26
+DOCUMENTO MAESTRO  /  REVISIÓN 27
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.39
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.40
 
 Corte: 5 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
@@ -11,7 +11,7 @@ Corte: 5 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Indicador | Resultado | Interpretación |
 | --- | --- | --- |
 | Entregas del plan de 20 | 20/20 (100 %) | v0.0.4–v0.0.23; no es avance total del producto. |
-| Rutas del inventario presentes | 168/337 (49.9 %) | Presencia de archivo, no implementación completa. |
+| Rutas del inventario presentes | 169/337 (50.15 %) | Presencia de archivo, no implementación completa. |
 | Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
 | Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
 | Pruebas de entrega v0.0.16 | 58/58 Node | 5 nuevas pruebas Rust escritas; wire nativo pendiente. |
@@ -38,7 +38,8 @@ Corte: 5 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Pruebas de entrega v0.0.37 | 153/153 Node + 4/4 Python | Siete nuevas pruebas de línea, snapping y gestos simulados; Rust y navegador pendientes. |
 | Pruebas de entrega v0.0.38 | 160/160 Node + 4/4 Python | Siete pruebas T22; smoke nativo ampliado, no ejecutado. |
 | Pruebas de entrega v0.0.39 | 167/167 Node + 4/4 Python | Siete pruebas T23; dos pruebas Rust escritas y no ejecutadas. |
-| Historial Git comprobado (ZIP v0.0.14) | 8 commits | Después, 25 entregas numeradas hasta v0.0.39; 33 commits estimados si se confirmó uno por entrega. Recuento actual requiere git rev-list --count HEAD. |
+| Pruebas de entrega v0.0.40 | 174/174 Node + 4/4 Python | Siete nuevas pruebas T21; cuatro pruebas Rust escritas y no ejecutadas. |
+| Historial Git comprobado (ZIP v0.0.14) | 8 commits | Después, 25 entregas numeradas hasta v0.0.39; 33 commits estimados en ese corte; 34 tras v0.0.40 si se confirmó uno por entrega. Recuento actual requiere git rev-list --count HEAD. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -269,7 +270,7 @@ Evidencia: `python scripts/verificar.py` sin flags: 87/87 Node (82 regresiones y
 
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.33 amplía las mismas rutas de regiones sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.34 añade T19-fill.ts (163 presentes, 174 ausentes; V04 9/27). v0.0.35 añade T18-knife.ts (164 presentes, 173 ausentes; V04 10/27). v0.0.36 añade T12-eraser.ts (165 presentes, 172 ausentes; V04 11/27). v0.0.37 añade T13-line.ts (166 presentes, 171 ausentes; V04 12/27). v0.0.38 añade T22-stroke.ts (167 presentes, 170 ausentes; V04 13/27). v0.0.39 añade T23-width.ts (168 presentes, 169 ausentes; V04 14/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.33 amplía las mismas rutas de regiones sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.34 añade T19-fill.ts (163 presentes, 174 ausentes; V04 9/27). v0.0.35 añade T18-knife.ts (164 presentes, 173 ausentes; V04 10/27). v0.0.36 añade T12-eraser.ts (165 presentes, 172 ausentes; V04 11/27). v0.0.37 añade T13-line.ts (166 presentes, 171 ausentes; V04 12/27). v0.0.38 añade T22-stroke.ts (167 presentes, 170 ausentes; V04 13/27). v0.0.39 añade T23-width.ts (168 presentes, 169 ausentes; V04 14/27). v0.0.40 añade T21-gradient.ts (169 presentes, 168 ausentes; V04 15/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
@@ -279,9 +280,9 @@ Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de
 | V02 | 15 | 13 | UI, jerarquía y transformaciones iniciales; nativo pendiente |
 | V03 | 18 | 17 | UI temporal conectada, exportación escrita; fixture y validación nativa pendientes |
 | V06 | 7 | 1 | Biblioteca mock |
-| V04 | 27 | 14 | Paths, Pluma, elipse, polígono, lápiz, pincel, contactos/mapa planar y T19/T18/T12/T13 experimentales; robustez y otras herramientas pendientes |
+| V04 | 27 | 15 | Paths, Pluma, elipse, polígono, lápiz, pincel, contactos/mapa planar y T19/T18/T12/T13 experimentales; robustez y otras herramientas pendientes |
 | V05, V07–V18 | 130 | 0 | Futuros |
-| Total | 337 | 168 | 49.9 % presencia, no avance funcional |
+| Total | 337 | 169 | 50.15 % presencia, no avance funcional |
 
 Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
 
@@ -423,6 +424,12 @@ Ruta nueva del inventario: `apps/editor/src/tools/T23-width.ts`. APP-003 recibe 
 Evidencia: `python scripts/verificar.py` sin flags: 167/167 Node (siete nuevas pruebas, incluidas simulación de viewport, hit-test, contrato y permisos); `python scripts/test-validation.py`: 4/4. Dos pruebas Rust escritas de perfil, identidad, undo/redo, reset y rechazo atómico; no ejecutadas (rustc y Cargo ausentes). Sin typecheck integral, navegador ni prueba de migración/reapertura nativa. Cobertura 168/337 (49.85 % exacto redondeado a dos decimales), V04 14/27 (51.85 %). A01–V04 abiertos. Siguiente v0.0.40 Gradient Engine T21, una ruta para superar 50 %.
 
 
+### v0.0.40 · Gradient Engine T21 (V04)
+
+Ruta nueva: `apps/editor/src/tools/T21-gradient.ts`. APP-004 recibe target, channel y GradientSpec; solo channel fill está implementado. Paint conserva Copy mediante dos colores RGBA fijos en los extremos, orientación lineal o radial, coordenadas normalizadas de la caja del objeto y spread Pad/Repeat/Reflect. El radial inicial tiene centro fijo en P02 y radio configurable; la orientación lineal es configurable en grados en espacio normalizado, no ángulo global. El usuario selecciona una figura cerrada visible y editable, ajusta P02 y hace clic dentro de la composición para aplicar el estilo a esa selección (no al objeto bajo el cursor). Se reutilizan patches de apariencia; no se cambia la geometría ni se añaden dependencias. T01 reconoce alpha de ambos colores; no es hit-test de transparencia local. T21 evita duplicar un estilo idéntico. El visor SVG genera definiciones por entidad. Gradientes de trazo, stops interiores, edición directa de gizmos, picker libre y exportación PNG pendientes; el exportador rechaza gradientes explícitamente. Formato 6, lectura de esquemas 1–5 compatibles, rechazo de gradientes en versiones anteriores. No hay nuevo diseño de interfaz; seis colores provisionales, incluyendo transparente, en P02.
+
+Evidencia: `python scripts/verificar.py` sin flags: 174/174 Node (7 nuevas pruebas: parámetros, alpha, casos inválidos, objetivo, CSS/hit, gesto simulado, transpilación y permiso HTTP); `python scripts/test-validation.py`: 4/4. Cuatro pruebas Rust nuevas escritas: patch/identidad, rechazo atómico, roundtrip JSON/versión anterior y rechazo PNG. No ejecutadas por ausencia de rustc/Cargo. Sin typecheck integral, navegador real ni prueba de persistencia nativa. Se corrige además una expectativa de migración obsoleta en el test de flush-io. Inventario 169/337 (50.15 %), V04 15/27 (55.56 %), 34 handlers con código inicial; A01–V04 abiertos. Siguiente v0.0.41 Eyedropper T20, sin ampliar el roadmap.
+
 ### Comparación de alcance vectorial (propuesta, no ampliación aprobada)
 
 Referencia: Illustrator de escritorio (https://helpx.adobe.com/illustrator/desktop/get-started/learn-the-basics/illustrator-tools-reference.html; https://helpx.adobe.com/illustrator/using/artwork-essentials.html) y Flash CS6 (https://www.oreilly.com/library/view/flash-cs6-the/9781449330453/ch05.html). Loosh comparte familias de herramientas de selección, dibujo, transformación, formas, fill y edición de curvas; la madurez no es equivalente. V04 prevé gradientes, paletas, pinceles, ancho local, texto y SVG subset. Falta consolidar la interacción tipo Merge Drawing, vincular booleanas VEC-012 con documento/editor y completar el cierre de huecos y recorte de siluetas. Prioridades propuestas adicionales: Shape Builder, offset, expand stroke, simplificación avanzada, unir/cerrar paths, clipping, booleanas no destructivas, blend, repetición, pinceles artísticos/patrón, múltiples apariencias, envolventes, vectorización bitmap, mallas de gradiente y tipografía avanzada. No se incorporan como requisitos aprobados ni se estima un porcentaje de paridad comercial.
@@ -451,7 +458,8 @@ Plan de 20 entregas acordado desde v0.0.4: 20 entregadas; aceptación nativa pen
 | v0.0.37 | Line Tool T13: segmentos, restricción angular y snapping a guías/cuadrícula (entregado; validación nativa pendiente). | V04 |
 | v0.0.38 | Stroke Engine T22: color, grosor, extremos y uniones mediante APP-002 (entregado; validación nativa pendiente). | V04 |
 | v0.0.39 | Variable Width T23: perfil persistente en segmento recto abierto (entregado; Rust pendiente). | V04 |
-| v0.0.40 (propuesta) | Gradient Engine T21. | V04 |
+| v0.0.40 | Gradient Engine T21, APP-004 relleno lineal/radial (entregado; Rust y navegador pendientes). | V04 |
+| v0.0.41 | Eyedropper T20. | V04 |
 
 ### Puertas que todavía no están cerradas
 
@@ -571,3 +579,5 @@ El smoke crea un documento temporal independiente, verifica claves y proyección
 28. ZIP Loosh_Animator_0.0.38_Stroke_Engine.zip, fuentes v0.0.38, inventario cotejado (167/337); 160 Node y 4 Python aprobadas; Rust y navegador pendientes.
 
 29. ZIP Loosh_Animator_0.0.38_Stroke_Engine.zip, fuentes v0.0.39, auditoría 168/337, 167 Node y 4 Python aprobadas; dos pruebas Rust no ejecutadas. Historial Git: `git rev-list --count HEAD` sobre `.git` del ZIP original v0.0.14 devuelve 8; no se dispone de HEAD actual del usuario.
+
+30. ZIP Loosh_Animator_0.0.39_Variable_Width.zip, fuentes v0.0.40, auditoría 169/337, 174 Node y 4 Python aprobadas; cuatro pruebas Rust no ejecutadas.

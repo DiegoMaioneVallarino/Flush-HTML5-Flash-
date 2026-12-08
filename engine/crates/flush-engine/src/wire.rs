@@ -53,6 +53,7 @@ enum WireCommand {
     #[serde(rename="TRF-005")] Pivot{targets:Vec<Target>,pivot:Vec2,space:WireSpace,#[serde(rename="preserveAppearance")] preserve_appearance:bool},
     #[serde(rename="TRF-001")] Translate{targets:Vec<Target>,delta:Vec2,space:WireSpace},
     #[serde(rename="APP-001")] Fill{targets:Vec<Target>,fill:Paint},
+    #[serde(rename="APP-004")] Gradient{target:Target,channel:String,gradient:flush_types::GradientSpec},
     #[serde(rename="APP-003")] WidthProfile{target:Target,profile:Vec<flush_geometry::WidthSample>},
     #[serde(rename="APP-002")] Stroke{targets:Vec<Target>,stroke:StrokeSpec},
     #[serde(rename="APP-005")] Opacity{targets:Vec<Target>,opacity:f64},
@@ -90,7 +91,7 @@ impl WireCommand {
         Self::Skew{targets:t,angles,pivot,space}=>Command::Edit(Edit::Skew{targets:targets(t),angles,pivot,space:space_value(space)}),
         Self::Pivot{targets:t,pivot,space,preserve_appearance}=>Command::Edit(Edit::Pivot{targets:targets(t),pivot,space:space_value(space),preserve_appearance}),
         Self::Translate{targets:t,delta,space}=>Command::Edit(Edit::Translate{targets:targets(t),delta,space:match space{WireSpace::Scene=>Space::Scene,WireSpace::Parent=>Space::Parent,WireSpace::Local=>Space::Local}}),
-        Self::Fill{targets:t,fill}=>Command::Edit(Edit::Fill{targets:targets(t),fill}),Self::Stroke{targets:t,stroke}=>Command::Edit(Edit::Stroke{targets:targets(t),stroke}),Self::WidthProfile{target:t,profile}=>Command::Edit(Edit::WidthProfile{target:EntityAddress{root:t.root,entity:t.entity,instance_path:t.instance_path},profile}),Self::Opacity{targets:t,opacity}=>Command::Edit(Edit::Opacity{targets:targets(t),opacity}),Self::Blending{targets:t,mode}=>Command::Edit(Edit::Blending{targets:targets(t),mode}),
+        Self::Fill{targets:t,fill}=>Command::Edit(Edit::Fill{targets:targets(t),fill}),Self::Stroke{targets:t,stroke}=>Command::Edit(Edit::Stroke{targets:targets(t),stroke}),Self::Gradient{target:t,channel,gradient}=>Command::Edit(Edit::Gradient{target:EntityAddress{root:t.root,entity:t.entity,instance_path:t.instance_path},channel,gradient}),Self::WidthProfile{target:t,profile}=>Command::Edit(Edit::WidthProfile{target:EntityAddress{root:t.root,entity:t.entity,instance_path:t.instance_path},profile}),Self::Opacity{targets:t,opacity}=>Command::Edit(Edit::Opacity{targets:targets(t),opacity}),Self::Blending{targets:t,mode}=>Command::Edit(Edit::Blending{targets:targets(t),mode}),
     })}
 }
 fn outcome(o:&Outcome)->Value{json!({"command_id":o.command_id,"revision":o.revision.to_string(),"kind":format!("{:?}",o.kind),"history_cursor":o.history_cursor,"changes":{"compositions":o.changes.compositions,"entities":o.changes.entities,"invalidations":o.changes.invalidations.iter().map(|i|format!("{i:?}")).collect::<Vec<_>>()}})}
@@ -145,7 +146,8 @@ export type Rational = {numerator:string;denominator:string};
 export type Settings = {width:number;height:number;fps:Rational;duration:Rational};
 export type Vec2 = {x:number;y:number};
 export type Color = {r:number;g:number;b:number;a:number};
-export type Paint = 'None' | {Solid:Color};
+export type GradientSpec = {kind:'Linear'|'Radial';start:Vec2;end:Vec2;colors:[Color,Color];spread:'Pad'|'Repeat'|'Reflect'};
+export type Paint = 'None' | {Solid:Color} | {Gradient:GradientSpec};
 export type BlendMode = 'Normal'|'Multiply'|'Screen'|'Add';
 export type WidthSample = {t:number;width:number};
 export type Stroke = {paint:Paint;width:number;cap:'Butt'|'Round'|'Square';join:'Miter'|'Round'|'Bevel'};
@@ -186,6 +188,7 @@ export type Command =
  | {id:'TRF-005';targets:Target[];pivot:Vec2;space:'scene'|'local';preserveAppearance:boolean}
  | {id:'TRF-001';targets:Target[];delta:Vec2;space:'scene'|'parent'|'local'}
  | {id:'APP-001';targets:Target[];fill:Paint}
+ | {id:'APP-004';target:Target;channel:'fill'|'stroke';gradient:GradientSpec}
  | {id:'APP-003';target:Target;profile:WidthSample[]}
  | {id:'APP-002';targets:Target[];stroke:Stroke}
  | {id:'APP-005';targets:Target[];opacity:number}

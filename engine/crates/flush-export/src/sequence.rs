@@ -12,7 +12,7 @@ fn inside(x:f64,y:f64,w:f64,h:f64,r:[f64;4])->bool{
  for (i,(cx,cy,active)) in corners.into_iter().enumerate(){if active&&(x-cx).powi(2)+(y-cy).powi(2)>r[i]*r[i]{return false;}}true
 }
 fn over(dst:[f64;4],src:Color)->[f64;4]{let a=src.a+dst[3]*(1.-src.a);if a==0.{return [0.;4]}[(src.r*src.a+dst[0]*dst[3]*(1.-src.a))/a,(src.g*src.a+dst[1]*dst[3]*(1.-src.a))/a,(src.b*src.a+dst[2]*dst[3]*(1.-src.a))/a,a]}
-fn paint(dst:[f64;4],p:Paint)->[f64;4]{match p{Paint::None=>dst,Paint::Solid(c)=>over(dst,c)}}
+fn paint(dst:[f64;4],p:Paint)->[f64;4]{match p{Paint::None=>dst,Paint::Solid(c)=>over(dst,c),Paint::Gradient(_)=>unreachable!("gradient rejected before rasterization")}}
 /// Pixel-center coverage (no AA), straight RGBA8, transparent background. Fill and stroke
 /// form one local source before object opacity is applied. Only normal blend, miter joins
 /// on sharp corners or round joins supported; other cases reject instead of silently losing data.
@@ -21,6 +21,7 @@ pub fn raster(width:u32,height:u32,rows:&[Rect])->io::Result<Vec<u8>>{
  let len=(pixels*4) as usize;let mut out=Vec::new();out.try_reserve_exact(len).map_err(|_|invalid("frame allocation"))?;out.resize(len,0u8);let mut work=0u64;
  for r in rows{
   if ![r.width,r.height,r.stroke_width,r.opacity].iter().chain(r.radii.iter()).chain(r.matrix.iter()).all(|v|v.is_finite())||r.width<=0.||r.height<=0.||r.stroke_width<0.||!(0. ..=1.).contains(&r.opacity)||r.radii.iter().any(|x|*x<0.)||!r.fill.is_valid()||!r.stroke.is_valid()||r.blend!=BlendMode::Normal{return Err(invalid("unsupported or invalid appearance"));}
+  if matches!(r.fill,Paint::Gradient(_))||matches!(r.stroke,Paint::Gradient(_)){return Err(invalid("gradient export unsupported"));}
   let stroke=r.stroke!=Paint::None&&r.stroke_width>0.;if stroke&&r.join==LineJoin::Bevel{return Err(invalid("bevel stroke unsupported"));}
   let s=if stroke{r.stroke_width/2.}else{0.};let [a,b,c,d,e,f]=r.matrix;let det=a*d-b*c;if !det.is_finite()||det.abs()<1e-12{return Err(invalid("singular transform"));}
   let corners=[(-s,-s),(r.width+s,-s),(-s,r.height+s),(r.width+s,r.height+s)].map(|(x,y)|(a*x+c*y+e,b*x+d*y+f));
@@ -51,4 +52,5 @@ pub fn write_sequence<F>(dir:&Path,width:u32,height:u32,first:u64,last:u64,mut s
  #[test]fn pixels_and_alpha(){let p=raster(4,4,&[rect()]).unwrap();assert_eq!(&p[0..4],&[0,0,0,0]);assert_eq!(&p[20..24],&[255,0,0,128]);let p=raster(4,4,&[rect(),rect()]).unwrap();assert_eq!(&p[20..24],&[255,0,0,192]);}
  #[test]fn reflected_and_unsupported(){let mut r=rect();r.matrix=[-1.,0.,0.,1.,3.,1.];assert_eq!(raster(4,4,&[r]).unwrap(),raster(4,4,&[rect()]).unwrap());r.blend=BlendMode::Multiply;assert!(raster(4,4,&[r]).is_err());}
  #[test]fn rounded_and_stroke(){let mut r=rect();r.width=8.;r.height=8.;r.radii=[4.;4];r.matrix=[1.,0.,0.,1.,0.,0.];let p=raster(10,10,&[r]).unwrap();assert_eq!(p[3],0);assert_eq!(p[(4*10+4)*4+3],128);r.stroke=Paint::Solid(Color::BLACK);r.stroke_width=2.;assert!(raster(10,10,&[r]).is_ok());}
+ #[test]fn gradient_is_explicitly_rejected(){use flush_types::{GradientSpec,GradientKind,GradientSpread,Vec2};let mut r=rect();r.fill=Paint::Gradient(GradientSpec{kind:GradientKind::Linear,start:Vec2::ZERO,end:Vec2::ONE,colors:[Color::BLACK,Color::BLACK],spread:GradientSpread::Pad});assert!(raster(4,4,&[r]).is_err());}
 }

@@ -4,7 +4,7 @@ export const boxBetween=(a:Vec2,b:Vec2):Box=>({x:Math.min(a.x,b.x),y:Math.min(a.
 export function corners(r:GeometryRow):Vec2[]{const [a,b,c,d,e,f]=r.matrix;const {width:w,height:h}=r;const o=r.bounds_origin??{x:0,y:0};return [[0,0],[w,0],[w,h],[0,h]].map(([x,y])=>({x:a*(x+o.x)+c*(y+o.y)+e,y:b*(x+o.x)+d*(y+o.y)+f}));}
 export function bounds(r:GeometryRow):Box{const p=corners(r),xs=p.map(v=>v.x),ys=p.map(v=>v.y);return boxBetween({x:Math.min(...xs),y:Math.min(...ys)},{x:Math.max(...xs),y:Math.max(...ys)});}
 export function localPoint(r:GeometryRow,p:Vec2):Vec2|null{const [a,b,c,d,e,f]=r.matrix,det=a*d-b*c;if(!Number.isFinite(det)||Math.abs(det)<1e-12)return null;const x=p.x-e,y=p.y-f;return {x:(d*x-c*y)/det,y:(a*y-b*x)/det};}
-const alpha=(p:GeometryRow['appearance']['fill'])=>p==='None'?0:p.Solid.a;
+const alpha=(p:GeometryRow['appearance']['fill'])=>p==='None'?0:'Solid' in p?p.Solid.a:Math.max(...p.Gradient.colors.map(c=>c.a));
 export const selectable=(r:GeometryRow)=>!r.locked&&r.appearance.visible&&r.appearance.opacity>0&&(alpha(r.appearance.fill)>0||(alpha(r.appearance.stroke.paint)>0&&r.appearance.stroke.width>0));
 /** Fill containment of normalized corner arcs. Stroke containment uses the SVG path engine in the viewport. */
 export function fillContains(r:GeometryRow,p:Vec2):boolean{const q=localPoint(r,p);if(r.kind==='path'||!q||alpha(r.appearance.fill)<=0)return false;const {x,y}=q,w=r.width,h=r.height,[a,b,c,d]=r.radii;if(x<0||y<0||x>w||y>h)return false;for(const [cx,cy,rad,active] of [[a,a,a,x<a&&y<a],[w-b,b,b,x>w-b&&y<b],[w-c,h-c,c,x>w-c&&y>h-c],[d,h-d,d,x<d&&y>h-d]] as [number,number,number,boolean][]){if(active&&Math.hypot(x-cx,y-cy)>rad)return false;}return true;}

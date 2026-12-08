@@ -3,7 +3,7 @@ use flush_assets::{Asset,AssetError,AssetKind,AssetOrigin,AssetRegistry};
 use flush_types::{AssetId,CompositionId,EntityId,LayerId,ProjectId,PropertyValue};
 use crate::{ComponentMap,Entity,EntityKind,Layer,LayerKind};
 
-pub const SNAPSHOT_VERSION:u32=5;
+pub const SNAPSHOT_VERSION:u32=6;
 pub const MAX_COMPOSITIONS:usize=1024;
 pub const MAX_LAYERS:usize=16384;
 pub const MAX_ENTITIES:usize=100_000;
@@ -155,7 +155,7 @@ impl Project {
     pub fn from_snapshot_json(bytes:&[u8])->Result<Self,DocumentError> {
         if bytes.len()>MAX_SNAPSHOT_BYTES{return Err(DocumentError::BudgetExceeded);}
         let mut data:ProjectSnapshot=serde_json::from_slice(bytes).map_err(|_|DocumentError::InvalidSnapshot)?;
-        if matches!(data.schema_version,1|2|3|4) {if data.compositions.values().any(|c|(data.schema_version==1&&!c.tracks.is_empty())||c.entities.values().any(|e|!e.components.width_profile.is_empty()||(data.schema_version<4&&e.components.primitive.is_some())||(data.schema_version<3&&e.components.vector_path.is_some()))){return Err(DocumentError::InvalidSnapshot)}data.schema_version=SNAPSHOT_VERSION;}
+        if matches!(data.schema_version,1|2|3|4|5) {if data.compositions.values().any(|c|(data.schema_version==1&&!c.tracks.is_empty())||c.entities.values().any(|e|(data.schema_version<5&&!e.components.width_profile.is_empty())||e.components.appearance.is_some_and(|a|matches!(a.fill,flush_types::Paint::Gradient(_))||matches!(a.stroke.paint,flush_types::Paint::Gradient(_)))||(data.schema_version<4&&e.components.primitive.is_some())||(data.schema_version<3&&e.components.vector_path.is_some()))){return Err(DocumentError::InvalidSnapshot)}data.schema_version=SNAPSHOT_VERSION;}
         Self::from_snapshot(data)
     }
 }
@@ -227,4 +227,9 @@ mod tests {
 #[cfg(all(test,feature="snapshot-json"))]
 mod animation_migration_tests{use super::*;
  #[test]fn legacy_snapshot_migrates_empty_tracks(){let p=Project::new(ProjectId::from_u128(99).unwrap(),"Legacy".into(),SceneSettings::from_frames(640,480,PositiveRational::new(24,1).unwrap(),48).unwrap()).unwrap();let mut data:serde_json::Value=serde_json::from_slice(&p.to_snapshot_json().unwrap()).unwrap();data["schema_version"]=serde_json::json!(1);for c in data["compositions"].as_object_mut().unwrap().values_mut(){c.as_object_mut().unwrap().remove("tracks");}assert_eq!(Project::from_snapshot_json(&serde_json::to_vec(&data).unwrap()).unwrap(),p);}
+}
+
+#[cfg(all(test,feature="snapshot-json"))]
+mod gradient_migration_tests {use super::*;use flush_types::*;
+ #[test]fn gradient_snapshot_roundtrip_and_legacy_guard(){let mut p=Project::new(ProjectId::from_u128(99).unwrap(),"Gradient".into(),SceneSettings::from_frames(640,480,PositiveRational::new(24,1).unwrap(),48).unwrap()).unwrap();let c=p.scene_order()[0];let l=p.composition(c).unwrap().layer_order[0];let g=GradientSpec{kind:GradientKind::Radial,start:Vec2::new(0.5,0.5),end:Vec2::ONE,colors:[Color::BLACK,Color{r:1.,g:1.,b:1.,a:0.}],spread:GradientSpread::Pad};p.create_entity(c,l,"Gradient".into(),EntityKind::Object,ComponentMap{rectangle:Some(flush_geometry::Rectangle{width:40.,height:30.,radii:[0.;4]}),appearance:Some(crate::Appearance{fill:Paint::Gradient(g),..Default::default()}),..Default::default()}).unwrap();let bytes=p.to_snapshot_json().unwrap();assert_eq!(Project::from_snapshot_json(&bytes).unwrap(),p);let mut s=p.snapshot();s.schema_version=5;assert_eq!(Project::from_snapshot_json(&serde_json::to_vec(&s).unwrap()),Err(DocumentError::InvalidSnapshot));}
 }

@@ -1,4 +1,8 @@
-# Loosh Animator · v0.0.39 — Variable Width (V04)
+# Loosh Animator · v0.0.40 — Gradient Engine (V04)
+
+### v0.0.40
+
+T21 + APP-004 experimental: selecciona una figura cerrada visible con T01, activa T21, ajusta colores inicial/final, modo lineal/radial, ángulo o radio y extensión en P02; clic dentro de la composición para aplicar a esa selección. Dos colores RGBA, coordenadas normalizadas de la caja; SVG deriva el gradiente sin cambiar geometría. Formato 6 (lector de 1–5 compatibles). Gradientes de trazo, stops intermedios, gizmos y PNG pendientes. `npm run test:gradient`: siete pruebas Node. Rust y navegador pendientes; no usar archivos importantes antes de consolidar. 169/337 rutas presentes (50.15 % estructural).
 
 ### v0.0.39
 

@@ -19,8 +19,20 @@ impl Color {
 }
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Paint { None, Solid(Color) }
-impl Paint { pub fn is_valid(self) -> bool { match self { Self::None => true, Self::Solid(c) => c.is_valid() } } }
+pub enum Paint { None, Solid(Color), Gradient(GradientSpec) }
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GradientKind { Linear, Radial }
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GradientSpread { Pad, Repeat, Reflect }
+/// Coordinates in normalized object bounds; radial end defines radius in that space.
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(deny_unknown_fields))]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GradientSpec { pub kind:GradientKind, pub start:Vec2, pub end:Vec2, pub colors:[Color;2], pub spread:GradientSpread }
+impl GradientSpec { pub fn is_valid(self)->bool { [self.start.x,self.start.y,self.end.x,self.end.y].iter().all(|v|(-4. ..=5.).contains(v)) && (self.end.x-self.start.x).hypot(self.end.y-self.start.y)>=1e-6 && self.colors.iter().all(|c|c.is_valid()) } }
+impl Paint { pub fn is_valid(self) -> bool { match self { Self::None => true, Self::Solid(c) => c.is_valid(), Self::Gradient(g) => g.is_valid() } } }
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LineCap { Butt, Round, Square }
@@ -30,7 +42,7 @@ pub enum LineJoin { Miter, Round, Bevel }
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StrokeSpec { pub paint: Paint, pub width: f64, pub cap: LineCap, pub join: LineJoin }
-impl StrokeSpec { pub fn is_valid(self) -> bool { self.paint.is_valid() && self.width.is_finite() && self.width >= 0.0 } }
+impl StrokeSpec { pub fn is_valid(self) -> bool { !matches!(self.paint,Paint::Gradient(_)) && self.paint.is_valid() && self.width.is_finite() && self.width >= 0.0 } }
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BlendMode { Normal, Multiply, Screen, Add }

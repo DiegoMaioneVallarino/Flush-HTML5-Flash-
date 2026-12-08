@@ -6242,7 +6242,12 @@
         "status": "planned"
       },
       "notes": "",
-      "documentation": "docs/ENGINEERING_SPEC.md"
+      "documentation": "docs/ENGINEERING_SPEC.md",
+      "runtime": {
+        "version": "0.0.40",
+        "status": "code-pending-native-test",
+        "scope": "Experimental two-stop fill gradients on nondegenerate closed paths and rectangles, normalized bounds, linear/radial, pad/repeat/reflect; stroke and native export unsupported."
+      }
     },
     {
       "id": "APP-005",
