@@ -1,17 +1,17 @@
-DOCUMENTO MAESTRO  /  REVISIÓN 36
+DOCUMENTO MAESTRO  /  REVISIÓN 37
 
 # Loosh Animator — Documento maestro de avance
 
-Registro acumulativo de desarrollo · v0.0.1 a v0.0.49
+Registro acumulativo de desarrollo · v0.0.1 a v0.0.50
 
-Corte: 5 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
+Corte: 6 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este documento complementa la especificación y el inventario de 337 rutas; no los sustituye.
 
 ### Estado en este corte
 
 | Indicador | Resultado | Interpretación |
 | --- | --- | --- |
 | Entregas del plan de 20 | 20/20 (100 %) | v0.0.4–v0.0.23; no es avance total del producto. |
-| Rutas del inventario presentes | 182/337 (54.01 %) | Presencia de archivo, no implementación completa. |
+| Rutas del inventario presentes | 183/337 (54.30 %) | Presencia de archivo, no implementación completa. |
 | Pruebas en Windows (v0.0.14) | 83/83 | 49 Node + 34 Rust; modo --core. |
 | Pruebas de entrega v0.0.15 | 51/51 Node | 12 nuevas pruebas Rust escritas; no ejecutadas. |
 | Pruebas de entrega v0.0.16 | 58/58 Node | 5 nuevas pruebas Rust escritas; wire nativo pendiente. |
@@ -48,7 +48,8 @@ Corte: 5 de diciembre de 2026. Proyecto anteriormente denominado FLUSH. Este doc
 | Pruebas de entrega v0.0.47 | 215/215 Node + 4/4 Python | Dos comprobaciones estructurales; siete pruebas Rust nuevas escritas sin ejecutar. |
 | Pruebas de entrega v0.0.48 | 217/217 Node + 4/4 Python | Dos comprobaciones estructurales; seis pruebas Rust escritas, no ejecutadas; V04 abierto. |
 | Pruebas de entrega v0.0.49 | 219/219 Node + 4/4 Python | Dos comprobaciones estructurales; ocho pruebas Rust escritas, no ejecutadas. |
-| Historial Git comprobado (ZIP v0.0.14) | 8 commits | Después, 25 entregas numeradas hasta v0.0.39; 33 commits estimados en ese corte; 43 tras v0.0.49 si se confirmó uno por entrega. Recuento actual requiere git rev-list --count HEAD. |
+| Pruebas de entrega v0.0.50 | 221/221 Node + 4/4 Python | Dos comprobaciones estructurales; ocho pruebas Rust escritas, no ejecutadas. |
+| Historial Git comprobado (ZIP v0.0.14) | 8 commits | Después, 25 entregas numeradas hasta v0.0.39; 33 commits estimados en ese corte; 43 tras v0.0.49 y 44 tras v0.0.50 si se confirmó uno por entrega. Recuento actual requiere git rev-list --count HEAD. |
 | Backend de producción | Sin decidir | A01 abierto; no hay benchmarks reales. |
 
 ### Objetivo del producto
@@ -279,7 +280,7 @@ Evidencia: `python scripts/verificar.py` sin flags: 87/87 Node (82 regresiones y
 
 ### Cobertura del inventario (auditoría de archivos)
 
-Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.33 amplía las mismas rutas de regiones sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.34 añade T19-fill.ts (163 presentes, 174 ausentes; V04 9/27). v0.0.35 añade T18-knife.ts (164 presentes, 173 ausentes; V04 10/27). v0.0.36 añade T12-eraser.ts (165 presentes, 172 ausentes; V04 11/27). v0.0.37 añade T13-line.ts (166 presentes, 171 ausentes; V04 12/27). v0.0.38 añade T22-stroke.ts (167 presentes, 170 ausentes; V04 13/27). v0.0.39 añade T23-width.ts (168 presentes, 169 ausentes; V04 14/27). v0.0.40 añade T21-gradient.ts (169 presentes, 168 ausentes; V04 15/27). v0.0.41 añade T20-eyedropper.ts (170 presentes, 167 ausentes; V04 16/27). v0.0.42 añade P07-color-swatches.tsx (171 presentes, 166 ausentes; V04 17/27). v0.0.43 añade P08-brushes.tsx (172 presentes, 165 ausentes; V04 18/27). v0.0.44 añade art_layers.rs y P04-drawing-layers.tsx (174 presentes, 163 ausentes; V04 20/27). v0.0.45 añade text.rs y T17-text.ts (176 presentes, 161 ausentes; V04 22/27). v0.0.46 añade flush-io/src/svg.rs y flush-export/src/svg.rs (178 presentes, 159 ausentes; V04 24/27). v0.0.47 amplía el rasterizador y la exportación PNG sin añadir rutas del inventario (178 presentes, 159 ausentes; V04 24/27). v0.0.48 añade palette.rs, hebilla.rs y v04-hebilla.md (181 presentes, 156 ausentes; V04 27/27). v0.0.49 añade exposure.rs (182 presentes, 155 ausentes; V05 1/8, V04 27/27). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
+Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de v0.0.14), el ZIP del usuario (94) y la entrega v0.0.15 (104). La entrega v0.0.15 añadió 10 rutas. La v0.0.16 añade otras 9, para 113 presentes y 224 ausentes. La v0.0.17 incorpora otras 5 rutas: 118 presentes y 219 ausentes. La v0.0.18 añade T01: 119 presentes y 218 ausentes. La v0.0.19 añade ocho rutas de V01: 127 presentes y 210 ausentes. La v0.0.20 añade cuatro rutas V02: 131 presentes y 206 ausentes. La v0.0.21 añade cinco rutas V02: 136 presentes y 201 ausentes. La v0.0.22 añade siete rutas V03: 143 presentes y 194 ausentes. La v0.0.23 añade ocho rutas V03: 151 presentes y 186 ausentes; fixture binaria pendiente. v0.0.24 añade dos rutas V01 (153 presentes y 184 ausentes). v0.0.25 añade `paths.rs` de V04 (154 presentes y 183 ausentes). v0.0.26 amplía `paths.rs` sin añadir rutas: 154 presentes y 183 ausentes. v0.0.27 incorpora T09-pen.ts: 155 presentes y 182 ausentes; V04 2/27. v0.0.28 incorpora T02-direct-selection.ts (156 presentes, 181 ausentes; ruta de V02, V04 sigue 2/27). v0.0.29 añade T15 y T16 (158 presentes, 179 ausentes; V04 4/27). v0.0.30 añade T10 y T11 (160 presentes, 177 ausentes; V04 6/27). v0.0.31 añade regions.rs y tests/regions.rs (162 presentes, 175 ausentes; V04 8/27). v0.0.32 amplía regions.rs y tests/regions.rs sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.33 amplía las mismas rutas de regiones sin añadir rutas (162 presentes, 175 ausentes; V04 8/27). v0.0.34 añade T19-fill.ts (163 presentes, 174 ausentes; V04 9/27). v0.0.35 añade T18-knife.ts (164 presentes, 173 ausentes; V04 10/27). v0.0.36 añade T12-eraser.ts (165 presentes, 172 ausentes; V04 11/27). v0.0.37 añade T13-line.ts (166 presentes, 171 ausentes; V04 12/27). v0.0.38 añade T22-stroke.ts (167 presentes, 170 ausentes; V04 13/27). v0.0.39 añade T23-width.ts (168 presentes, 169 ausentes; V04 14/27). v0.0.40 añade T21-gradient.ts (169 presentes, 168 ausentes; V04 15/27). v0.0.41 añade T20-eyedropper.ts (170 presentes, 167 ausentes; V04 16/27). v0.0.42 añade P07-color-swatches.tsx (171 presentes, 166 ausentes; V04 17/27). v0.0.43 añade P08-brushes.tsx (172 presentes, 165 ausentes; V04 18/27). v0.0.44 añade art_layers.rs y P04-drawing-layers.tsx (174 presentes, 163 ausentes; V04 20/27). v0.0.45 añade text.rs y T17-text.ts (176 presentes, 161 ausentes; V04 22/27). v0.0.46 añade flush-io/src/svg.rs y flush-export/src/svg.rs (178 presentes, 159 ausentes; V04 24/27). v0.0.47 amplía el rasterizador y la exportación PNG sin añadir rutas del inventario (178 presentes, 159 ausentes; V04 24/27). v0.0.48 añade palette.rs, hebilla.rs y v04-hebilla.md (181 presentes, 156 ausentes; V04 27/27). v0.0.49 añade exposure.rs (182 presentes, 155 ausentes; V05 1/8, V04 27/27). v0.0.50 añade drawings.rs (183 presentes, 154 ausentes; V05 2/8). Se excluyen .git y artefactos generados. Presencia de fichero no equivale a aceptación.
 
 | Hito | Rutas previstas | Presentes | Estado del hito |
 | --- | --- | --- | --- |
@@ -290,9 +291,9 @@ Se cotejaron las 337 rutas con el ZIP anterior (93 presentes en la auditoría de
 | V03 | 18 | 17 | UI temporal conectada, exportación escrita; fixture y validación nativa pendientes |
 | V06 | 7 | 1 | Biblioteca mock |
 | V04 | 27 | 27 | Inventario presente; aceptación abierta, paletas aisladas y prueba de hebilla escrita; integración y robustez pendientes |
-| V05 | 8 | 1 | Exposiciones aisladas; integración documental, X-Sheet y aceptación pendientes |
+| V05 | 8 | 2 | Exposiciones y colección de dibujos en memoria; integración documental, X-Sheet y aceptación pendientes |
 | V07–V18 | 122 | 0 | Futuros |
-| Total | 337 | 182 | 54.01 % presencia, no avance funcional |
+| Total | 337 | 183 | 54.30 % presencia, no avance funcional |
 
 Observación: se corrigió el encabezado del README y la versión npm/lock a 0.0.15; el ZIP recibido ya contenía una ruta adicional respecto del corte previo. Los nombres internos flush-* no se migran en esta versión.
 
@@ -510,6 +511,14 @@ Nueva ruta `engine/crates/flush-animation/src/exposure.rs`, exportada por el cra
 
 Evidencia: `python scripts/verificar.py` sin flags, 219/219 Node (dos comprobaciones estructurales nuevas, no ejecución Rust); `python scripts/test-validation.py`, 4/4 Python. Ocho pruebas Rust unitarias escritas y accesibles mediante `--core` y `cargo test -p flush-animation`, no ejecutadas por ausencia de rustc/Cargo. Incluyen holds, blank/gap, límites, seek racional, rechazo atómico, pertenencia, split, resize, eliminación, presupuesto y tracks independientes. No se certifica compilación nativa ni navegador/typecheck. Inventario 182/337 (54.01 %), V05 1/8 (12.5 %), V04 27/27. Siguiente v0.0.50: Drawing Engine, identidad de Element y Drawing compartido. X-Sheet, sustituciones, onion skin, persistencia y prueba de pelota siguen pendientes.
 
+### v0.0.50 · Drawing Engine (V05)
+
+Nueva ruta `engine/crates/flush-document/src/drawings.rs`: modelo en memoria `Element` (colección nombrada con ElementId) y `Drawing` (DrawingId, nombre, ArtLayers). La colección es propietaria del índice de dibujos activos y entrega `DrawingScope` prestado directamente a `ExposureTrack` de v0.0.49. `resolve_frame` devuelve un dibujo prestado, vacío explícito o gap; rechaza un track de otro Element y una referencia inexistente. Varias entidades/tracks pueden consultar el mismo Drawing sin copiar geometría; renombrar no cambia IDs ni exposiciones. Crear inicializa las cuatro superficies; la sustitución de superficies valida referencias a geometrías y assets raster aportados por el propietario y excluye geometrías compartidas entre dibujos del mismo Element. Los assets raster se tratan como referencias de recursos existentes, no buffers editables.
+
+Duplicar requiere ID nuevo y un mapa exacto uno-a-uno de GeometryId fuente a destino; conserva orden, visibilidad, bloqueos, superficie activa y referencia de fill, sin alterar la fuente. El llamador prepara copias geométricas independientes y sus IDs internos (vértices/segmentos); este módulo no clona los datos de geometría ni asigna IDs globales. Eliminar rechaza referencias en los ExposureTrack del mismo Element suministrados por el propietario, sin generar vacíos o eliminar recursos externos implícitamente; la lista completa de tracks y los catálogos auténticos son responsabilidad del futuro documento. Se impide reutilizar DrawingId retirados en la vida de un Element. Límite provisional 4096 identidades por Element, incluidas retiradas, nombres no vacíos de hasta 1024 bytes; los nombres no son claves únicas. La validación y sustitución de superficies son APIs de propietario, no comandos de edición ni garantía de permisos globales. Sin cambios de esquema 6, dependencias, interfaz o handlers (34). El modelo aún no está incorporado a ProjectSnapshot ni a la evaluación/render de escena; DRW-001–008, undo/redo, duplicación real de recursos, persistencia, P11/P13 y onion skin pendientes. V04 conserva aceptación abierta.
+
+Evidencia: `python scripts/verificar.py` sin flags: 221/221 Node (dos comprobaciones estructurales nuevas, no ejecución Rust); `python scripts/test-validation.py`: 4/4 Python. Ocho pruebas Rust unitarias escritas en drawings.rs, incluidas en `--core` y `cargo test -p flush-document`, sin ejecutar por ausencia de rustc/Cargo. Casos: identidad y retiro, dos tracks comparten el mismo dibujo, blank/gap, pertenencia, referencias de arte, remap y copia de metadatos, rechazo atómico, eliminación protegida y presupuesto. Sin validación nativa, navegador ni typecheck integral. Inventario 183/337 (54.30 %), V05 2/8 (25 %), V04 27/27. Siguiente v0.0.51: DRW Commands, comenzando la conexión documental transaccional; no declarar V05 aceptado.
+
 ### Comparación de alcance vectorial (propuesta, no ampliación aprobada)
 
 Referencia: Illustrator de escritorio (https://helpx.adobe.com/illustrator/desktop/get-started/learn-the-basics/illustrator-tools-reference.html; https://helpx.adobe.com/illustrator/using/artwork-essentials.html) y Flash CS6 (https://www.oreilly.com/library/view/flash-cs6-the/9781449330453/ch05.html). Loosh comparte familias de herramientas de selección, dibujo, transformación, formas, fill y edición de curvas; la madurez no es equivalente. V04 prevé gradientes, paletas, pinceles, ancho local, texto y SVG subset. Falta consolidar la interacción tipo Merge Drawing, vincular booleanas VEC-012 con documento/editor y completar el cierre de huecos y recorte de siluetas. Prioridades propuestas adicionales: Shape Builder, offset, expand stroke, simplificación avanzada, unir/cerrar paths, clipping, booleanas no destructivas, blend, repetición, pinceles artísticos/patrón, múltiples apariencias, envolventes, vectorización bitmap, mallas de gradiente y tipografía avanzada. No se incorporan como requisitos aprobados ni se estima un porcentaje de paridad comercial.
@@ -549,11 +558,12 @@ Plan de 20 entregas acordado desde v0.0.4: 20 entregadas; aceptación nativa pen
 | v0.0.47 | Vector Rendering: raster CPU de referencia, proyección mixta y PNG experimental; Rust pendiente. | V04 |
 | v0.0.48 | V04 Consolidation: paletas aisladas, hebilla y protocolo de aceptación; 27/27 rutas, aceptación abierta. | V04 |
 | v0.0.49 | Exposure Engine: intervalos y seek racional aislados; Rust pendiente. | V05 |
-| v0.0.50 | Drawing Engine: colección Element y dibujos compartidos (previsto). | V05 |
+| v0.0.50 | Drawing Engine: colección Element y dibujos compartidos; catálogo prestado y referencias de arte (entregado; Rust pendiente). | V05 |
+| v0.0.51 | DRW Commands: integración documental y operaciones reversibles de dibujos (previsto). | V05 |
 
 ### Puertas que todavía no están cerradas
 
-A00: revisión y aprobación de alcance, contratos y ADR críticos. A01: ejecutar hosts, medir en hardware real, verificar PNG Rust, seleccionar backend y fallback. V01: crear rectángulo, seleccionar/mover, undo/redo, guardar y reabrir desde el editor; código de guardado/reapertura por host incorporado, falta validación nativa del flujo completo y selector de archivos. V02: jerarquía inicial escrita, falta validación nativa y completar herramientas/edición de capas. V03: integración P10/P12, playback y PNG escritos; falta compilación, fixture, pruebas nativas y aceptación de dos claves; no declarar completados. V04: inventario 27/27, prueba de hebilla escrita no ejecutada, integraciones y aceptación completas pendientes. V05: 1/8, núcleo aislado de exposiciones escrito; conexión con dibujos, documento, comandos, X-Sheet, onion skin y pelota pendientes.
+A00: revisión y aprobación de alcance, contratos y ADR críticos. A01: ejecutar hosts, medir en hardware real, verificar PNG Rust, seleccionar backend y fallback. V01: crear rectángulo, seleccionar/mover, undo/redo, guardar y reabrir desde el editor; código de guardado/reapertura por host incorporado, falta validación nativa del flujo completo y selector de archivos. V02: jerarquía inicial escrita, falta validación nativa y completar herramientas/edición de capas. V03: integración P10/P12, playback y PNG escritos; falta compilación, fixture, pruebas nativas y aceptación de dos claves; no declarar completados. V04: inventario 27/27, prueba de hebilla escrita no ejecutada, integraciones y aceptación completas pendientes. V05: 2/8, exposición y dibujos conectados en memoria; conexión con documento, comandos, X-Sheet, onion skin y pelota pendientes.
 
 ### Horizonte posterior a v0.0.23
 
@@ -572,7 +582,7 @@ Desde CMD, con Node, Python y Rust instalados. La carpeta de trabajo local ha ca
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --core
 ```
 
-Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.49; aún no hay resultados del núcleo de v0.0.15–v0.0.49. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
+Este comando pasó en Windows para v0.0.14; repetirlo en v0.0.50; aún no hay resultados del núcleo de v0.0.15–v0.0.50. Si falta test:core en package.json, ejecutar Python directamente. No requiere instalar paquetes npm ni resolver dependencias externas de Rust.
 
 ```cmd
 cd /d C:\Users\diext\loosh-animator && python scripts/verificar.py --native
@@ -689,3 +699,4 @@ El smoke crea un documento temporal independiente, verifica claves y proyección
 
 38. ZIP Loosh_Animator_0.0.48_V04_Consolidation.zip, fuentes derivadas de v0.0.47, auditoría 181/337 y V04 27/27; 217 Node y 4 Python aprobadas; seis pruebas Rust escritas no ejecutadas. V04 funcional abierto.
 39. ZIP Loosh_Animator_0.0.49_Exposure_Engine.zip, fuentes derivadas de v0.0.48, auditoría 182/337 y V05 1/8; 219 Node y 4 Python aprobadas; ocho pruebas Rust escritas no ejecutadas. V04 y V05 funcionalmente abiertos.
+40. ZIP Loosh_Animator_0.0.50_Drawing_Engine.zip, fuentes derivadas de v0.0.49, auditoría 183/337 y V05 2/8; 221 Node y 4 Python aprobadas; ocho pruebas Rust escritas no ejecutadas. Aceptación nativa abierta.

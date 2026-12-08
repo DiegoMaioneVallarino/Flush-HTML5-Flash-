@@ -118,3 +118,15 @@ test('V05: exposure native unit cases cover holds, blanks, references, boundarie
  for(const n of ['hold_blank_gap_and_boundaries','exact_rational_subframe_seek','sorted_insertion_and_overlap_atomic','membership_and_dangling_references','split_preserves_left_id_and_shared_drawing','resize_without_ripple_and_remove','grid_and_budget_limits','independent_tracks_share_drawing_without_geometry_copy'])assert.ok(e.includes('fn '+n),n);
  assert.match(read('scripts/verificar.py'),/--test',anim/);
 });
+
+test('V05: Element owns drawing scope and uses explicit geometry remapping (static check)',()=>{
+ const d=read('engine/crates/flush-document/src/drawings.rs');
+ for(const token of ['pub struct Element','pub struct Drawing','DrawingScope','pub fn duplicate','pub fn replace_art_layers','pub fn resolve_frame','DrawingError::ReferencedDrawing','DrawingError::GeometryAlreadyOwned','remap_geometry','self.retired.insert(id)']) assert.ok(d.includes(token),token);
+ assert.match(read('engine/crates/flush-document/src/lib.rs'),/pub mod drawings;/);
+ assert.match(read('engine/crates/flush-document/src/art_layers.rs'),/fn remap_geometry/);
+});
+test('V05: drawing native cases include shared tracks, copy, stale references and removal (static check)',()=>{
+ const d=read('engine/crates/flush-document/src/drawings.rs');
+ for(const token of ['catalog_create_rename_and_retire','shared_tracks_resolve_same_drawing_and_rename','resolves_blank_gap_and_wrong_element','surfaces_validate_resource_existence_and_unique_geometry','duplicate_preserves_surface_order_flags_and_distinct_geometry','invalid_duplicate_mapping_is_atomic','deletion_rejects_shared_exposures_then_allows_explicit_blank','stale_reference_detected_and_local_budget']) assert.ok(d.includes('fn '+token),token);
+ assert.match(read('scripts/verificar.py'),/compile\('--crate-name','flush_document','--test'/);
+});

@@ -2,7 +2,7 @@
 //! Not yet embedded in ProjectSnapshot: references must be resolved by the
 //! future drawing owner before committing HIE-012 or rendering content.
 use flush_types::{AssetId,GeometryId};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug,Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
 pub enum ArtLayerKind { Underlay, ColorArt, LineArt, Overlay }
@@ -59,6 +59,17 @@ impl ArtLayers {
     pub fn move_content(&mut self,content:ArtContent,dest:ArtLayerKind)->Result<(),ArtLayerError> {
         let source=self.owner(content).ok_or(ArtLayerError::MissingContent)?;self.editable(source)?;self.editable(dest)?;
         if source!=dest {self.layer_mut(source).content.retain(|c|*c!=content);self.layer_mut(dest).content.push(content);}Ok(())
+    }
+    /// Owner-level duplication: copy metadata/order even for locked surfaces,
+    /// and replace every geometry reference. Source is never mutated.
+    pub(crate) fn remap_geometry(&self, ids: &BTreeMap<GeometryId, GeometryId>) -> Option<Self> {
+        let mut copy = self.clone();
+        for layer in &mut copy.layers {
+            for content in &mut layer.content {
+                if let ArtContent::Geometry(id) = content { *id = *ids.get(id)?; }
+            }
+        }
+        Some(copy)
     }
     pub fn validate(&self)->Result<(),ArtLayerError> {
         let order=self.layers.each_ref().map(|l|l.kind);

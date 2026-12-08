@@ -1,6 +1,6 @@
 [package]
 name = "flush-document"
-version = "0.0.29"
+version = "0.0.50"
 edition = "2021"
 [dependencies]
 flush-animation = { path = "../flush-animation" }

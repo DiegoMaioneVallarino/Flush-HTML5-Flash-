@@ -6,3 +6,4 @@ pub mod project;
 pub use entity::*;
 pub use project::*;
 pub mod art_layers;
+pub mod drawings;

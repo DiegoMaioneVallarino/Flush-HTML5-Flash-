@@ -17,7 +17,7 @@ No duplicar modelos temporales. Cambiar capa explícitamente; rechazar referenci
 ## Evidencia exigida / puerta
 Dos entidades en capa, boca 5 dibujos y cejas independientes; holds/vacíos; reabrir sin duplicar recursos.
 
-Puerta: V01/V02/V05. Evidencia actual: redacción y revisión estática del contrato; v0.0.49 añade un modelo aislado `flush-animation/src/exposure.rs` y ocho pruebas Rust escritas sin ejecutar. Intervalos semiabiertos, blank/gap diferenciados, FPS racional y búsqueda sin estado. El catálogo de pertenencia e IDs procede del llamador; persistencia, documento, comandos y proyecciones pendientes. No hay prueba nativa ejecutada ni aprobación. Añadir enlaces de pruebas y revisión al cerrar. No confundir esta ADR con una decisión aceptada.
+Puerta: V01/V02/V05. Evidencia actual: redacción y revisión estática del contrato; v0.0.49 añade un modelo aislado `flush-animation/src/exposure.rs` y ocho pruebas Rust escritas sin ejecutar. Intervalos semiabiertos, blank/gap diferenciados, FPS racional y búsqueda sin estado. El catálogo de pertenencia e IDs procede del llamador; persistencia, documento, comandos y proyecciones pendientes. v0.0.50 añade `flush-document/src/drawings.rs`: Element con DrawingScope real en memoria, ArtLayers y referencias externas validadas, duplicación mediante mapa explícito de geometrías, protección de borrado ante los tracks suministrados. Ocho pruebas Rust escritas sin ejecutar. Sin ProjectSnapshot, IDs globales ni comandos. No hay prueba nativa ejecutada ni aprobación. Añadir enlaces de pruebas y revisión al cerrar. No confundir esta ADR con una decisión aceptada.
 
 ## Reversión y evolución
 Migrar relaciones y preservar exposición/orden; validar equivalencia visual.
